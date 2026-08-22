@@ -297,7 +297,7 @@ flash.auth.username-exists: '用户名已存在'
 flash.auth.invalid-credentials: '无效的凭证'
 flash.auth.account-linked-oauth: '帐户已关联到 %s'
 flash.auth.account-unlinked-oauth: '帐户与 %s 解除关联'
-flash.auth.user-sshkeys-not-retrievable: '无法获取用户密钥'
+flash.auth.user-sshkeys-not-retrievable: '无法从提供方获取 SSH 密钥。账号已创建，但您可能需要手动添加 SSH 密钥。'
 flash.auth.user-sshkeys-not-created: '无法创建 SSH 密钥'
 flash.auth.must-be-logged-in: '您必须登录才能访问 Gists'
 flash.gist.visibility-changed: 'Gist 可见性已更改'
@@ -309,6 +309,8 @@ flash.gist.forked: 'Gist 已被派生'
 flash.user.email-updated: '电子邮件已更新'
 flash.user.avatar-updated: 头像已更新
 flash.user.avatar-deleted: 头像已删除
+flash.user.avatar-invalid: 图片文件无效，仅支持 PNG、JPEG、GIF、WebP 格式
+flash.user.avatar-too-large: 图片文件过大，最大限制为 5 MB
 flash.user.invalid-ssh-key: 'SSH 密钥无效'
 flash.user.ssh-key-added: 'SSH 密钥已添加'
 flash.user.ssh-key-deleted: 'SSH 密钥已删除'
@@ -319,6 +321,7 @@ validation.should-not-be-empty: '字段 %s 不能为空'
 validation.should-not-include-sub-directory: '字段 %s 不应包含子目录'
 validation.should-only-contain-alphanumeric-characters: '字段 %s 只能包含字母、数字、字符'
 validation.should-only-contain-alphanumeric-characters-and-dashes: '字段 %s 应仅包含字母、数字、字符和 ‘-’'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 字段 %s 只能包含字母、数字和连字符
 validation.not-enough: '%s 长度过短'
 validation.invalid: '%s 无效'
 html.title.admin-panel: '管理面板'
@@ -377,6 +380,7 @@ gist.new.expire-7days: 7 天后
 gist.new.expire-15days: 15 天后
 gist.new.expire-custom: 自定义日期
 validation.invalid-gist-topics: 无效的 Gists 主题，它们必须以字母或数字开头，长度不超过50个字符，并且可以包含连字符
+validation.invalid-expiration-date: 过期日期无效：必须是未来的有效日期
 gist.list.topic-results-topic: '%s 与主题匹配的所有 Gists'
 admin.actions.sync-gist-languages: 同步所有 gists 语言
 admin.actions.delete-expired-gists: 删除已过期的 Gist

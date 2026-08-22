@@ -7,6 +7,9 @@ gist.header.unlike: 取消喜欢
 gist.header.fork: 派生
 gist.header.edit: 编辑
 gist.header.delete: 删除
+gist.header.archive: 归档
+gist.header.unarchive: 取消归档
+gist.header.archived: 已归档
 gist.header.forked-from: 派生自
 gist.header.last-active: 最后活跃于
 gist.header.select-tab: 选择一个选项

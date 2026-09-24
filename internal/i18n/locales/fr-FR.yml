@@ -7,8 +7,11 @@ gist.header.unlike: Je n'aime plus
 gist.header.fork: Fork
 gist.header.edit: Éditer
 gist.header.delete: Supprimer
-gist.header.forked-from: Forké de
+gist.header.archive: Archiver
+gist.header.archived-help: Ce gist est archivé et est maintenant en lecture seule.
+gist.header.forked-from: Forké depuis
 gist.header.last-active: Dernière activité
+gist.header.expires: expire
 gist.header.select-tab: Sélectionner un onglet
 gist.header.code: Code
 gist.header.revisions: Révisions
@@ -23,6 +26,7 @@ gist.header.download-zip: Télécharger en ZIP
 
 gist.raw: Brut
 gist.file-truncated: Ce fichier a été tronqué.
+gist.file-binary-edit: Ce fichier est en binaire.
 gist.watch-full-file: Voir le fichier complet.
 gist.file-not-valid: Ce fichier n'est pas un fichier CSV valide.
 gist.no-content: Aucun fichier

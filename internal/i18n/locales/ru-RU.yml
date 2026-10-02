@@ -134,7 +134,7 @@ header.menu.dark: Тёмная
 header.menu.system: Системная
 footer.powered-by: Работает на %s
 
-pagination.older: Позже
+pagination.older: Старее
 pagination.newer: Новее
 pagination.previous: Предыдущий
 pagination.next: Следующий
@@ -191,7 +191,7 @@ gist.forks.for: 'Форки фрагмента %s'
 gist.likes.for: 'Лайки фрагмента %s'
 gist.revision-of: 'Ревизия фрагмента %s'
 settings.link-gitlab-account: 'Привязать учётную запись Gitlab'
-settings.unlink-gitlab-account: 'Отвязать учётную запись GitHub'
+settings.unlink-gitlab-account: 'Отвязать учётную запись GitLab'
 settings.change-username: 'Сменить имя пользователя'
 settings.create-password: 'Создать пароль'
 settings.create-password-help: 'Создайте пароль для входа в Opengist по HTTP'
@@ -335,8 +335,8 @@ settings.style.theme: Тема
 settings.style.theme-light: Светлая тема
 settings.style.theme-dark: Тёмная тема
 settings.style.theme-auto: Авто
-auth.mfa: Регистрация отключена администратором
-auth.mfa.passkey: Вход
+auth.mfa: Многофакторная аутентификация
+auth.mfa.passkey: Ключ доступа
 auth.mfa.passkeys: Ключи доступа
 auth.totp.code: Код
 settings.header.account: Аккаунт

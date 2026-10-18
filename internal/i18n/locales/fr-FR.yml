@@ -28,6 +28,7 @@ gist.header.download-zip: Télécharger en ZIP
 
 gist.raw: Brut
 gist.file-truncated: Ce fichier a été tronqué.
+gist.file-raw: Ce fichier ne peut être affiché.
 gist.file-binary-edit: Ce fichier est en binaire.
 gist.watch-full-file: Voir le fichier complet.
 gist.file-not-valid: Ce fichier n'est pas un fichier CSV valide.
@@ -95,6 +96,7 @@ gist.revision.no-revisions: Aucune révision à afficher
 
 settings: Paramètres
 settings.avatar: Avatar
+settings.avatar-help: Téléversez votre avatar pour remplacer celui de Gravatar
 settings.avatar-remove: Supprimer l'avatar
 settings.email: Email
 settings.email-help: Utilisé pour les commits et Gravatar
@@ -130,13 +132,29 @@ auth.oauth.complete-registration-button: Créer un compte
 auth.oauth.signing-in-with: Se connecter avec %s
 auth.oauth.cancel: Annuler
 auth.oauth.existing-account: Vous avez déjà un compte ?
+auth.oauth.already-have-account: Si vous avez déjà un compte Opengist, connectez-vous d'abord, puis associez votre compte %s depuis vos paramètres.
 auth.mfa: Authentification Multi Facteur
+auth.mfa.waiting-for-passkey-input: En attente d'une action depuis l'interaction avec le navigateur…
 auth.mfa.passkey-name: Nom
 auth.mfa.delete-passkey: Supprimer
 auth.mfa.passkey-added-at: Ajouté
+auth.mfa.passkey-never-used: Jamais utilisée
+auth.mfa.passkey-last-used: Dernière utilisation
+auth.totp: Mot de passe à usage unique basé sur le temps (TOTP)
+auth.totp.help: Le TOTP est une méthode d'authentification à deux facteurs qui utilise une clé secrète partagée pour générer un mot de passe à usage unique.
+auth.totp.use: Utiliser TOTP
 auth.totp.regenerate-recovery-codes: Régénérer les codes de récupération
+auth.totp.already-enabled: TOTP est déjà activé
+auth.totp.invalid-secret: Secret TOTP invalide
+auth.totp.invalid-code: Code TOTP invalide
+auth.totp.disabled: TOTP désactivé avec succès
+auth.totp.disable: Désactiver TOTP
+auth.totp.enter-recovery-key: ou une clé de récupération si vous avez perdu votre appareil
 auth.totp.code: Code
 auth.totp.submit: Soumettre
+auth.totp.proceed: Continuer
+auth.totp.save-recovery-codes: Gardez vos codes de récupération en lieu sûr. Vous pouvez les utiliser pour récupérer l'accès à votre compte si vous perdez l'accès à votre application d'authentification.
+auth.totp.scan-qr-code: Scannez le code QR ci-dessous avec votre application d'authentification pour activer l'authentification à deux facteurs, ou entrez la chaîne de caractères suivante, puis confirmez avec le code généré.
 error: Erreur
 
 header.menu.all: Tous
@@ -185,6 +203,7 @@ admin.disable-login_help: Interdire la connexion via le formulaire de connexion 
 admin.disable-gravatar: Désactiver Gravatar
 admin.disable-gravatar_help: Désactiver l'utilisation de Gravatar comme fournisseur d'avatar.
 admin.api-enabled: Activer l'API REST sur /api
+admin.api-enabled_help: Autoriser l'accès programmatique aux gists et aux informations utilisateur via des jetons d'accès personnels.
 admin.allow-gists-without-login: Autoriser les gists individuelles sans login
 admin.allow-gists-without-login_help: Autoriser la visualisation et le téléchargement de gists individuels sans connexion, tout en exigeant une connexion pour la découverte de gists.
 admin.users.delete_confirm: Voulez-vous supprimer cet utilisateur ?
@@ -202,12 +221,16 @@ gist.search.found: gists trouvés
 gist.search.help.filename: gists qui ont des fichiers avec un nom spécifique
 settings.link-gitlab-account: Lier le compte GitLab
 gist.search.help.language: gists qui ont des fichiers écrits en un langage spécifique
+gist.search.help.topic: gists sur le sujet donné
+gist.search.help.all: rechercher dans tous les champs
 gist.search.placeholder.title: Titre
 gist.search.placeholder.visibility: Vicibilité
 gist.search.placeholder.public: Public
+gist.search.placeholder.unlisted: Non répertorié
 gist.search.placeholder.private: Privé
 gist.search.placeholder.language: Langue
 gist.search.placeholder.all: Tout
+gist.search.placeholder.topics: Sujets
 gist.search.placeholder.search: Rechercher
 settings.change-username: Changer le nom d'utilisateur
 settings.create-password: Créer un mot de passe
@@ -217,14 +240,24 @@ settings.change-password-help: Changer le mot de passe pour se connecter à Open
 settings.password-label-title: Mot de passe
 settings.header.account: Compte
 settings.header.ssh: SSH
+settings.header.tokens: Jetons d'accès
 settings.header.style: Style
+settings.style.removed-lines-color: Couleur des lignes supprimées
+settings.style.added-lines-color: Couleur des lignes ajoutées
+settings.style.save-style: Enregistrer le style
 settings.style.theme: Thème
 settings.style.theme-light: Clair
 settings.style.theme-dark: Sombre
 settings.style.theme-auto: Auto
+settings.style.default-sort: Ordre de tri par défaut
 settings.style.default-sort-created: Date de création
+settings.style.default-sort-updated: Date de mise à jour
+settings.style.default-order-desc: Les plus récents en premier
+settings.style.default-order-asc: Les plus anciens en premier
 settings.create-token: Créer un token d'accès
+settings.create-token-help: Les jetons d'accès permettent d'accéder à l'API
 settings.token-name: Nom
+settings.token-permissions: Permissions
 settings.token-user-permission: Utilisateur
 settings.token-permission-none: Aucun accès
 settings.token-permission-read: Lecture
@@ -248,9 +281,14 @@ gist.new.url: URL
 gist.search.no-results: Aucun gist trouvé
 settings.unlink-gitlab-account: Détacher le compte GitLab
 admin.actions.index-gists: Reconstruire l'index de recherche
+admin.actions.delete-expired-gists: Supprimer les gists expirés
+admin.actions.sync-ssh-keys: Régénérer le fichier authorized_keys
 gist.new.preview: 'Aperçu'
 gist.new.create-a-new-gist: 'Créer un nouveau gist'
+gist.new.topics: Sujets (séparés par un espace)
+gist.new.drop-files: Glissez des fichiers ici ou cliquez pour téléverser
 gist.new.any-file-type: Téléverser tout type de fichier
+gist.new.expire: Expire
 gist.new.expire-never: Jamais
 gist.new.expire-1hour: Après 1 heure
 gist.new.expire-12hours: Après 12 heures
@@ -262,6 +300,8 @@ gist.edit.edit-gist: 'Modifier %s'
 gist.list.all-liked-by: 'Tous les gists aimés par %s'
 gist.list.all-forked-by: 'Tous les gists forkées par %s'
 gist.list.all-from: 'Tous les gists de %S'
+gist.list.topic-results-topic: Tous les gists correspondant au sujet %s
+gist.list.topic-results: Tous les gists correspondant au sujet
 gist.forks.for: 'Forks pour %s'
 gist.likes.for: 'J''aimes pour %s'
 gist.revision-of: 'Révisions pour %s'
@@ -296,14 +336,21 @@ flash.auth.username-exists: 'Nom d''utilisateur déjà utilisé'
 flash.auth.invalid-credentials: 'Identifiants non valides'
 flash.auth.account-linked-oauth: 'Compte lié à %s'
 flash.auth.account-unlinked-oauth: 'Compte dissocié de %s'
-flash.auth.user-sshkeys-not-retrievable: 'Impossible d''obtenir les clés de l''utilisateur'
+flash.auth.user-sshkeys-not-retrievable: 'Impossible d''importer les clés SSH depuis votre fournisseur. Votre compte a bien été créé, mais vous devrez peut-être ajouter vos clés SSH manuellement.'
 flash.auth.user-sshkeys-not-created: 'Impossible de créer une clé ssh'
 flash.auth.must-be-logged-in: 'Vous devez être connecté pour accéder aux gists'
+flash.auth.oauth-already-linked: Ce compte %s est déjà associé à un autre utilisateur
 flash.gist.visibility-changed: 'La visibilité du gist a été modifiée'
+flash.gist.archived: Le gist a été archivé
+flash.gist.unarchived: Le gist a été désarchivé
 flash.gist.deleted: 'Le gist a été supprimé'
 flash.gist.fork-own-gist: 'Impossible de forker ses propres gists'
 flash.gist.forked: 'Le gist a été forké'
 flash.user.email-updated: 'Email mis à jour'
+flash.user.avatar-updated: Avatar mis à jour
+flash.user.avatar-deleted: Avatar supprimé
+flash.user.avatar-invalid: Fichier image invalide, les formats valides sont PNG, JPEG, GIF et WebP
+flash.user.avatar-too-large: Le fichier image est trop volumineux, la taille maximale est de 5 Mo
 flash.user.invalid-ssh-key: 'Clé SSH invalide'
 flash.user.ssh-key-added: 'Clé SSH ajoutée'
 flash.user.ssh-key-deleted: 'Clé SSH supprimée'
@@ -312,10 +359,13 @@ flash.user.username-updated: 'Nom d''utilisateur mis à jour'
 validation.is-too-long: 'Le champ %s est trop long'
 validation.should-not-be-empty: 'Le champ %s ne doit pas être vide'
 validation.should-not-include-sub-directory: 'Le champ %s ne doit pas inclure de sous-répertoire'
-validation.should-only-contain-alphanumeric-characters: 'Le champ %s ne doit contenir que des caractères alphanumériques.'
-validation.should-only-contain-alphanumeric-characters-and-dashes: 'Le champ %s ne doit contenir que des caractères alphanumériques et des tirets.'
+validation.should-only-contain-alphanumeric-characters: 'Le champ %s ne doit contenir que des caractères alphanumériques'
+validation.should-only-contain-alphanumeric-characters-and-dashes: 'Le champ %s ne doit contenir que des caractères alphanumériques et des tirets'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: Le champ %s doit uniquement contenir des caractères alphanumériques, tirets et tirets bas
 validation.not-enough: 'Pas assez de %s'
 validation.invalid: '%s non valide'
+validation.invalid-gist-topics: Sujets du gist invalides, ils doivent commencer par une lettre ou un chiffre, ne pas dépasser 50 caractères, et peuvent inclure des tirets
+validation.invalid-expiration-date: Date d'expiration non valide, il doit s'agir d'une date valide située dans le futur
 html.title.admin-panel: 'Administration'
 settings.ssh-key-exists: La clé SSH existe déjà
 gist.delete.confirm: Êtes-vous sûr de vouloir supprimer ce Gist ?

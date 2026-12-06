@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/render"
@@ -39,6 +40,19 @@ func GistIndex(ctx *context.Context) error {
 
 	renderedFiles := render.RenderFiles(files)
 
+	if !config.C.DisableComments {
+		// One more than shown, to know if there are older ones on the comments page
+		comments, err := gist.GetLastComments(lastCommentsCount + 1)
+		if err != nil {
+			return ctx.ErrorRes(500, "Error fetching comments", err)
+		}
+		if len(comments) > lastCommentsCount {
+			comments = comments[1:]
+			ctx.SetData("moreComments", true)
+		}
+		ctx.SetData("comments", render.RenderComments(comments))
+	}
+
 	ctx.SetData("page", "code")
 	ctx.SetData("commit", revision)
 	ctx.SetData("files", renderedFiles)
@@ -51,6 +65,9 @@ func GistIndex(ctx *context.Context) error {
 
 func GistJson(ctx *context.Context) error {
 	gist := ctx.GetData("gist").(*db.Gist)
+	if err := guardPrivateEmbed(ctx, gist); err != nil {
+		return err
+	}
 
 	var files []*git.File
 	hasMoreFiles := false
@@ -152,6 +169,9 @@ func GistJs(ctx *context.Context) error {
 	}
 
 	gist := ctx.GetData("gist").(*db.Gist)
+	if err := guardPrivateEmbed(ctx, gist); err != nil {
+		return err
+	}
 
 	var files []*git.File
 	hasMoreFiles := false
@@ -203,6 +223,35 @@ func GistJs(ctx *context.Context) error {
 	ctx.Response().Header().Set("Cache-Control", "no-store")
 	ctx.Response().Header().Set("Content-Type", "text/javascript")
 	return ctx.PlainText(200, js)
+}
+
+// guardPrivateEmbed keeps another origin from reading a private gist through
+// its embed. Browsers send the SameSite=Lax session cookie with a script loaded
+// by another origin of the same site, so the response is marked same-origin
+// only and, when the owner's session grants access, such requests are refused.
+// Requests without Sec-Fetch-Site (non-browser clients, or plain HTTP where
+// browsers omit it) rely on the response header alone.
+func guardPrivateEmbed(ctx *context.Context, gist *db.Gist) error {
+	if gist.Private != db.PrivateVisibility {
+		return nil
+	}
+	ctx.Response().Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+
+	// Without the owner's session, access was granted by an access token, which
+	// browsers never attach on their own.
+	if ctx.User == nil || ctx.User.ID != gist.UserID {
+		return nil
+	}
+
+	switch ctx.Request().Header.Get("Sec-Fetch-Site") {
+	case "", "same-origin", "none":
+		return nil
+	}
+	// Following a link from another site doesn't expose the response to it.
+	if ctx.Request().Header.Get("Sec-Fetch-Dest") == "document" {
+		return nil
+	}
+	return ctx.NotFound("Gist not found")
 }
 
 func Preview(ctx *context.Context) error {

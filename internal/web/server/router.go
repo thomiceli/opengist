@@ -46,12 +46,12 @@ func (s *Server) registerRoutes() {
 		r.POST("/-/register", auth.ProcessRegister)
 		r.GET("/-/login", auth.Login)
 		r.POST("/-/login", auth.ProcessLogin)
-		r.GET("/-/logout", auth.Logout)
+		r.POST("/-/logout", auth.Logout)
 		r.GET("/oauth/register", auth.OauthRegister, inOAuthRegisterSession)
 		r.POST("/oauth/register", auth.ProcessOauthRegister, inOAuthRegisterSession)
 		r.GET("/oauth/:provider", auth.Oauth)
 		r.GET("/oauth/:provider/callback", auth.OauthCallback)
-		r.GET("/oauth/:provider/unlink", auth.OauthUnlink, logged)
+		r.POST("/oauth/:provider/unlink", auth.OauthUnlink, logged)
 		r.POST("/webauthn/bind", auth.BeginWebAuthnBinding, logged)
 		r.POST("/webauthn/bind/finish", auth.FinishWebAuthnBinding, logged)
 		r.POST("/webauthn/login", auth.BeginWebAuthnLogin)
@@ -136,6 +136,11 @@ func (s *Server) registerRoutes() {
 				single.PUT("/gists/:uuid/like", apiv1.ToggleLike, apiRequireAuth, apiScope(db.ScopeUser, db.ReadWritePermission))
 				single.PUT("/gists/:uuid/star", apiv1.ToggleLike, apiRequireAuth, apiScope(db.ScopeUser, db.ReadWritePermission))
 				single.GET("/gists/:uuid/files/:sha/:filename", apiv1.RawFile)
+				single.GET("/gists/:uuid/comments", apiv1.ListComments, apiCommentsEnabled)
+				single.POST("/gists/:uuid/comments", apiv1.CreateComment, apiCommentsEnabled, apiRequireAuth, apiScope(db.ScopeGist, db.ReadWritePermission))
+				single.GET("/gists/:uuid/comments/:id", apiv1.GetComment, apiCommentsEnabled)
+				single.PATCH("/gists/:uuid/comments/:id", apiv1.UpdateComment, apiCommentsEnabled, apiRequireAuth, apiScope(db.ScopeGist, db.ReadWritePermission))
+				single.DELETE("/gists/:uuid/comments/:id", apiv1.DeleteComment, apiCommentsEnabled, apiRequireAuth, apiScope(db.ScopeGist, db.ReadWritePermission))
 			}
 
 			// List/aggregate reads: blocked entirely when RequireLogin is set.
@@ -214,6 +219,11 @@ func (s *Server) registerRoutes() {
 			sC.POST("/fork", gist.Fork, logged)
 			sC.GET("/forks", gist.Forks, checkRequireLogin)
 			sC.PUT("/checkbox", gist.Checkbox, logged, writePermission, notArchived)
+			sC.GET("/comments", gist.Comments, commentsEnabled)
+			sC.POST("/comments", gist.CreateComment, logged, commentsEnabled, notArchived)
+			sC.GET("/comments/:id", gist.CommentPermalink, commentsEnabled)
+			sC.POST("/comments/:id/edit", gist.EditComment, logged, commentsEnabled, notArchived)
+			sC.POST("/comments/:id/delete", gist.DeleteComment, logged, commentsEnabled)
 		}
 	}
 
@@ -228,7 +238,7 @@ func (s *Server) registerRoutes() {
 
 		// if the custom file is an .html template, render it
 		if strings.HasSuffix(ctx.Param("*"), ".html") {
-			if err := ctx.Html(ctx.Param("*")); err != nil {
+			if err := ctx.Html(customPagePrefix + ctx.Param("*")); err != nil {
 				return ctx.NotFound("Page not found")
 			}
 			return nil

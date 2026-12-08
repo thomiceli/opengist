@@ -196,6 +196,17 @@ func notArchived(next Handler) Handler {
 	}
 }
 
+// commentsEnabled blocks the gist comment routes when comments are disabled in
+// the config.
+func commentsEnabled(next Handler) Handler {
+	return func(ctx *context.Context) error {
+		if config.C.DisableComments {
+			return ctx.ErrorRes(403, ctx.Tr("error.comments-disabled"), nil)
+		}
+		return next(ctx)
+	}
+}
+
 func adminPermission(next Handler) Handler {
 	return func(ctx *context.Context) error {
 		user := ctx.User
@@ -330,8 +341,7 @@ func locale(next Handler) Handler {
 
 		// 3.Then check from 'Accept-Language' header.
 		if len(lang) == 0 {
-			tags, _, _ := language.ParseAcceptLanguage(ctx.Request().Header.Get("Accept-Language"))
-			lang = i18n.Locales.MatchTag(tags)
+			lang = i18n.Locales.MatchTag(i18n.ParseAcceptLanguage(ctx.Request().Header.Get("Accept-Language")))
 		}
 
 		if changeLang {
@@ -358,7 +368,11 @@ func sessionInit(next Handler) Handler {
 			var err error
 			var user *db.User
 
-			if user, err = db.GetUserById(sess.Values["user"].(uint)); err != nil {
+			// log out the session if its user no longer exists, or if it was opened
+			// before the user's credentials changed (older sessions without a
+			// version count as version 0)
+			sessionVersion, _ := sess.Values["sessionVersion"].(uint)
+			if user, err = db.GetUserById(sess.Values["user"].(uint)); err != nil || user.SessionVersion != sessionVersion {
 				sess.Values["user"] = nil
 				ctx.SaveSession(sess)
 				ctx.User = nil
@@ -544,7 +558,9 @@ func gistInit(next Handler) Handler {
 }
 
 // gistSoftInit try to load a gist (same as gistInit) but does not return a 404 if the gist is not found
-// useful for git clients using HTTP to obfuscate the existence of a private gist
+// useful for git clients using HTTP to obfuscate the existence of a private gist.
+// Access to the gist is checked later by the Git handler, so the gist is stored in the echo context
+// instead of the template data, where an error page rendered for this request would display it.
 func gistSoftInit(next Handler) Handler {
 	return func(ctx *context.Context) error {
 		userName := ctx.Param("user")
@@ -553,7 +569,7 @@ func gistSoftInit(next Handler) Handler {
 		gistName = strings.TrimSuffix(gistName, ".git")
 
 		gist, _ := db.GetGist(userName, gistName)
-		ctx.SetData("gist", gist)
+		ctx.Set("gist", gist)
 
 		return next(ctx)
 	}
@@ -562,7 +578,7 @@ func gistSoftInit(next Handler) Handler {
 // gistNewPushSoftInit has the same behavior as gistSoftInit but create a new gist empty instead
 func gistNewPushSoftInit(next Handler) Handler {
 	return func(ctx *context.Context) error {
-		ctx.SetData("gist", new(db.Gist))
+		ctx.Set("gist", new(db.Gist))
 		return next(ctx)
 	}
 }
@@ -620,6 +636,17 @@ func apiBindAuth(next Handler) Handler {
 		// round-trip the caller already paid.
 		_ = tok.UpdateLastUsed()
 
+		return next(ctx)
+	}
+}
+
+// apiCommentsEnabled is the /api counterpart of commentsEnabled, responding
+// with a JSON 403 when comments are disabled in the config.
+func apiCommentsEnabled(next Handler) Handler {
+	return func(ctx *context.Context) error {
+		if config.C.DisableComments {
+			return ctx.ErrorJson(403, "Comments are disabled", nil)
+		}
 		return next(ctx)
 	}
 }

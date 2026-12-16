@@ -34,7 +34,7 @@ The header must contain a username that users cannot change at the proxy. Accoun
 
 ::: warning
 The header is only trusted when the request comes directly from an address in `proxy-auth.trusted-cidrs`. This is the address of the TCP connection, not the `X-Forwarded-For` header. Any host in these ranges can log in as any user, so:
-- keep `proxy-auth.trusted-cidrs` to the addresses of the proxies themselves, not a whole network such as `172.16.0.0/12` for Docker,
+- keep `proxy-auth.trusted-cidrs` to the addresses of the proxies themselves, not a whole network such as `172.16.0.0/12` for Docker. Opengist logs a warning at startup when a network covers every address, such as `0.0.0.0/0`,
 - make sure Opengist is not reachable without going through the proxy from any trusted address. Some container setups (e.g. rootless Docker or Podman) make every client appear to come from the same internal address: check which address Opengist sees, it is logged when the header is sent from an untrusted address,
 - make sure the proxy always overwrites or removes the user header sent by the client, including on the routes it does not authenticate. With Nginx, a `location` without `auth_request` must still clear it, e.g. with `proxy_set_header X-Auth-Request-Preferred-Username "";`.
 :::
@@ -86,12 +86,14 @@ server {
 ## Behavior
 
 - The header value is the Opengist username (case-insensitive). If an account with this username already exists, including one created with a password or OAuth, the user is logged in as that account: when enabling proxy authentication on an existing instance, make sure existing usernames belong to the same people at the proxy.
+- As the case is ignored, two users whose names only differ by case at the proxy, such as `Bob` and `bob`, share the same Opengist account: make sure the proxy has no such users.
 - The header value must be printable ASCII; other values are refused, so that a lookalike name such as `admİn` cannot log in as `admin`.
 - A request with the user header set more than once is refused, as the first value could come from the client; a repeated email header is ignored.
 - Unknown users get an account created, unless signing up is disabled in the [admin panel](admin-panel.md). As with other sign-up methods, the first account created is an admin. The username must be a valid Opengist username (at most 24 letters, digits or dashes), which emails and most user IDs are not.
 - Usernames belong to the proxy: users cannot change their username, and accounts cannot be created with the registration form, OAuth or LDAP. Otherwise, a user could take the username of someone who has not used Opengist yet, and keep access to their account.
 - If LDAP is also enabled, LDAP credentials still log in to existing accounts without a password, including the accounts created by the proxy: LDAP and the proxy must give each username to the same person.
 - The header takes precedence over the Opengist session. It is not stored in the session, so changing account at the proxy changes it in Opengist too. Logging out must be done at the proxy.
+- A request without the user header is not refused: it uses the Opengist session if there is one, and is anonymous otherwise. To keep an instance private, enable `Require login` in the [admin panel](admin-panel.md) as well, rather than relying on the proxy alone.
 - Like the Opengist session cookie, the header is not used for requests sent by other sites, except to follow a link to Opengist: another site cannot, for instance, embed the private gists of its visitors with a `<script>` tag.
 - Multi-factor authentication configured in Opengist is not asked for; it is up to the proxy.
 - Removing a user at the proxy does not remove their Opengist account: the access tokens, SSH keys and password they set keep working for the API and Git. Delete the account from the admin panel as well.

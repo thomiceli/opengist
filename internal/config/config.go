@@ -174,6 +174,22 @@ func (c *config) ProxyAuthTrustedNetworks() ([]netip.Prefix, error) {
 	return networks, nil
 }
 
+// ProxyAuthTrustsEveryAddress reports whether proxy authentication is enabled
+// with a network in proxy-auth.trusted-cidrs that covers every address, such
+// as 0.0.0.0/0: any client reaching Opengist can then log in as any user.
+func (c *config) ProxyAuthTrustsEveryAddress() bool {
+	if c.ProxyAuthUserHeader == "" {
+		return false
+	}
+	networks, _ := c.ProxyAuthTrustedNetworks()
+	for _, network := range networks {
+		if network.Bits() == 0 {
+			return true
+		}
+	}
+	return false
+}
+
 func configWithDefaults() (*config, error) {
 	c := &config{}
 

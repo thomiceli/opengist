@@ -101,3 +101,28 @@ func TestChecksProxyAuth(t *testing.T) {
 		})
 	}
 }
+
+func TestProxyAuthTrustsEveryAddress(t *testing.T) {
+	tests := []struct {
+		name   string
+		header string
+		cidrs  string
+		want   bool
+	}{
+		{"disabled", "", "0.0.0.0/0", false},
+		{"proxy addresses", "X-Auth-Request-User", "127.0.0.1, ::1, 10.0.0.0/8", false},
+		{"every ipv4 address", "X-Auth-Request-User", "0.0.0.0/0", true},
+		{"every ipv6 address", "X-Auth-Request-User", "127.0.0.1, ::/0", true},
+		{"host bits are masked", "X-Auth-Request-User", "10.1.2.3/0", true},
+		{"single unspecified address", "X-Auth-Request-User", "0.0.0.0", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &config{ProxyAuthUserHeader: tt.header, ProxyAuthTrustedCIDRs: tt.cidrs}
+			if got := c.ProxyAuthTrustsEveryAddress(); got != tt.want {
+				t.Errorf("ProxyAuthTrustsEveryAddress() with %q = %v, want %v", tt.cidrs, got, tt.want)
+			}
+		})
+	}
+}

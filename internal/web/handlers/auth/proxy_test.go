@@ -128,8 +128,12 @@ func TestProxyAuth(t *testing.T) {
 	})
 
 	t.Run("unicode lookalikes do not match an existing user", func(t *testing.T) {
-		// "alİce" lowercases to "alice" in Go, "álice" equals it in MySQL collations
-		for _, username := range []string{"al\u0130ce", "\u00e1lice", "alice\u200b"} {
+		// "alİce" lowercases to "alice" in Go, "álice" equals it in MySQL
+		// collations, and strings.TrimSpace would remove the Unicode spaces
+		for _, username := range []string{
+			"al\u0130ce", "\u00e1lice", "alice\u200b",
+			"alice\u3000", "\u00a0alice", "alice\u0085",
+		} {
 			s.RequestWithHeaders(t, "GET", "/", nil, 403, asUser(username))
 		}
 	})

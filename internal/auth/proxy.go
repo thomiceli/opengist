@@ -39,7 +39,7 @@ func TryProxyAuthentication(r *http.Request, allowSignup bool) (*db.User, error)
 	}
 
 	values := r.Header.Values(config.C.ProxyAuthUserHeader)
-	if len(values) == 0 || (len(values) == 1 && strings.TrimSpace(values[0]) == "") {
+	if len(values) == 0 || (len(values) == 1 && values[0] == "") {
 		return nil, nil
 	}
 
@@ -55,7 +55,10 @@ func TryProxyAuthentication(r *http.Request, allowSignup bool) (*db.User, error)
 		log.Warn().Str("header", config.C.ProxyAuthUserHeader).Msg("Refusing proxy authentication: the header is set more than once")
 		return nil, ErrProxyAuthRepeatedHeader
 	}
-	username := strings.TrimSpace(values[0])
+	// not trimmed: net/http already removed the spaces and tabs around the
+	// value, and strings.TrimSpace would also remove Unicode spaces, letting
+	// "admin\u3000" log in as "admin" past the ASCII check below
+	username := values[0]
 
 	// Opengist usernames are ASCII; checking it before the case-insensitive
 	// lookup keeps another name from matching an account through Unicode case

@@ -26,7 +26,7 @@
                             <form action="{{ $.c.ExternalUrl }}/-/admin-panel/users/{{ $user.ID }}/delete" method="POST">
                                 {{ $.csrfHtml }}
                                 <button type="submit" class="text-destructive text-sm font-medium hover:underline"
-                                        _="on click if not window.confirm('{{ $.locale.Tr "admin.users.delete_confirm" }}') halt the event">{{ $.locale.Tr "admin.delete" }}</button>
+                                        data-confirm="{{ $.locale.Tr "admin.users.delete_confirm" }}" _="on click if not window.confirm(my @data-confirm) halt the event">{{ $.locale.Tr "admin.delete" }}</button>
                             </form>
                         </td>
                     </tr>

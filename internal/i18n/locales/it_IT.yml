@@ -6,11 +6,18 @@ gist.header.like: 'Mi piace'
 gist.header.unlike: 'Non mi piace più'
 gist.header.fork: 'Forka'
 gist.header.edit: 'Modifica'
+gist.header.edit-files: 'Modifica i files'
 gist.header.delete: 'Elimina'
+gist.header.archive: 'Archivia'
+gist.header.unarchive: 'Annulla archiviazione'
+gist.header.archived: 'Archiviato'
+gist.header.archived-help: 'Questo gist è archiviato e ora è in sola lettura.'
 gist.header.forked-from: 'Forkato da'
 gist.header.last-active: 'Ultima attività'
+gist.header.expires: 'Scade'
 gist.header.select-tab: 'Seleziona una scheda'
 gist.header.code: 'Codice'
+gist.header.more-actions: 'Altre azioni'
 gist.header.revisions: 'Revisioni'
 gist.header.revision: 'Revisione'
 gist.header.clone-http: 'Clona tramite %s'
@@ -23,6 +30,7 @@ gist.header.download-zip: 'Scarica ZIP'
 
 gist.raw: 'Raw'
 gist.file-truncated: 'Questo file è stato troncato.'
+gist.files-truncated: 'Non tutti i files di questo gist sono visualizzati. Clona o scarica il gist per vederli tutti.'
 gist.watch-full-file: 'Visualizza il file completo.'
 gist.file-not-valid: 'Questo file non è un CSV valido.'
 gist.no-content: 'Nessun file trovato'
@@ -53,9 +61,34 @@ gist.edit.delete: 'Elimina'
 gist.edit.cancel: 'Annulla'
 gist.edit.save: 'Salva'
 
+gist.settings.visibility-help: 'Decidi chi può vedere e trovare questo gist.'
+gist.settings.archive-help: 'I gists archiviati diventano di sola lettura. Puoi annullarne l''archiviazione in qualsiasi momento.'
+gist.settings.danger-zone: 'Zona pericolosa'
+gist.settings.delete-gist: 'Elimina questo gist'
+gist.settings.delete-help: 'Una volta eliminato, questo gist e tutte le sue revisioni andranno persi per sempre.'
+
+gist.comments: 'Commenti'
+gist.comments.comment: 'Commenta'
+gist.comments.commented: 'ha commentato'
+gist.comments.edited: 'modificato'
+gist.comments.owner: 'Proprietario'
+gist.comments.edit: 'Modifica commento'
+gist.comments.delete: 'Elimina commento'
+gist.comments.delete-confirm: 'Sei sicuro di voler eliminare questo commento?'
+gist.comments.placeholder: 'Lascia un commento'
+gist.comments.markdown-help: 'Il Markdown è supportato.'
+gist.comments.login: 'Entra per lasciare un commento'
+gist.comments.archived: 'Questo gist è archiviato, non è possibile aggiungere nuovi commenti.'
+gist.comments.view-more: 'Visualizza altri commenti'
+gist.comments.no: 'Ancora nessun commento'
+gist.comments.for: 'Commenti su %s'
+
 gist.list.joined: 'Unito'
 gist.list.all: 'Tutti i gists'
+gist.list.recently-liked: 'Piaciuti di recente'
+gist.list.recently-forked: 'Forkati di recente'
 gist.list.search-results: 'Risultati della ricerca'
+gist.list.search-for: 'Risultati per'
 gist.list.sort: 'Ordina'
 gist.list.sort-by-created: 'creazione'
 gist.list.sort-by-updated: 'aggiornamento'
@@ -63,21 +96,35 @@ gist.list.order-by-asc: 'Meno recente'
 gist.list.order-by-desc: 'Più recente'
 gist.list.select-tab: 'Seleziona una scheda'
 gist.list.liked: 'Gists che mi piacciono'
-gist.list.likes: 'mi piace'
+gist.list.likes: 'Mi piace'
 gist.list.forked: 'Forkati'
 gist.list.forked-from: 'Forkato da'
-gist.list.forks: 'forks'
+gist.list.forks: 'Forks'
+gist.list.comments: 'Commenti'
 gist.list.files: 'files'
 gist.list.last-active: 'Ultima volta attivo'
 gist.list.no-gists: 'Nessun gist'
+gist.list.topics: 'Argomenti'
+gist.list.users: 'Utenti'
+gist.list.no-topics: 'Nessun argomento'
+gist.list.topic: 'Argomento'
+gist.list.gists: 'Gists'
 gist.list.all-liked-by: 'Tutti i gists che piacciono a %s'
 gist.list.all-forked-by: 'Tutti i gists forkati da %s'
 gist.list.all-from: 'Tutti i gists di %s'
+
+explore.users.no-users: 'Nessun utente'
+explore.users.search-placeholder: 'Cerca utenti'
+explore.users.sort-username-asc: 'Nome utente (A → Z)'
+explore.users.sort-username-desc: 'Nome utente (Z → A)'
+explore.users.sort-joined-desc: 'Più recenti'
+explore.users.sort-joined-asc: 'Meno recenti'
 
 gist.search.found: 'gists trovati'
 gist.search.no-results: 'Nessun gist trovato'
 gist.search.help.user: 'utente che ha creato il gist'
 gist.search.help.title: 'titolo del gist'
+gist.search.help.description: 'descrizione del gist'
 gist.search.help.filename: 'nome di file nel gist'
 gist.search.help.extension: 'estensione del file nel gist'
 gist.search.help.language: 'linguaggio del file nel gist'
@@ -105,6 +152,9 @@ gist.revision.no-revisions: 'Nessuna revisione da mostrare'
 gist.revision-of: 'Revisioni di %s'
 
 settings: 'Impostazioni'
+settings.avatar: 'Avatar'
+settings.avatar-help: 'Carica un avatar personalizzato per sostituire Gravatar'
+settings.avatar-remove: 'Rimuovi avatar'
 settings.email: 'Email'
 settings.email-help: 'Usato per i commits e per Gravatar'
 settings.email-set: 'Imposta email'
@@ -142,22 +192,35 @@ auth.password: 'Password'
 auth.register-instead: 'Non hai ancora un account?'
 auth.login-instead: 'Hai già un account?'
 auth.oauth: 'Continua con l''account %s'
+auth.oauth.no-provider: 'Provider OAuth non trovato'
+auth.oauth.complete-registration: 'Completa la tua registrazione'
+auth.oauth.complete-registration-button: 'Crea account'
+auth.oauth.signing-in-with: 'Accesso tramite %s'
+auth.oauth.cancel: 'Annulla'
+auth.oauth.existing-account: 'Hai già un account?'
+auth.oauth.already-have-account: 'Se hai già un account Opengist, entra prima e poi collega il tuo account %s dalle impostazioni.'
 
 error: 'Errore'
+error.go-home: 'Torna alla home'
 error.page-not-found: 'Pagina non trovata'
 error.bad-request: 'Richiesta errata'
 error.signup-disabled: 'La registrazione è disabilitata'
-error.signup-disabled-form: 'La registrazione tramtie form è disabilitata'
+error.signup-disabled-form: 'La registrazione tramite form è disabilitata'
+error.username-change-disabled: 'I nomi utente sono gestiti dal proxy di autenticazione'
 error.login-disabled-form: 'Il login tramite form è disabilitato'
-error.complete-oauth-login: "Impossibile completare l'autenticazione di %s"
+error.complete-oauth-login: "Impossibile completare l'autenticazione dell'utente: %s"
 error.oauth-unsupported: 'Provider non supportato'
 error.cannot-bind-data: 'Impossibile abbinare i dati'
 error.invalid-number: 'Numero non valido'
 error.invalid-character-unescaped: 'Caratteri non escapati non validi'
 
 header.menu.all: 'Tutti'
-header.menu.new: 'Nuovi'
+header.menu.new: 'Nuovo'
+header.menu.topics: 'Argomenti'
+header.menu.users: 'Utenti'
 header.menu.search: 'Cerca'
+header.menu.recently-liked: 'Piaciuti di recente'
+header.menu.recently-forked: 'Forkati di recente'
 header.menu.my-gists: 'I miei gists'
 header.menu.liked: 'Gists che mi piacciono'
 header.menu.admin: 'Amministrazione'
@@ -169,6 +232,8 @@ header.menu.light: 'Chiaro'
 header.menu.dark: 'Scuro'
 header.menu.system: 'Sistema'
 footer.powered-by: 'Creato da %s'
+ui.feedback-new: 'Lascia un feedback sulla nuova interfaccia'
+sidebar.collapse: 'Comprimi'
 
 pagination.older: 'Più vecchi'
 pagination.newer: 'Più nuovi'
@@ -186,10 +251,17 @@ admin.versions: 'Versioni'
 admin.ssh_keys: 'Chiavi SSH'
 admin.stats: 'Statistiche'
 admin.actions: 'Azioni'
+admin.actions.subtitle: 'Esegui manualmente le attività di manutenzione. Alcune attività vengono eseguite anche automaticamente secondo una pianificazione.'
+admin.actions.run: 'Esegui'
+admin.actions.running: 'In esecuzione'
+admin.actions.sync-fs: 'Elimina i gists senza un repository su disco'
+admin.actions.sync-db: 'Elimina i repositories senza un gist nel database'
 admin.actions.git-gc: 'Esegui la garbage collection da tutti i repositories'
 admin.actions.sync-previews: 'Sincronizza tutte le anteprime dei gists'
 admin.actions.reset-hooks: 'Resetta tutti gli hook del server Git per tutti i repositories'
 admin.actions.index-gists: 'Ricostruisci indice di ricerca'
+admin.actions.delete-expired-gists: 'Elimina i gists scaduti'
+admin.actions.sync-ssh-keys: 'Rigenera il file authorized_keys'
 admin.id: 'ID'
 admin.user: 'Utente'
 admin.delete: 'Elimina'
@@ -201,12 +273,14 @@ admin.disable-signup: 'Disabilita la registrazione'
 admin.disable-signup_help: 'Blocca la creazione di nuovi accounts.'
 admin.require-login: 'Richiedi login'
 admin.require-login_help: 'Obbliga gli utenti ad essere loggati per vedere i gists.'
-admin.allow-gists-without-login: 'Permetti di creare gists individuali senza login'
+admin.allow-gists-without-login: 'Permetti di visualizzare singoli gists senza login'
 admin.allow-gists-without-login_help: 'Permetti di visualizzare e scaricare gists individuali senza essere loggati, ma richiedi il login per scoprire nuovi gists.'
 admin.disable-login: 'Disabilita form di login'
 admin.disable-login_help: 'Blocca il login tramite form per forzare l''accesso tramite Oauth.'
 admin.disable-gravatar: 'Disabilita Gravatar'
 admin.disable-gravatar_help: 'Disabilita Gravatar come provider di avatar.'
+admin.api-enabled: 'Abilita l''API REST su /api'
+admin.api-enabled_help: 'Permetti l''accesso programmatico ai gists e alle informazioni degli utenti tramite i tokens di accesso personali.'
 
 admin.users.delete_confirm: 'Vuoi eliminare questo utente?'
 
@@ -216,12 +290,12 @@ admin.gists.nb-files: 'N. files'
 admin.gists.nb-likes: 'N. mi piace'
 admin.gists.delete_confirm: 'Vuoi eliminare questo gist?'
 
-admin.invitations.help: 'Gli inviti possono essere usati per creare un account anche se la registazione è disabilitata.'
-admin.invitations.max_uses: 'Utenti massimi'
+admin.invitations.help: 'Gli inviti possono essere usati per creare un account anche se la registrazione è disabilitata.'
+admin.invitations.max_uses: 'Utilizzi massimi'
 admin.invitations.expires_at: 'Scade il'
 admin.invitations.code: 'Codice'
 admin.invitations.copy_link: 'Copia link'
-admin.invitations.uses: 'Usa'
+admin.invitations.uses: 'Utilizzi'
 admin.invitations.expired: 'Scaduto'
 
 flash.admin.user-deleted: 'L''utente è stato eliminato'
@@ -233,16 +307,24 @@ flash.auth.username-exists: 'Il nome utente esiste già'
 flash.auth.invalid-credentials: 'Credenziali errate'
 flash.auth.account-linked-oauth: 'Account collegato a %s'
 flash.auth.account-unlinked-oauth: 'Account scollegato da %s'
-flash.auth.user-sshkeys-not-retrievable: 'Impossibile ottenere le chiavi dell''utente'
+flash.auth.user-sshkeys-not-retrievable: 'Impossibile importare le chiavi SSH dal tuo provider. Il tuo account è stato creato, ma potrebbe essere necessario aggiungere le chiavi SSH manualmente.'
 flash.auth.user-sshkeys-not-created: 'Impossibile creare chiave SSH'
 flash.auth.must-be-logged-in: 'Devi essere loggato per visualizzare questi gists'
 
 flash.gist.visibility-changed: 'La visibilità del gist è stata modificata'
+flash.gist.archived: 'Il gist è stato archiviato'
+flash.gist.unarchived: 'Il gist non è più archiviato'
 flash.gist.deleted: 'Il gist è stato eliminato'
+flash.gist.updated: 'Il gist è stato aggiornato'
 flash.gist.fork-own-gist: 'Impossibile forkare i propri gists'
 flash.gist.forked: 'Il gist è stato forkato'
+flash.gist.comment-deleted: 'Il commento è stato eliminato'
 
 flash.user.email-updated: 'Email aggiornata'
+flash.user.avatar-updated: 'Avatar aggiornato'
+flash.user.avatar-deleted: 'Avatar rimosso'
+flash.user.avatar-invalid: 'File immagine non valido, i formati consentiti sono PNG, JPEG, GIF e WebP'
+flash.user.avatar-too-large: 'Il file immagine è troppo grande, la dimensione massima è 5 MB'
 flash.user.invalid-ssh-key: 'Chiave SSH non valida'
 flash.user.ssh-key-added: 'Chiave SSH aggiunta'
 flash.user.ssh-key-deleted: 'Chiave SSH eliminata'
@@ -254,6 +336,7 @@ validation.should-not-be-empty: 'Il campo %s non può essere vuoto'
 validation.should-not-include-sub-directory: 'Il campo %s non può contenere una sottocartella'
 validation.should-only-contain-alphanumeric-characters: 'Il campo %s deve contenere solo caratteri alfanumerici'
 validation.should-only-contain-alphanumeric-characters-and-dashes: 'Il campo %s può contenere solo caratteri alfanumerici e trattini'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 'Il campo %s può contenere solo caratteri alfanumerici, trattini e trattini bassi'
 validation.not-enough: 'Non abbastanza %s'
 validation.invalid: '%s non valido'
 
@@ -262,10 +345,13 @@ settings.ssh-key-exists: Questa chiave SSH esiste già
 gist.new.drop-files: Rilascia i file qui oppure fai click per caricarli
 gist.delete.confirm: Sei sicuro di voler eliminare questo gist?
 gist.list.topic-results-topic: Tutti i gist corrispondenti all'argomento %s
-gist.search.placeholder.language: Lingua
+gist.search.placeholder.language: Linguaggio
 error.no-file-uploaded: Nessun file caricato
+error.file-upload-disabled: 'Il caricamento di file è disabilitato'
 gist.revision.binary-file-changes: I cambiamenti al file binario non sono visualizzati
 error.cannot-open-file: Impossibile aprire il file caricato
+error.gist-form-too-large: 'Il form del gist supera il limite di 10 MB per richiesta'
+error.comments-disabled: 'I commenti sono disabilitati'
 admin.invitations.delete_confirm: Vuoi davvero cancellare questo invito?
 gist.new.topics: Argomenti (da separare con uno spazio)
 gist.search.placeholder.visibility: Visibilità
@@ -273,6 +359,35 @@ settings.style.theme: Tema
 settings.style.theme-light: Chiaro
 settings.style.theme-dark: Scuro
 settings.style.theme-auto: Automatico
+settings.style.default-sort: 'Ordinamento predefinito'
+settings.style.default-sort-created: 'Data di creazione'
+settings.style.default-sort-updated: 'Data di aggiornamento'
+settings.style.default-order: 'Direzione di ordinamento predefinita'
+settings.style.default-order-desc: 'Prima i più recenti'
+settings.style.default-order-asc: 'Prima i meno recenti'
+settings.create-token: 'Crea token di accesso'
+settings.create-token-help: 'I tokens di accesso possono essere usati per accedere all''API'
+settings.token-name: 'Nome'
+settings.token-permissions: 'Permessi'
+settings.token-gist-permission: 'Gists'
+settings.token-user-permission: 'Utente'
+settings.token-permission-none: 'Nessun accesso'
+settings.token-permission-read: 'Lettura'
+settings.token-permission-read-write: 'Lettura e scrittura'
+settings.delete-token: 'Elimina'
+settings.delete-token-confirm: 'Conferma eliminazione del token di accesso'
+settings.token-created-at: 'Creato il'
+settings.token-never-used: 'Mai usato'
+settings.token-last-used: 'Usato l''ultima volta'
+settings.token-expiration: 'Scadenza'
+settings.token-expiration-help: 'Lascia vuoto per non impostare una scadenza'
+settings.token-expires-at: 'Scade il'
+settings.token-no-expiration: 'Nessuna scadenza'
+settings.token-expired: 'scaduto'
+settings.token-created: 'Token creato, assicurati di copiarlo ora: non potrai più vederlo!'
+settings.token-deleted: 'Token di accesso eliminato'
+settings.api-disabled-warning: 'L''API REST è attualmente disabilitata. I tokens che crei qui non potranno essere usati finché un amministratore non la abiliterà.'
+settings.api-disabled-go-admin: 'Apri la configurazione di amministrazione'
 auth.mfa: Autenticazione a due fattori
 auth.mfa.passkey: Passkey
 auth.mfa.passkeys: Passkeys
@@ -281,21 +396,36 @@ auth.mfa.passkey-name: Nome
 auth.mfa.delete-passkey: Elimina
 auth.mfa.passkey-added-at: Aggiunta
 auth.mfa.passkey-never-used: Mai usata
-auth.mfa.passkey-last-used: Ultima usata
+auth.mfa.passkey-last-used: Usata l'ultima volta
 auth.mfa.delete-passkey-confirm: Conferma l'eliminazione della passkey
 auth.totp: Time based one-time password (TOTP)
 auth.totp.help: Il TOTP è un metodo di autenticazione a due fattori che usa una chiave segreta per generare una one-time password (OTP).
 error.not-in-mfa-session: Non stai usando l'autenticazione a due fattori
-admin.actions.sync-gist-languages: Sincronizza tutte le lingue dei gist
+error.git-mfa-use-token: 'L''autenticazione a due fattori è abilitata per questo account. Usa un token di accesso invece della tua password.'
+admin.actions.sync-gist-languages: Sincronizza i linguaggi di tutti i gist
 flash.auth.passkey-registred: Passkey %s registrata
 flash.auth.passkey-deleted: Passkey eliminata
+flash.auth.oauth-session-expired: 'Sessione OAuth2 scaduta, riprova'
+flash.auth.oauth-already-linked: 'Questo account %s è già collegato a un altro utente'
+flash.auth.oauth-unlink-only-login-method: 'Questo account non può essere scollegato perché è il tuo unico metodo di accesso'
 validation.invalid-gist-topics: 'Argomenti del gist non validi: devono iniziare con una lettera o un numero ed essere composti da al massimo 50 caratteri. Possono includere trattini'
+validation.invalid-expiration-date: 'Data di scadenza non valida: deve essere una data futura valida'
 gist.file-raw: Questo file non può essere visualizzato.
 gist.file-binary-edit: Questo file è in formato binario.
 gist.preview-non-available: Anteprima non disponibile
+gist.embed.view-all-files: 'Visualizza tutti i files'
 gist.new.any-file-type: Carica qualsiasi tipo di file
+gist.new.expire: 'Scadenza'
+gist.new.expire-never: 'Mai'
+gist.new.expire-1hour: 'Dopo 1 ora'
+gist.new.expire-12hours: 'Dopo 12 ore'
+gist.new.expire-1day: 'Dopo 1 giorno'
+gist.new.expire-7days: 'Dopo 7 giorni'
+gist.new.expire-15days: 'Dopo 15 giorni'
+gist.new.expire-custom: 'Data personalizzata'
 gist.list.topic-results: Tutti i gist corrispondenti all'argomento
 gist.search.help.topic: Gist con l'argomento dato
+gist.search.help.all: 'cerca in tutti i campi'
 gist.search.placeholder.title: Titolo
 gist.search.placeholder.public: Pubblico
 gist.search.placeholder.unlisted: Non in elenco
@@ -310,9 +440,13 @@ auth.mfa.waiting-for-passkey-input: In attesa di input dal browser...
 auth.mfa.use-passkey-to-finish: Usa una passkey per terminare l'autenticazione
 settings.header.account: Account
 settings.header.mfa: Autenticazione a due fattori
+settings.header.authentication: 'Autenticazione'
 settings.header.ssh: SSH
+settings.header.tokens: 'Tokens di accesso'
 settings.header.style: Stile
 settings.style.gist-code: Codice gist
+settings.style.no-soft-wrap: 'Non andare a capo'
+settings.style.soft-wrap: 'Vai a capo dove necessario'
 settings.style.removed-lines-color: Colore delle linee rimosse
 settings.style.added-lines-color: Colore delle linee aggiunte
 settings.style.git-lines-color: Colore delle linee di git
@@ -320,7 +454,7 @@ settings.style.save-style: Salva stile
 auth.totp.scan-qr-code: Scannerizza il QR qua sotto con la tua app di autenticazione per abilitare l'autenticazione a due fattori, oppure inserisci la seguente stringa, conferma poi con il codice generato.
 auth.totp.use: Usa TOTP
 auth.totp.regenerate-recovery-codes: Rigenera i codici di recupero
-auth.totp.already-enabled: Il TOTP è gia attivo
+auth.totp.already-enabled: Il TOTP è già attivo
 auth.totp.invalid-secret: Chiave TOTP non valida
 auth.totp.invalid-code: Codice TOTP non valido
 auth.totp.code-used: Il codice di recupero %s è già stato usato e ora non è più valido. Potresti voler disabilitare l'autenticazione a due fattori per ora o generare nuovi codici di sicurezza.

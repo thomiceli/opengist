@@ -6,11 +6,18 @@ gist.header.like: Beğen
 gist.header.unlike: Beğenmekten Vazgeç
 gist.header.fork: Çatalla
 gist.header.edit: Düzenle
+gist.header.edit-files: Dosyaları düzenle
 gist.header.delete: Sil
+gist.header.archive: Arşivle
+gist.header.unarchive: Arşivden çıkar
+gist.header.archived: Arşivlendi
+gist.header.archived-help: Bu gist arşivlendi ve artık salt okunur.
 gist.header.forked-from: Çatallandı
 gist.header.last-active: Son aktivite
+gist.header.expires: Sona eriyor
 gist.header.select-tab: Bir sekme seç
 gist.header.code: Kod
+gist.header.more-actions: Diğer işlemler
 gist.header.revisions: Revizyonlar
 gist.header.revision: Revizyon
 gist.header.clone-http: '%s ile klonla'
@@ -23,9 +30,14 @@ gist.header.download-zip: ZIP'i İndir
 
 gist.raw: Ham
 gist.file-truncated: Bu dosya kısaltılmıştır.
+gist.files-truncated: Bu gistteki dosyaların tamamı gösterilmiyor. Hepsini görmek için gisti klonlayın veya indirin.
+gist.file-raw: Bu dosya görüntülenemiyor.
+gist.file-binary-edit: Bu dosya ikili (binary) bir dosyadır.
 gist.watch-full-file: Dosyanın tamamını görüntüleyin.
 gist.file-not-valid: Bu dosya geçerli bir CSV dosyası değildir.
 gist.no-content: Dosya bulunamadı
+gist.preview-non-available: Önizleme kullanılamıyor
+gist.embed.view-all-files: Tüm dosyaları görüntüle
 
 gist.new.new_gist: Yeni gist
 gist.new.title: Başlık
@@ -55,7 +67,10 @@ gist.edit.save: Kaydet
 
 gist.list.joined: Katıldı
 gist.list.all: Tüm gistler
+gist.list.recently-liked: Son beğenilenler
+gist.list.recently-forked: Son çatallananlar
 gist.list.search-results: Arama sonuçları
+gist.list.search-for: Sonuçlar
 gist.list.sort: Sırala
 gist.list.sort-by-created: oluşturuldu
 gist.list.sort-by-updated: güncellendi
@@ -67,9 +82,15 @@ gist.list.likes: beğeniler
 gist.list.forked: Çatallandı
 gist.list.forked-from: Çatallandı
 gist.list.forks: çatallar
+gist.list.comments: Yorumlar
 gist.list.files: dosyalar
 gist.list.last-active: Son aktivite
 gist.list.no-gists: Gist yok
+gist.list.topics: Konular
+gist.list.users: Kullanıcılar
+gist.list.no-topics: Konu yok
+gist.list.topic: Konu
+gist.list.gists: Gistler
 gist.list.all-liked-by: '%s tarafından beğenilen tüm gistler'
 gist.list.all-forked-by: '%s tarafından çatallanan tüm gistler'
 gist.list.all-from: '%s oluşturduğu tüm gistler'
@@ -78,6 +99,7 @@ gist.search.found: gist bulundu
 gist.search.no-results: Hiç gist bulunamadı
 gist.search.help.user: kullanıcı tarafından oluşturulan gistler
 gist.search.help.title: belirtilen isme sahip gistler
+gist.search.help.description: verilen açıklamaya sahip gistler
 gist.search.help.filename: belirtilen isimde dosyaları olan gistler
 gist.search.help.extension: belirtilen uzantıya sahip dosyalara sahip gistler
 gist.search.help.language: belirtilen dilde dosyaları olan gistler
@@ -100,11 +122,15 @@ gist.revision.file-renamed: yeniden adlandırıldı
 gist.revision.diff-truncated: Fark gösterilemeyecek kadar büyük
 gist.revision.file-renamed-no-changes: Dosya değişiklik yapılmadan yeniden adlandırıldı
 gist.revision.empty-file: Boş dosya
+gist.revision.binary-file-changes: İkili dosya değişiklikleri gösterilmez
 gist.revision.no-changes: Değişiklik yok
 gist.revision.no-revisions: Gösterilecek düzenleme yok
 gist.revision-of: '%s düzenlemesi'
 
 settings: Ayarlar
+settings.avatar: Profil resmi
+settings.avatar-help: Gravatar yerine kullanılacak özel bir profil resmi yükleyin
+settings.avatar-remove: Profil resmini kaldır
 settings.email: E-Posta
 settings.email-help: Commit ve Gravatar için kullanılır
 settings.email-set: E-postayı ayarla
@@ -142,8 +168,16 @@ auth.password: Parola
 auth.register-instead: Bunun yerine kayıt olun
 auth.login-instead: Bunun yerine giriş yapın
 auth.oauth: '%s hesabı ile devam et'
+auth.oauth.no-provider: OAuth sağlayıcısı bulunamadı
+auth.oauth.complete-registration: Kaydınızı tamamlayın
+auth.oauth.complete-registration-button: Hesap oluştur
+auth.oauth.signing-in-with: '%s ile giriş yapılıyor'
+auth.oauth.cancel: İptal
+auth.oauth.existing-account: Zaten hesabınız var mı?
+auth.oauth.already-have-account: Zaten bir Opengist hesabınız varsa, önce giriş yapın ve %s hesabınızı ayarlarınızdan bağlayın.
 
 error: Hata
+error.go-home: Ana sayfaya dön
 error.page-not-found: Sayfa bulunamadı
 error.bad-request: Geçersiz istek
 error.signup-disabled: Kullanıcı kaydı devre dışı bırakıldı
@@ -157,7 +191,11 @@ error.invalid-character-unescaped: Geçersiz karakter için kaçış işlemi yap
 
 header.menu.all: Tümü
 header.menu.new: Yeni
+header.menu.topics: Konular
+header.menu.users: Kullanıcılar
 header.menu.search: Ara
+header.menu.recently-liked: Son beğenilenler
+header.menu.recently-forked: Son çatallananlar
 header.menu.my-gists: Gistlerim
 header.menu.liked: Beğenilen
 header.menu.admin: Yönetici
@@ -169,6 +207,8 @@ header.menu.light: Açık
 header.menu.dark: Koyu
 header.menu.system: Sistem
 footer.powered-by: '%s tarafından desteklenmektedir'
+ui.feedback-new: Yeni arayüz hakkında geri bildirim verin
+sidebar.collapse: Daralt
 
 pagination.older: Daha eski
 pagination.newer: Daha yeni
@@ -186,6 +226,11 @@ admin.versions: Sürümler
 admin.ssh_keys: SSH anahtarları
 admin.stats: İstatistikler
 admin.actions: Eylemler
+admin.actions.subtitle: Bakım görevlerini elle çalıştırın. Bazı görevler bir zamanlamaya göre otomatik olarak da çalışır.
+admin.actions.run: Çalıştır
+admin.actions.running: Çalışıyor
+admin.actions.sync-fs: Diskte deposu olmayan gistleri sil
+admin.actions.sync-db: Veritabanında gisti olmayan depoları sil
 admin.actions.git-gc: Tüm Git depolarındaki gereksiz verileri temizle
 admin.actions.sync-previews: Tüm gist önizlemelerini senkronize et
 admin.actions.reset-hooks: Tüm depolar için Git sunucu kancalarını sıfırla
@@ -205,6 +250,8 @@ admin.disable-login: Giriş formunu devre dışı bırak
 admin.disable-login_help: Giriş formunu kullanarak giriş yapmayı yasaklar ve bunun yerine OAuth sağlayıcılarının kullanılmasını zorunlu hale getirir.
 admin.disable-gravatar: Gravatar'ı devre dışı bırak
 admin.disable-gravatar_help: Gravatar'ın avatar sağlayıcı olarak kullanımını devre dışı bırakır.
+admin.api-enabled: REST API'yi /api adresinde etkinleştir
+admin.api-enabled_help: Kişisel erişim belirteçleriyle gistlere ve kullanıcı bilgilerine programlı erişime izin verin.
 admin.allow-gists-without-login: Bireysel gistlere oturum açmadan izin ver
 admin.allow-gists-without-login_help: Bireysel gistlerin oturum açmadan görüntülenmesine ve indirilmesine izin verir, ancak gistleri keşfetmek için oturum açmayı zorunlu kılar.
 admin.users.delete_confirm: Bu kullanıcıyı silmek istiyor musun?
@@ -237,11 +284,19 @@ flash.auth.user-sshkeys-not-created: SSH anahtarı oluşturulamadı
 flash.auth.must-be-logged-in: Gistlere erişmek için giriş yapmış olmanız gerekli
 
 flash.gist.visibility-changed: Gist görünürlüğü değiştirildi
+flash.gist.archived: Gist arşivlendi
+flash.gist.unarchived: Gist arşivden çıkarıldı
 flash.gist.deleted: Gist silindi
+flash.gist.updated: Gist güncellendi
 flash.gist.fork-own-gist: Kendi gistlerin çatallanamaz
 flash.gist.forked: Gist çatallandı
+flash.gist.comment-deleted: Yorum silindi
 
 flash.user.email-updated: E-posta güncellendi
+flash.user.avatar-updated: Profil resmi güncellendi
+flash.user.avatar-deleted: Profil resmi kaldırıldı
+flash.user.avatar-invalid: Geçersiz resim dosyası, izin verilen biçimler PNG, JPEG, GIF ve WebP
+flash.user.avatar-too-large: Resim dosyası çok büyük, en fazla 5 MB olabilir
 flash.user.invalid-ssh-key: Geçersiz SSH anahtarı
 flash.user.ssh-key-added: SSH anahtarı eklendi
 flash.user.ssh-key-deleted: SSH anahtarı silindi
@@ -253,12 +308,14 @@ validation.should-not-be-empty: '%s alanı boş olmamalı'
 validation.should-not-include-sub-directory: '%s alanı bir alt dizin içermemeli'
 validation.should-only-contain-alphanumeric-characters: '%s alanı yalnızca alfanümerik karakterler içermelidir'
 validation.should-only-contain-alphanumeric-characters-and-dashes: '%s alanı yalnızca alfanümerik karakterler ve tire içermelidir'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: '%s alanı yalnızca harf, rakam, tire ve alt çizgi içermelidir'
 validation.not-enough: Yeterli %s yok
 validation.invalid: Geçersiz %s
 
 html.title.admin-panel: Yönetici paneli
 settings.ssh-key-exists: SSH anahtarı zaten mevcut
 gist.search.help.topic: Verilen konuyla ilgili gist'ler
+gist.search.help.all: tüm alanlarda ara
 gist.search.placeholder.unlisted: Listelenmemiş
 settings.header.style: Stil
 auth.mfa.passkey: Parola Anahtarı
@@ -268,9 +325,16 @@ settings.style.no-soft-wrap: Yumuşak Satır Kaydırma Yok
 auth.totp: Zamana Dayalı Tek Kullanımlık Parola (TOTP)
 auth.mfa.passkeys-help: Hesabınıza giriş yapmak ve çok faktörlü kimlik doğrulama yöntemi olarak kullanmak için bir geçiş anahtarı ekleyin.
 validation.invalid-gist-topics: Geçersiz gist konuları, harf veya rakamla başlamalı, 50 karakterden uzun olmamalı ve tire içerebilir.
+validation.invalid-expiration-date: Geçersiz sona erme tarihi, gelecekte geçerli bir tarih olmalıdır
 auth.totp.enter-recovery-key: veya cihazınızı kaybettiyseniz kurtarma anahtarını kullanın
 auth.totp.save-recovery-codes: Kurtarma kodlarınızı güvenli bir yerde saklayın. Bu kodları, kimlik doğrulayıcı uygulamanıza erişimi kaybetmeniz durumunda hesabınıza yeniden erişmek için kullanabilirsiniz.
 error.not-in-mfa-session: Kullanıcı çok faktörlü kimlik doğrulama oturumunda değil
+error.git-mfa-use-token: Bu hesapta çok faktörlü kimlik doğrulama etkin. Parolanız yerine bir erişim belirteci kullanın.
+error.no-file-uploaded: Hiçbir dosya yüklenmedi
+error.file-upload-disabled: Dosya yükleme devre dışı
+error.cannot-open-file: Yüklenen dosya açılamıyor
+error.gist-form-too-large: Gist formu 10 MB istek sınırını aşıyor
+error.comments-disabled: Yorumlar devre dışı
 admin.invitations.delete_confirm: Bu daveti silmek istiyor musunuz?
 auth.totp.help: TOTP, paylaşılan bir gizli anahtarı kullanarak tek kullanımlık bir parola üreten, iki faktörlü kimlik doğrulama yöntemidir.
 auth.totp.use: TOTP kullan
@@ -281,8 +345,24 @@ auth.totp.invalid-code: Geçersiz TOTP kodu
 auth.totp.code-used: '%s kurtarma kodu kullanıldı, artık geçersiz. Şu anda çok faktörlü kimlik doğrulamayı devre dışı bırakmak veya kodlarınızı yeniden oluşturmak isteyebilirsiniz.'
 flash.auth.passkey-registred: '%s geçiş anahtarı kaydedildi'
 gist.new.topics: Konular (boşluklarla ayır)
+gist.new.drop-files: Dosyaları buraya bırakın veya yüklemek için tıklayın
+gist.new.any-file-type: Her türden dosya yükleyin
+gist.new.expire: Sona erme
+gist.new.expire-never: Hiçbir zaman
+gist.new.expire-1hour: 1 saat sonra
+gist.new.expire-12hours: 12 saat sonra
+gist.new.expire-1day: 1 gün sonra
+gist.new.expire-7days: 7 gün sonra
+gist.new.expire-15days: 15 gün sonra
+gist.new.expire-custom: Özel tarih
 gist.list.topic-results-topic: Tüm %s konusuyla eşleşen gist'ler
 gist.list.topic-results: Konuyla eşleşen tüm gist'ler
+explore.users.no-users: Kullanıcı yok
+explore.users.search-placeholder: Kullanıcı ara
+explore.users.sort-username-asc: Kullanıcı adı (A → Z)
+explore.users.sort-username-desc: Kullanıcı adı (Z → A)
+explore.users.sort-joined-desc: En yeni
+explore.users.sort-joined-asc: En eski
 gist.search.placeholder.title: Başlık
 gist.search.placeholder.visibility: Görünürlük
 gist.search.placeholder.public: Halka açık
@@ -292,15 +372,73 @@ gist.search.placeholder.all: Tümü
 gist.search.placeholder.topics: Başlıklar
 gist.search.placeholder.search: Ara
 gist.delete.confirm: Bu Gist'i silmek istediğinizden emin misiniz?
+gist.settings.visibility-help: Bu gisti kimlerin görebileceğini ve bulabileceğini belirleyin.
+gist.settings.archive-help: Arşivlenen gistler salt okunur olur. İstediğiniz zaman arşivden çıkarabilirsiniz.
+gist.settings.danger-zone: Tehlikeli bölge
+gist.settings.delete-gist: Bu gisti sil
+gist.settings.delete-help: Silindikten sonra bu gist ve tüm revizyonları kalıcı olarak kaybolur.
+gist.comments: Yorumlar
+gist.comments.comment: Yorum yap
+gist.comments.commented: yorum yaptı
+gist.comments.edited: düzenlendi
+gist.comments.owner: Sahip
+gist.comments.edit: Yorumu düzenle
+gist.comments.delete: Yorumu sil
+gist.comments.delete-confirm: Bu yorumu silmek istediğinize emin misiniz?
+gist.comments.placeholder: Yorum yazın
+gist.comments.markdown-help: Markdown desteklenir.
+gist.comments.login: Yorum yapmak için giriş yapın
+gist.comments.archived: Bu gist arşivlendi, yeni yorum eklenemez.
+gist.comments.view-more: Daha fazla yorum gör
+gist.comments.no: Henüz yorum yok
+gist.comments.for: '%s için yorumlar'
 flash.auth.passkey-deleted: Geçiş anahtarı silindi
+flash.auth.oauth-session-expired: OAuth2 oturumunun süresi doldu, lütfen tekrar deneyin
+flash.auth.oauth-already-linked: Bu %s hesabı zaten başka bir kullanıcıya bağlı
+flash.auth.oauth-unlink-only-login-method: Bu hesap, tek giriş yönteminiz olduğu için bağlantısı kaldırılamaz
 settings.header.mfa: ÇFKD
+settings.header.authentication: Kimlik doğrulama
 settings.header.ssh: SSH
+settings.header.tokens: Erişim belirteçleri
 settings.style.gist-code: Gist kodu
 settings.style.soft-wrap: Yumuşak Satır Kaydırma
 settings.style.removed-lines-color: Silinen satırların rengi
 settings.style.added-lines-color: Eklenen satırların rengi
 settings.style.git-lines-color: Git satırların rengi
 settings.style.save-style: Stili kaydet
+settings.style.theme: Tema
+settings.style.theme-light: Açık
+settings.style.theme-dark: Koyu
+settings.style.theme-auto: Otomatik
+settings.style.default-sort: Varsayılan sıralama
+settings.style.default-sort-created: Oluşturulma tarihi
+settings.style.default-sort-updated: Güncellenme tarihi
+settings.style.default-order: Varsayılan sıralama yönü
+settings.style.default-order-desc: Önce en yeni
+settings.style.default-order-asc: Önce en eski
+settings.create-token: Erişim belirteci oluştur
+settings.create-token-help: Erişim belirteçleri API'ye erişmek için kullanılabilir
+settings.token-name: Ad
+settings.token-permissions: İzinler
+settings.token-gist-permission: Gistler
+settings.token-user-permission: Kullanıcı
+settings.token-permission-none: Erişim yok
+settings.token-permission-read: Okuma
+settings.token-permission-read-write: Okuma ve yazma
+settings.delete-token: Sil
+settings.delete-token-confirm: Erişim belirtecinin silinmesini onaylayın
+settings.token-created-at: Oluşturulma
+settings.token-never-used: Hiç kullanılmadı
+settings.token-last-used: Son kullanım
+settings.token-expiration: Geçerlilik süresi
+settings.token-expiration-help: Süresiz olması için boş bırakın
+settings.token-expires-at: Sona eriyor
+settings.token-no-expiration: Süresiz
+settings.token-expired: süresi doldu
+settings.token-created: Belirteç oluşturuldu, şimdi kopyaladığınızdan emin olun, bir daha göremeyeceksiniz!
+settings.token-deleted: Erişim belirteci silindi
+settings.api-disabled-warning: REST API şu anda devre dışı. Burada oluşturduğunuz belirteçler, bir yönetici API'yi etkinleştirene kadar kullanılamaz.
+settings.api-disabled-go-admin: Yönetici yapılandırmasını aç
 auth.mfa: Çok Faktörlü Kimlik Doğrulama
 auth.mfa.passkeys: Parola Anahtarları
 auth.mfa.use-passkey: Parola Anahtarı kullan
@@ -321,3 +459,5 @@ auth.totp.submit: Kaydet
 auth.totp.proceed: Onayla
 auth.totp.scan-qr-code: İki faktörlü kimlik doğrulamayı etkinleştirmek için aşağıdaki QR kodunu kimlik doğrulayıcı uygulamanızla tarayın veya aşağıdaki metni girin, ardından oluşturulan kodla onaylayın.
 admin.actions.sync-gist-languages: Tüm gist dillerini senkronize et
+admin.actions.delete-expired-gists: Süresi dolmuş gistleri sil
+admin.actions.sync-ssh-keys: authorized_keys dosyasını yeniden oluştur

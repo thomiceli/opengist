@@ -103,6 +103,11 @@ func Initialize(ctx *cli.Context) {
 			"Current git version: " + gitVersion)
 	}
 
+	if config.C.ProxyAuthTrustsEveryAddress() {
+		log.Warn().Msg("proxy-auth.trusted-cidrs trusts every address: any client that reaches Opengist without going through " +
+			"the authentication proxy can log in as any user. Keep it to the addresses of the proxies")
+	}
+
 	homePath := config.GetHomeDir()
 	log.Info().Msg("Data directory: " + homePath)
 

@@ -29,6 +29,7 @@ func Start() {
 			exists, err := db.SSHKeyDoesExists(strKey)
 			if !exists || err != nil {
 				if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+					errorSsh("Failed to check SSH key", err)
 					return nil, err
 				}
 
@@ -37,6 +38,7 @@ func Start() {
 			}
 			return &ssh.Permissions{Extensions: map[string]string{"key": strKey}}, nil
 		},
+		AuthLogCallback: logAuthAttempt,
 	}
 
 	key, err := setupHostKey()
@@ -46,6 +48,24 @@ func Start() {
 
 	sshConfig.AddHostKey(key)
 	go listen(sshConfig)
+}
+
+// logAuthAttempt warns about the failed authentication attempts that
+// PublicKeyCallback doesn't see, like bots trying passwords, so they show up
+// with the client address (and can be banned by fail2ban).
+func logAuthAttempt(conn ssh.ConnMetadata, method string, err error) {
+	// Clients start with "none" to get the methods the server accepts, and
+	// unknown public keys are already logged by PublicKeyCallback
+	if err == nil || method == "none" || method == "publickey" {
+		return
+	}
+
+	// The method name is chosen by the client, don't log arbitrary values
+	if method != "password" && method != "keyboard-interactive" {
+		method = "other"
+	}
+
+	log.Warn().Str("method", method).Msg("Invalid SSH authentication attempt from " + conn.RemoteAddr().String())
 }
 
 func listen(serverConfig *ssh.ServerConfig) {
@@ -67,7 +87,12 @@ func listen(serverConfig *ssh.ServerConfig) {
 		go func() {
 			sConn, channels, reqs, err := ssh.NewServerConn(nConn, serverConfig)
 			if err != nil {
-				if err != io.EOF && !errors.Is(err, syscall.ECONNRESET) {
+				var authErr *ssh.ServerAuthError
+				if errors.As(err, &authErr) {
+					// The client failed to log in, which is not a server error.
+					// Its attempts are logged as warnings by the auth callbacks.
+					log.Debug().Err(err).Msg("SSH: Authentication failed from " + nConn.RemoteAddr().String())
+				} else if err != io.EOF && !errors.Is(err, syscall.ECONNRESET) {
 					errorSsh("Failed to handshake", err)
 				}
 				return

@@ -52,7 +52,7 @@ gist.new.wrap-mode-no: Sans enroulement
 gist.new.wrap-mode-soft: Enroulement doux
 gist.new.add-file: Ajouter un fichier
 gist.new.create-public-button: Créer un gist public
-gist.new.create-unlisted-button: Créer un gist non repertorié
+gist.new.create-unlisted-button: Créer un gist non répertorié
 gist.new.create-private-button: Créer un gist privé
 
 gist.edit.editing: Édition de
@@ -157,8 +157,8 @@ settings.add-ssh-key-title: Titre
 settings.add-ssh-key-content: Clé
 settings.delete-ssh-key: Supprimer
 settings.delete-ssh-key-confirm: Confirmer la suppression de la clé SSH
-settings.ssh-key-added-at: Ajouté
-settings.ssh-key-never-used: Jamais utilisé
+settings.ssh-key-added-at: Ajoutée le
+settings.ssh-key-never-used: Jamais utilisée
 settings.ssh-key-last-used: Dernière utilisation
 
 auth.signup-disabled: L'administrateur a désactivé l'inscription
@@ -178,7 +178,7 @@ auth.oauth.signing-in-with: Se connecter avec %s
 auth.oauth.cancel: Annuler
 auth.oauth.existing-account: Vous avez déjà un compte ?
 auth.oauth.already-have-account: Si vous avez déjà un compte Opengist, connectez-vous d'abord, puis associez votre compte %s depuis vos paramètres.
-auth.mfa: Authentification Multi Facteur
+auth.mfa: Authentification multifacteur
 auth.mfa.passkey: Clé d'accès
 auth.mfa.passkeys: Clés d'accès
 auth.mfa.use-passkey: Utiliser une clé d'accès
@@ -271,7 +271,7 @@ admin.disable-gravatar: Désactiver Gravatar
 admin.disable-gravatar_help: Désactiver l'utilisation de Gravatar comme fournisseur d'avatar.
 admin.api-enabled: Activer l'API REST sur /api
 admin.api-enabled_help: Autoriser l'accès programmatique aux gists et aux informations utilisateur via des jetons d'accès personnels.
-admin.allow-gists-without-login: Autoriser les gists individuelles sans login
+admin.allow-gists-without-login: Autoriser les gists individuels sans connexion
 admin.allow-gists-without-login_help: Autoriser la visualisation et le téléchargement de gists individuels sans connexion, tout en exigeant une connexion pour la découverte de gists.
 admin.users.delete_confirm: Voulez-vous supprimer cet utilisateur ?
 
@@ -291,7 +291,7 @@ gist.search.help.language: gists qui ont des fichiers écrits en un langage spé
 gist.search.help.topic: gists sur le sujet donné
 gist.search.help.all: rechercher dans tous les champs
 gist.search.placeholder.title: Titre
-gist.search.placeholder.visibility: Vicibilité
+gist.search.placeholder.visibility: Visibilité
 gist.search.placeholder.public: Public
 gist.search.placeholder.unlisted: Non répertorié
 gist.search.placeholder.private: Privé
@@ -347,9 +347,9 @@ settings.token-expiration-help: Laisser vide pour qu'il n'expire pas
 settings.token-expires-at: Expire
 settings.token-no-expiration: Pas d'expiration
 settings.token-expired: Expiré
-settings.token-created: Token créé, soyez sûr de le copié maintenant, vous ne pourrez pas le revoir !
+settings.token-created: 'Jeton créé, pensez à le copier maintenant : vous ne pourrez plus le revoir !'
 settings.token-deleted: Token d'accès supprimé
-settings.api-disabled-warning: L'API REST est actuellement désactivé, Les Tokens que vous créez ne pourrons être utilisé que quand l'administrateur l'activera.
+settings.api-disabled-warning: L'API REST est actuellement désactivée. Les jetons que vous créez ici ne pourront pas être utilisés tant qu'un administrateur ne l'aura pas activée.
 settings.api-disabled-go-admin: Ouvrir la configuration d'administration
 admin.actions.sync-previews: Synchroniser l'aperçu des gists
 admin.actions.reset-hooks: Réinitialiser les hooks de Git pour tous les dépôts
@@ -375,7 +375,7 @@ gist.new.expire-15days: Après 15 jours
 gist.new.expire-custom: Date précise
 gist.edit.edit-gist: 'Modifier %s'
 gist.list.all-liked-by: 'Tous les gists aimés par %s'
-gist.list.all-forked-by: 'Tous les gists forkées par %s'
+gist.list.all-forked-by: 'Tous les gists forkés par %s'
 gist.list.all-from: 'Tous les gists de %s'
 gist.list.topic-results-topic: Tous les gists correspondant au sujet %s
 gist.list.topic-results: Tous les gists correspondant au sujet
@@ -411,7 +411,7 @@ admin.invitations.uses: 'Utilisations'
 admin.invitations.expired: 'Expiré'
 admin.invitations.delete_confirm: Voulez-vous supprimer cette invitation ?
 flash.admin.user-deleted: 'L''utilisateur a été supprimé'
-flash.admin.gist-deleted: 'Le gist a été supprimée'
+flash.admin.gist-deleted: 'Le gist a été supprimé'
 flash.admin.invitation-created: 'L''invitation a été créée'
 flash.admin.invitation-deleted: 'L''invitation a été supprimée'
 flash.auth.username-exists: 'Nom d''utilisateur déjà utilisé'

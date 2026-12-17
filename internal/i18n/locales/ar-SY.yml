@@ -2,8 +2,8 @@ gist.public: عام
 gist.unlisted: غير مدرج
 gist.private: خاص
 
-gist.header.like: اعجبني
-gist.header.unlike: لم يعجبني
+gist.header.like: أعجبني
+gist.header.unlike: إلغاء الإعجاب
 gist.header.fork: اشتقاق
 gist.header.edit: تعديل
 gist.header.edit-files: تعديل الملفات
@@ -46,7 +46,7 @@ gist.new.url: الرابط
 gist.new.filename-with-extension: اسم الملف مع الامتداد
 gist.new.indent-mode: نمط الإزاحة
 gist.new.indent-mode-space: مسافات
-gist.new.indent-mode-tab: علامة تبويب
+gist.new.indent-mode-tab: علامات جدولة
 gist.new.indent-size: حجم الإزاحة
 gist.new.wrap-mode: نمط التفاف السطر
 gist.new.wrap-mode-no: بدون التفاف
@@ -73,7 +73,7 @@ gist.edit.editing: تحرير
 gist.edit.edit-gist: تعديل %s
 gist.edit.change-visibility: جعل
 gist.edit.delete: حذف
-gist.edit.cancel: الغاء
+gist.edit.cancel: إلغاء
 gist.edit.save: حفظ
 gist.delete.confirm: متأكد أنك تريد حذف هذا المقطع ؟
 
@@ -106,7 +106,7 @@ gist.list.recently-forked: مشتقة مؤخرًا
 gist.list.search-results: نتائج البحث
 gist.list.search-for: نتائج البحث عن
 gist.list.sort: ترتيب
-gist.list.sort-by-created: تم الانشاء
+gist.list.sort-by-created: تم الإنشاء
 gist.list.sort-by-updated: تم التحديث
 gist.list.order-by-asc: الأقدم أولاً
 gist.list.order-by-desc: الأحدث أولاً
@@ -263,18 +263,18 @@ settings.api-disabled-go-admin: فتح إعدادات الإدارة
 
 auth.signup-disabled: قام المسؤول بتعطيل إنشاء الحسابات
 auth.login: تسجيل الدخول
-auth.signup: انشاء
+auth.signup: إنشاء حساب
 auth.new-account: حساب جديد
 auth.username: اسم المستخدم
 auth.password: كلمة المرور
-auth.register-instead: انشاء حساب
+auth.register-instead: إنشاء حساب
 auth.login-instead: سجل الدخول
 auth.oauth: المتابعة باستخدام حساب %s
 auth.oauth.no-provider: لم يتم العثور على موفر OAuth
 auth.oauth.complete-registration: أكمل تسجيلك
 auth.oauth.complete-registration-button: إنشاء حساب
 auth.oauth.signing-in-with: تسجيل الدخول باستخدام %s
-auth.oauth.cancel: الغاء
+auth.oauth.cancel: إلغاء
 auth.oauth.existing-account: لديك حساب موجود؟
 auth.oauth.already-have-account: إذا كان لديك حساب Opengist بالفعل، فسجّل الدخول أولًا ثم اربط حساب %s من الإعدادات.
 auth.mfa: المصادقة متعددة العوامل
@@ -323,7 +323,7 @@ error.complete-oauth-login: "تعذر إكمال مصادقة المستخدم: 
 error.oauth-unsupported: موفر OAuth2 غير مدعوم
 error.cannot-bind-data: تعذر ربط البيانات
 error.invalid-number: رقم غير صالح
-error.invalid-character-unescaped: محرف غير صالح غير مهلّب
+error.invalid-character-unescaped: محرف غير صالح غير مُهرَّب
 error.not-in-mfa-session: المستخدم ليس ضمن جلسة مصادقة متعددة العوامل
 error.git-mfa-use-token: المصادقة متعددة العوامل مفعّلة لهذا الحساب. استخدم رمز وصول بدلًا من كلمة مرورك.
 error.no-file-uploaded: لم يتم رفع أي ملف
@@ -387,7 +387,7 @@ admin.delete: حذف
 admin.created_at: تاريخ الإنشاء
 
 admin.config-link: يمكن %s هذا الإعداد عبر ملف إعدادات YAML و/أو متغيرات البيئة.
-admin.config-link-overriden: تجاوزه
+admin.config-link-overriden: تجاوز
 admin.disable-signup: تعطيل إنشاء الحساب
 admin.disable-signup_help: منع إنشاء حسابات جديدة.
 admin.require-login: طلب تسجيل الدخول

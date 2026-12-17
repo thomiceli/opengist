@@ -261,7 +261,7 @@ admin.gists: Gists
 admin.configuration: 配置
 admin.versions: 版本
 admin.ssh_keys: SSH 密钥
-admin.stats: 状态
+admin.stats: 统计
 admin.actions: 动作
 admin.actions.subtitle: 手动运行维护任务。部分任务也会按计划自动运行。
 admin.actions.run: 运行
@@ -274,7 +274,7 @@ admin.user: 用户
 admin.delete: 删除
 admin.created_at: 创建于
 
-admin.config-link: 此配置可通过 YAML 配置文件和/或环境变量进行 %s 。
+admin.config-link: 此配置可通过 YAML 配置文件和/或环境变量进行%s。
 admin.config-link-overriden: 覆盖
 admin.disable-signup: 禁止用户注册
 admin.disable-signup_help: 禁止创建新的账号。
@@ -376,9 +376,9 @@ flash.user.username-updated: '用户名已更新'
 validation.is-too-long: '字段 %s 太长'
 validation.should-not-be-empty: '字段 %s 不能为空'
 validation.should-not-include-sub-directory: '字段 %s 不应包含子目录'
-validation.should-only-contain-alphanumeric-characters: '字段 %s 只能包含字母、数字、字符'
-validation.should-only-contain-alphanumeric-characters-and-dashes: '字段 %s 应仅包含字母、数字、字符和 ‘-’'
-validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 字段 %s 只能包含字母、数字和连字符
+validation.should-only-contain-alphanumeric-characters: '字段 %s 只能包含字母和数字'
+validation.should-only-contain-alphanumeric-characters-and-dashes: '字段 %s 应仅包含字母、数字和连字符'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 字段 %s 只能包含字母、数字、连字符和下划线
 validation.not-enough: '%s 长度过短'
 validation.invalid: '%s 无效'
 html.title.admin-panel: '管理面板'
@@ -386,7 +386,7 @@ settings.ssh-key-exists: SSH 密钥已经存在
 auth.mfa.passkey-name: 名称
 auth.mfa.use-passkey-to-finish: 使用通行密钥完成身份验证
 auth.mfa.delete-passkey: 删除
-auth.mfa.passkey-added-at: 密钥已添加
+auth.mfa.passkey-added-at: 添加于
 auth.mfa.passkey-never-used: 从未使用过
 auth.mfa.passkey-last-used: 最后使用于
 auth.mfa.delete-passkey-confirm: 确认删除密钥
@@ -442,7 +442,7 @@ gist.new.expire-15days: 15 天后
 gist.new.expire-custom: 自定义日期
 validation.invalid-gist-topics: 无效的 Gists 主题，它们必须以字母或数字开头，长度不超过50个字符，并且可以包含连字符
 validation.invalid-expiration-date: 过期日期无效：必须是未来的有效日期
-gist.list.topic-results-topic: '%s 与主题匹配的所有 Gists'
+gist.list.topic-results-topic: '匹配主题 %s 的所有 Gists'
 admin.actions.sync-gist-languages: 同步所有 gists 语言
 admin.actions.delete-expired-gists: 删除已过期的 Gist
 admin.actions.sync-ssh-keys: 重新生成 authorized_keys 文件

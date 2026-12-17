@@ -3,7 +3,7 @@ gist.unlisted: Não listado
 gist.private: Privado
 
 gist.header.like: Curtir
-gist.header.unlike: Não curtir
+gist.header.unlike: Descurtir
 gist.header.fork: Bifurcar
 gist.header.edit: Editar
 gist.header.edit-files: Editar arquivos
@@ -141,7 +141,7 @@ settings.avatar: Avatar
 settings.avatar-help: Envie um avatar personalizado para substituir o Gravatar
 settings.avatar-remove: Remover avatar
 settings.email: E-mail
-settings.email-help: Usado para confirmações e Gravatar
+settings.email-help: Usado para commits e Gravatar
 settings.email-set: Configurar e-mail
 settings.link-accounts: Vincular contas
 settings.link-github-account: Vincular conta do GitHub
@@ -151,7 +151,7 @@ settings.unlink-gitea-account: Desvincular conta do Gitea
 settings.delete-account: Excluir conta
 settings.delete-account-confirm: Tem certeza de que deseja excluir sua conta?
 settings.add-ssh-key: Adicionar chave SSH
-settings.add-ssh-key-help: Usado apenas para extrair/puxar gists usando Git via SSH
+settings.add-ssh-key-help: Usada apenas para fazer pull/push de gists com Git via SSH
 settings.add-ssh-key-title: Título
 settings.add-ssh-key-content: Chave
 settings.delete-ssh-key: Excluir

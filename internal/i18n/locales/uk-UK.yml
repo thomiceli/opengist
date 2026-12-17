@@ -99,7 +99,7 @@ gist.comments.view-more: Показати більше коментарів
 gist.comments.no: Ще немає коментарів
 gist.comments.for: Коментарі до %s
 
-gist.list.joined: Зареєстрован
+gist.list.joined: Зареєстровано
 gist.list.all: Всі gist
 gist.list.recently-liked: Нещодавно вподобані
 gist.list.recently-forked: Нещодавно форкнуті
@@ -117,7 +117,7 @@ gist.list.forked: Форки
 gist.list.forked-from: Форки з
 gist.list.forks: Форки
 gist.list.comments: Коментарі
-gist.list.files: файл(-ів)
+gist.list.files: Файли
 gist.list.last-active: Остання активність
 gist.list.no-gists: Немає gists
 gist.list.topics: Теми
@@ -126,7 +126,7 @@ gist.list.no-topics: Немає тем
 gist.list.topic: Тема
 gist.list.gists: Gists
 gist.list.all-liked-by: Всі gists вподобані %s
-gist.list.all-forked-by: Всі gists форкнуті by %s
+gist.list.all-forked-by: Всі gists, форкнуті користувачем %s
 gist.list.all-from: Всі gists від %s
 gist.list.topic-results-topic: Всі gists з темою %s
 gist.list.topic-results: Всі gists з темою
@@ -167,9 +167,9 @@ gist.likes: Подобається
 gist.likes.no: Ще немає вподобань
 gist.likes.for: Вподобання для %s
 
-gist.revisions: Ревизії
-gist.revision.revised: ревизій цього gist
-gist.revision.go-to-revision: До ревизії
+gist.revisions: Ревізії
+gist.revision.revised: змінив(-ла) цей gist
+gist.revision.go-to-revision: До ревізії
 gist.revision.file-created: файл створено
 gist.revision.file-deleted: файл видалено
 gist.revision.file-renamed: перейменовано в
@@ -186,7 +186,7 @@ settings.avatar: Аватар
 settings.avatar-help: Завантажте власний аватар замість Gravatar
 settings.avatar-remove: Видалити аватар
 settings.email: Адреса електронної пошти
-settings.email-help: Використовується для коммітів та Gravatar
+settings.email-help: Використовується для комітів та Gravatar
 settings.email-set: Зберегти адресу електронної пошти
 settings.link-accounts: Підключення акаунтів
 settings.link-github-account: Підключити GitHub акаунт
@@ -196,21 +196,21 @@ settings.unlink-github-account: Відключити GitHub акаунт
 settings.unlink-gitlab-account: Відключити GitLab акаунт
 settings.unlink-gitea-account: Відключити Gitea акаунт
 settings.delete-account: Видалити акаунт
-settings.delete-account-confirm: Ви впевненні, що хочете видалити свій акаунт?
+settings.delete-account-confirm: Ви впевнені, що хочете видалити свій акаунт?
 settings.add-ssh-key: Додати SSH ключ
-settings.add-ssh-key-help: Використовується только для pull/push gists при використанні Git з SSH
+settings.add-ssh-key-help: Використовується лише для pull/push gists при використанні Git з SSH
 settings.add-ssh-key-title: Назва
 settings.add-ssh-key-content: Ключ
 settings.delete-ssh-key: Видалити
 settings.delete-ssh-key-confirm: Підтвердьте видалення ключа SSH
 settings.ssh-key-added-at: Додано
-settings.ssh-key-never-used: Не використовувася
+settings.ssh-key-never-used: Не використовувався
 settings.ssh-key-last-used: Останнє використання
 settings.ssh-key-exists: SSH ключ вже існує
-settings.change-username: Змінити им'я користувача
+settings.change-username: Змінити ім'я користувача
 settings.create-password: Створити пароль
 settings.create-password-help: Створити ваш пароль для логіну в Opengist через HTTP
-settings.change-password: Створити пароль
+settings.change-password: Змінити пароль
 settings.change-password-help: Змінити ваш пароль для логіну в Opengist через HTTP
 settings.password-label-title: Пароль
 settings.header.account: Акаунт
@@ -264,7 +264,7 @@ auth.signup-disabled: Адміністратор відключив реєстр
 auth.login: Вхід
 auth.signup: Реєстрація
 auth.new-account: Новий акаунт
-auth.username: Им'я користувача
+auth.username: Ім'я користувача
 auth.password: Пароль
 auth.register-instead: Зареєструватися
 auth.login-instead: Увійти
@@ -312,7 +312,7 @@ auth.totp.scan-qr-code: Відскануйте QR-код нижче застос
 error: Помилка
 error.go-home: На головну
 error.page-not-found: Сторінка не знайдена
-error.bad-request: Невірний запрос
+error.bad-request: Неправильний запит
 error.signup-disabled: Реєстрацію вимкнено
 error.signup-disabled-form: Реєстрацію через форму вимкнено
 error.username-change-disabled: Іменами користувачів керує проксі-сервер автентифікації
@@ -351,8 +351,8 @@ footer.powered-by: Працює на %s
 ui.feedback-new: Залишити відгук про новий інтерфейс
 sidebar.collapse: Згорнути
 
-pagination.older: Пізніше
-pagination.newer: Новіше
+pagination.older: Старіші
+pagination.newer: Новіші
 pagination.previous: Попередня
 pagination.next: Наступна
 
@@ -412,7 +412,7 @@ admin.invitations.max_uses: Максимальна кількість викор
 admin.invitations.expires_at: Спливає
 admin.invitations.code: Код
 admin.invitations.copy_link: Копіювати посилання
-admin.invitations.uses: Використовується
+admin.invitations.uses: Використання
 admin.invitations.expired: Сплинув
 admin.invitations.delete_confirm: Ви впевнені, що хочете видалити це запрошення?
 
@@ -450,13 +450,13 @@ flash.user.avatar-invalid: 'Недійсний файл зображення, д
 flash.user.avatar-too-large: Файл зображення завеликий, максимальний розмір — 5 МБ
 flash.user.invalid-ssh-key: Недійсний SSH ключ
 flash.user.ssh-key-added: SSH ключ додано
-flash.user.ssh-key-deleted: SSH key видалено
+flash.user.ssh-key-deleted: SSH ключ видалено
 flash.user.password-updated: Пароль оновлено
 flash.user.username-updated: Ім'я користувача оновлено
 
 validation.is-too-long: Поле %s занадто велике
 validation.should-not-be-empty: Поле %s не має бути пустим
-validation.should-not-include-sub-directory: Поле %s неповинно включати піддиректорії
+validation.should-not-include-sub-directory: Поле %s не повинно включати піддиректорії
 validation.should-only-contain-alphanumeric-characters: Поле %s має містити лише буквено-цифрові символи
 validation.should-only-contain-alphanumeric-characters-and-dashes: Поле %s має містити лише буквено-цифрові символи та тире
 validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: Поле %s має містити лише буквено-цифрові символи, тире та символи підкреслення

@@ -1,6 +1,6 @@
 gist.public: Veřejný
 gist.unlisted: Neveřejný
-gist.private: Privátní
+gist.private: Soukromý
 
 gist.header.like: To se mi líbí
 gist.header.unlike: Už se mi nelíbí
@@ -21,9 +21,9 @@ gist.header.more-actions: Další akce
 gist.header.revisions: Revize
 gist.header.revision: Revize
 gist.header.clone-http: Klonovat pomocí %s
-gist.header.clone-http-help: Klonovat s pomocí Git pomocí základní autentizace HTTP.
+gist.header.clone-http-help: Klonovat pomocí Gitu se základní autentizací HTTP.
 gist.header.clone-ssh: Klonovat pomocí SSH
-gist.header.clone-ssh-help: Klonovat s pomocí Git pomocí klíče SSH.
+gist.header.clone-ssh-help: Klonovat pomocí Gitu s klíčem SSH.
 gist.header.embed: Vložit
 gist.header.embed-help: Vložte tento gist na svůj web.
 gist.header.download-zip: Stáhnout ZIP
@@ -91,8 +91,8 @@ gist.list.recently-forked: Nedávno forkované
 gist.list.search-results: Výsledky hledání
 gist.list.search-for: Výsledky pro dotaz
 gist.list.sort: Seřadit
-gist.list.sort-by-created: Vytvořeno
-gist.list.sort-by-updated: Aktualizováno
+gist.list.sort-by-created: vytvořeno
+gist.list.sort-by-updated: aktualizováno
 gist.list.order-by-asc: Nejméně nedávno
 gist.list.order-by-desc: Nedávno
 gist.list.select-tab: Vyberte záložku
@@ -119,7 +119,7 @@ explore.users.sort-joined-desc: Nejnovější
 explore.users.sort-joined-asc: Nejstarší
 
 gist.forks: Forky
-gist.forks.view: Zobrazit forky
+gist.forks.view: Zobrazit fork
 gist.forks.no: Žádné veřejné forky
 
 
@@ -129,8 +129,8 @@ gist.likes.no: Zatím žádné lajky
 gist.revisions: Revize
 gist.revision.revised: revidoval tento gist
 gist.revision.go-to-revision: Přejít na revizi
-gist.revision.file-created: vytvořil soubor
-gist.revision.file-deleted: smazal soubor
+gist.revision.file-created: soubor vytvořen
+gist.revision.file-deleted: soubor smazán
 gist.revision.file-renamed: přejmenováno na
 gist.revision.diff-truncated: Diff je příliš velký na zobrazení
 gist.revision.file-renamed-no-changes: Soubor přejmenován beze změn
@@ -157,7 +157,7 @@ settings.delete-account-confirm: Opravdu chcete smazat svůj účet?
 settings.add-ssh-key: Přidat SSH klíč
 settings.add-ssh-key-help: Používá se pouze k tahání/pushování gistů pomocí Gitu přes SSH
 settings.add-ssh-key-title: Titulek
-settings.add-ssh-key-content: Obsah
+settings.add-ssh-key-content: Klíč
 settings.delete-ssh-key: Smazat
 settings.delete-ssh-key-confirm: Potvrdit smazání SSH klíče
 settings.ssh-key-added-at: Přidáno

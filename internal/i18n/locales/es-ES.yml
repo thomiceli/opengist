@@ -3,7 +3,7 @@ gist.unlisted: No listado
 gist.private: Privado
 
 gist.header.like: Me gusta
-gist.header.unlike: No me gusta
+gist.header.unlike: Ya no me gusta
 gist.header.fork: Bifurcar
 gist.header.edit: Editar
 gist.header.edit-files: Editar archivos
@@ -20,9 +20,9 @@ gist.header.code: Código
 gist.header.more-actions: Más acciones
 gist.header.revisions: Revisiones
 gist.header.revision: Revisión
-gist.header.clone-http: Clonar via %s
+gist.header.clone-http: Clonar vía %s
 gist.header.clone-http-help: Clonar con Git usando autenticación básica HTTP.
-gist.header.clone-ssh: Clonar via SSH
+gist.header.clone-ssh: Clonar vía SSH
 gist.header.clone-ssh-help: Clonar con Git usando una clave SSH.
 gist.header.embed: 'Embeber'
 gist.header.embed-help: 'Embebe este gist en tu sitio web.'
@@ -289,7 +289,7 @@ gist.search.placeholder.language: Lenguaje
 gist.search.placeholder.all: Todos
 gist.search.placeholder.topics: Temas
 gist.search.placeholder.search: Buscar
-gist.forks.for: 'Bifurcacaiones de %s'
+gist.forks.for: 'Bifurcaciones de %s'
 gist.likes.for: 'Me gusta para %s'
 gist.revision-of: 'Revisión de %s'
 settings.link-gitlab-account: 'Vincular cuenta de GitLab'
@@ -354,7 +354,7 @@ error.username-change-disabled: Los nombres de usuario los gestiona el proxy de 
 error.login-disabled-form: 'El inicio de sesión mediante el formulario está deshabilitado'
 error.complete-oauth-login: 'No se puede completar la autenticación del usuario: %s'
 error.oauth-unsupported: 'Proveedor no compatible'
-error.cannot-bind-data: 'No se puede vincular los datos'
+error.cannot-bind-data: 'No se pueden vincular los datos'
 error.invalid-number: 'Número inválido'
 error.invalid-character-unescaped: 'Carácter inválido no escapado'
 admin.invitations: 'Invitaciones'
@@ -380,8 +380,8 @@ flash.auth.invalid-credentials: 'Credenciales incorrectas'
 flash.auth.account-linked-oauth: 'Cuenta vinculada a %s'
 flash.auth.account-unlinked-oauth: 'Cuenta desvinculada de %s'
 flash.auth.user-sshkeys-not-retrievable: 'No se pudieron importar las claves SSH desde tu proveedor. Tu cuenta se ha creado, pero puede que tengas que agregar tus claves SSH manualmente.'
-flash.auth.user-sshkeys-not-created: 'No se pudo crear la aclave ssh'
-flash.auth.must-be-logged-in: 'Debes estar logueaado para acceder a los gists'
+flash.auth.user-sshkeys-not-created: 'No se pudo crear la clave SSH'
+flash.auth.must-be-logged-in: 'Debes iniciar sesión para acceder a los gists'
 flash.gist.visibility-changed: 'La visibilidad del Gist ha sido modificada'
 flash.gist.archived: El gist ha sido archivado
 flash.gist.unarchived: El gist ha sido desarchivado
@@ -411,7 +411,7 @@ validation.invalid: '%s inválido'
 validation.invalid-gist-topics: 'Temas del gist inválidos: deben empezar por una letra o un número, tener 50 caracteres como máximo y pueden incluir guiones'
 validation.invalid-expiration-date: 'Fecha de expiración inválida: debe ser una fecha válida en el futuro'
 html.title.admin-panel: 'Panel de administración'
-auth.mfa: Autenticación mult-factor
+auth.mfa: Autenticación multifactor
 auth.mfa.passkey: Clave de acceso
 auth.mfa.passkeys: Claves de acceso
 auth.mfa.use-passkey: Utilizar clave de acceso
@@ -445,13 +445,13 @@ auth.totp.help: TOTP es un método de autenticación doble factor que utiliza un
 auth.totp.use: Usar TOTP
 auth.totp.regenerate-recovery-codes: Regenerar códigos de recuperación
 auth.totp.already-enabled: TOTP ya está habilitado
-auth.totp.invalid-secret: Clave TOTP inválido
+auth.totp.invalid-secret: Clave TOTP inválida
 auth.totp.invalid-code: Código TOTP inválido
 auth.totp.code-used: El código de recuperación %s fue utilizado, ahora es inválido. Puedes desactivar MFA por ahora o regenerar tus códigos.
 auth.totp.disabled: TOTP deshabilitado exitosamente
 auth.totp.disable: Deshabilitar TOTP
 auth.totp.enter-code: Ingresa el código de la app de autenticación
-gist.delete.confirm: ¿Estás seguro que deseas eliminar este gist?
+gist.delete.confirm: ¿Estás seguro de que deseas eliminar este gist?
 flash.auth.passkey-registred: Clave de acceso %s registrada
 flash.auth.passkey-deleted: Clave de acceso eliminada
 flash.auth.oauth-session-expired: La sesión de OAuth2 ha expirado, inténtalo de nuevo

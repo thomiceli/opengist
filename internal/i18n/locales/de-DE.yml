@@ -178,15 +178,15 @@ settings.ssh-key-never-used: 'Nie benutzt'
 settings.ssh-key-last-used: 'Zuletzt benutzt'
 settings.ssh-key-exists: 'SSH Schlüssel existiert bereits'
 settings.change-username: 'Benutzername ändern'
-settings.create-password: 'Password erstellen'
-settings.create-password-help: 'Passwort erstellen'
+settings.create-password: 'Passwort erstellen'
+settings.create-password-help: 'Erstelle ein Passwort, um dich über HTTP bei Opengist anzumelden'
 settings.change-password: 'Passwort ändern'
-settings.change-password-help: 'Passwort ändern'
+settings.change-password-help: 'Ändere dein Passwort, um dich über HTTP bei Opengist anzumelden'
 settings.password-label-title: 'Passwort'
 
 auth.signup-disabled: 'Das Registrieren wurde vom Administrator deaktiviert'
 auth.login: 'Anmeldung'
-auth.signup: 'Registration'
+auth.signup: 'Registrierung'
 auth.new-account: 'Neuer Account'
 auth.username: 'Benutzername'
 auth.password: 'Passwort'
@@ -205,15 +205,15 @@ error: 'Fehler'
 error.go-home: 'Zurück zur Startseite'
 error.page-not-found: 'Seite nicht gefunden'
 error.bad-request: 'Ungültige Anfrage'
-error.signup-disabled: 'Registrierung ist deaktivert'
+error.signup-disabled: 'Registrierung ist deaktiviert'
 error.signup-disabled-form: 'Registrierung über das Formular ist deaktiviert'
 error.username-change-disabled: 'Benutzernamen werden vom Authentifizierungs-Proxy verwaltet'
 error.login-disabled-form: 'Anmeldung über das Formular ist deaktiviert'
 error.complete-oauth-login: 'Anmeldung kann nicht abgeschlossen werden: %s'
-error.oauth-unsupported: 'Nicht unterstützer Anbieter'
+error.oauth-unsupported: 'Nicht unterstützter OAuth2-Anbieter'
 error.cannot-bind-data: 'Daten können nicht gebunden werden'
 error.invalid-number: 'Ungültige Nummer'
-error.invalid-character-unescaped: 'Ungültiges Zeichen unescapped'
+error.invalid-character-unescaped: 'Ungültiges Zeichen unescaped'
 
 header.menu.all: 'Alle'
 header.menu.new: 'Neu'
@@ -259,7 +259,7 @@ admin.actions.sync-fs: 'Gists ohne Repository im Dateisystem löschen'
 admin.actions.sync-db: 'Repositories ohne Gist in der Datenbank löschen'
 admin.actions.git-gc: '„garbage collection“ bei allen git Repositories ausführen'
 admin.actions.sync-previews: 'Alle Gist Vorschauen synchronisieren'
-admin.actions.reset-hooks: 'Alle Git server Hooks für alle Repositories synchronisieren'
+admin.actions.reset-hooks: 'Git-Server-Hooks für alle Repositories zurücksetzen'
 admin.actions.index-gists: 'Suchindex neu aufbauen'
 admin.actions.delete-expired-gists: 'Abgelaufene Gists löschen'
 admin.actions.sync-ssh-keys: 'Datei authorized_keys neu generieren'
@@ -310,7 +310,7 @@ flash.auth.account-linked-oauth: 'Konto verknüpft mit %s'
 flash.auth.account-unlinked-oauth: 'Konto getrennt von %s'
 flash.auth.user-sshkeys-not-retrievable: 'SSH-Schlüssel konnten nicht von deinem Anbieter importiert werden. Dein Account wurde erstellt, aber du musst deine SSH-Schlüssel eventuell manuell hinzufügen.'
 flash.auth.user-sshkeys-not-created: 'SSH-Schlüssel konnte nicht erstellt werden'
-flash.auth.must-be-logged-in: 'Sie müssen eingeloggt sein, um auf Gists zuzugreifen'
+flash.auth.must-be-logged-in: 'Du musst angemeldet sein, um auf Gists zuzugreifen'
 
 flash.gist.visibility-changed: 'Gist-Sichtbarkeit wurde geändert'
 flash.gist.archived: 'Gist wurde archiviert'
@@ -348,10 +348,10 @@ auth.totp.invalid-secret: Ungültiger TOTP Sicherheitsschlüssel
 auth.totp.disable: TOTP ausschalten
 auth.mfa.passkey: Hauptschlüssel
 auth.mfa.use-passkey: Hauptschlüssel nutzen
-auth.mfa.use-passkey-to-finish: Nutzen Sie einen Hauptschlüssel, um Authentisierung abzuschliessen
+auth.mfa.use-passkey-to-finish: Nutze einen Hauptschlüssel, um die Authentifizierung abzuschließen
 auth.totp.invalid-code: Ungültiger TOTP Code
 auth.mfa: Multi-Faktor Authentisierung
-gist.delete.confirm: Sind Sie sich sicher, ob Sie dieses Gist löschen wollen?
+gist.delete.confirm: Bist du dir sicher, dass du diese Gist löschen willst?
 auth.mfa.passkeys: Hauptschlüssel
 auth.mfa.bind-passkey: Hauptschlüssel verbinden
 auth.mfa.login-with-passkey: Mit Hauptschlüssel einloggen
@@ -391,7 +391,7 @@ gist.new.topics: Themen (durch Leerzeichen getrennt)
 gist.preview-non-available: Vorschau nicht verfügbar
 gist.embed.view-all-files: 'Alle Dateien anzeigen'
 gist.new.drop-files: Dateien hier ablegen oder zum Hochladen klicken
-gist.new.any-file-type: Laden Sie einen beliebigen Dateityp hoch
+gist.new.any-file-type: Lade einen beliebigen Dateityp hoch
 gist.new.expire: 'Läuft ab'
 gist.new.expire-never: 'Nie'
 gist.new.expire-1hour: 'Nach 1 Stunde'
@@ -424,9 +424,9 @@ settings.header.style: Stil
 settings.style.gist-code: 'Gist-Code'
 settings.style.no-soft-wrap: 'Kein Zeilenumbruch'
 settings.style.soft-wrap: 'Weicher Zeilenumbruch'
-settings.style.removed-lines-color: Farbe entfernter Linien
-settings.style.added-lines-color: Farbe hinzugefügter Linien
-settings.style.git-lines-color: Git Linien Farbe
+settings.style.removed-lines-color: Farbe entfernter Zeilen
+settings.style.added-lines-color: Farbe hinzugefügter Zeilen
+settings.style.git-lines-color: Farbe der Git-Zeilen
 settings.style.save-style: Stil Speichern
 settings.style.theme: 'Design'
 settings.style.theme-light: 'Hell'
@@ -461,8 +461,8 @@ settings.token-created: 'Token wurde erstellt. Kopiere es jetzt, du wirst es dan
 settings.token-deleted: 'Zugriffstoken gelöscht'
 settings.api-disabled-warning: 'Die REST-API ist derzeit deaktiviert. Hier erstellte Tokens können erst verwendet werden, wenn ein Administrator die API aktiviert.'
 settings.api-disabled-go-admin: 'Admin-Konfiguration öffnen'
-auth.totp.enter-recovery-key: oder einen Wiederherstellungsschlüssel, wenn Sie Ihr Gerät verloren haben
+auth.totp.enter-recovery-key: oder einen Wiederherstellungsschlüssel, wenn du dein Gerät verloren hast
 error.cannot-open-file: Die hochgeladene Datei kann nicht geöffnet werden
 error.gist-form-too-large: 'Das Gist-Formular überschreitet die maximale Anfragegröße von 10 MB'
 error.comments-disabled: 'Kommentare sind deaktiviert'
-admin.actions.sync-gist-languages: Synchronisieren Sie alle Gists-Sprachen
+admin.actions.sync-gist-languages: Sprachen aller Gists synchronisieren

@@ -205,17 +205,17 @@ error.go-home: 'Torna alla home'
 error.page-not-found: 'Pagina non trovata'
 error.bad-request: 'Richiesta errata'
 error.signup-disabled: 'La registrazione è disabilitata'
-error.signup-disabled-form: 'La registrazione tramtie form è disabilitata'
+error.signup-disabled-form: 'La registrazione tramite form è disabilitata'
 error.username-change-disabled: 'I nomi utente sono gestiti dal proxy di autenticazione'
 error.login-disabled-form: 'Il login tramite form è disabilitato'
-error.complete-oauth-login: "Impossibile completare l'autenticazione di %s"
+error.complete-oauth-login: "Impossibile completare l'autenticazione dell'utente: %s"
 error.oauth-unsupported: 'Provider non supportato'
 error.cannot-bind-data: 'Impossibile abbinare i dati'
 error.invalid-number: 'Numero non valido'
 error.invalid-character-unescaped: 'Caratteri non escapati non validi'
 
 header.menu.all: 'Tutti'
-header.menu.new: 'Nuovi'
+header.menu.new: 'Nuovo'
 header.menu.topics: 'Argomenti'
 header.menu.users: 'Utenti'
 header.menu.search: 'Cerca'
@@ -273,7 +273,7 @@ admin.disable-signup: 'Disabilita la registrazione'
 admin.disable-signup_help: 'Blocca la creazione di nuovi accounts.'
 admin.require-login: 'Richiedi login'
 admin.require-login_help: 'Obbliga gli utenti ad essere loggati per vedere i gists.'
-admin.allow-gists-without-login: 'Permetti di creare gists individuali senza login'
+admin.allow-gists-without-login: 'Permetti di visualizzare singoli gists senza login'
 admin.allow-gists-without-login_help: 'Permetti di visualizzare e scaricare gists individuali senza essere loggati, ma richiedi il login per scoprire nuovi gists.'
 admin.disable-login: 'Disabilita form di login'
 admin.disable-login_help: 'Blocca il login tramite form per forzare l''accesso tramite Oauth.'
@@ -290,12 +290,12 @@ admin.gists.nb-files: 'N. files'
 admin.gists.nb-likes: 'N. mi piace'
 admin.gists.delete_confirm: 'Vuoi eliminare questo gist?'
 
-admin.invitations.help: 'Gli inviti possono essere usati per creare un account anche se la registazione è disabilitata.'
-admin.invitations.max_uses: 'Utenti massimi'
+admin.invitations.help: 'Gli inviti possono essere usati per creare un account anche se la registrazione è disabilitata.'
+admin.invitations.max_uses: 'Utilizzi massimi'
 admin.invitations.expires_at: 'Scade il'
 admin.invitations.code: 'Codice'
 admin.invitations.copy_link: 'Copia link'
-admin.invitations.uses: 'Usa'
+admin.invitations.uses: 'Utilizzi'
 admin.invitations.expired: 'Scaduto'
 
 flash.admin.user-deleted: 'L''utente è stato eliminato'
@@ -345,7 +345,7 @@ settings.ssh-key-exists: Questa chiave SSH esiste già
 gist.new.drop-files: Rilascia i file qui oppure fai click per caricarli
 gist.delete.confirm: Sei sicuro di voler eliminare questo gist?
 gist.list.topic-results-topic: Tutti i gist corrispondenti all'argomento %s
-gist.search.placeholder.language: Lingua
+gist.search.placeholder.language: Linguaggio
 error.no-file-uploaded: Nessun file caricato
 error.file-upload-disabled: 'Il caricamento di file è disabilitato'
 gist.revision.binary-file-changes: I cambiamenti al file binario non sono visualizzati
@@ -396,13 +396,13 @@ auth.mfa.passkey-name: Nome
 auth.mfa.delete-passkey: Elimina
 auth.mfa.passkey-added-at: Aggiunta
 auth.mfa.passkey-never-used: Mai usata
-auth.mfa.passkey-last-used: Ultima usata
+auth.mfa.passkey-last-used: Usata l'ultima volta
 auth.mfa.delete-passkey-confirm: Conferma l'eliminazione della passkey
 auth.totp: Time based one-time password (TOTP)
 auth.totp.help: Il TOTP è un metodo di autenticazione a due fattori che usa una chiave segreta per generare una one-time password (OTP).
 error.not-in-mfa-session: Non stai usando l'autenticazione a due fattori
 error.git-mfa-use-token: 'L''autenticazione a due fattori è abilitata per questo account. Usa un token di accesso invece della tua password.'
-admin.actions.sync-gist-languages: Sincronizza tutte le lingue dei gist
+admin.actions.sync-gist-languages: Sincronizza i linguaggi di tutti i gist
 flash.auth.passkey-registred: Passkey %s registrata
 flash.auth.passkey-deleted: Passkey eliminata
 flash.auth.oauth-session-expired: 'Sessione OAuth2 scaduta, riprova'
@@ -454,7 +454,7 @@ settings.style.save-style: Salva stile
 auth.totp.scan-qr-code: Scannerizza il QR qua sotto con la tua app di autenticazione per abilitare l'autenticazione a due fattori, oppure inserisci la seguente stringa, conferma poi con il codice generato.
 auth.totp.use: Usa TOTP
 auth.totp.regenerate-recovery-codes: Rigenera i codici di recupero
-auth.totp.already-enabled: Il TOTP è gia attivo
+auth.totp.already-enabled: Il TOTP è già attivo
 auth.totp.invalid-secret: Chiave TOTP non valida
 auth.totp.invalid-code: Codice TOTP non valido
 auth.totp.code-used: Il codice di recupero %s è già stato usato e ora non è più valido. Potresti voler disabilitare l'autenticazione a due fattori per ora o generare nuovi codici di sicurezza.

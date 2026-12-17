@@ -120,7 +120,7 @@ func TestAllGistsExcludesExpired(t *testing.T) {
 	}
 
 	t.Run("Search", func(t *testing.T) {
-		gists, err := db.GetAllGistsFromSearch(0, "Expiring", 0, "created", "desc", "")
+		gists, err := db.GetAllGistsFromSearch(0, "Expiring", 0, "created", "desc", "", 10)
 		require.NoError(t, err)
 		require.Empty(t, gists)
 

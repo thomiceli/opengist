@@ -118,6 +118,20 @@ func TestAdminPagination(t *testing.T) {
 		s.Request(t, "GET", "/-/admin-panel/users?page=-1", nil, 200)
 		s.Request(t, "GET", "/-/admin-panel/users?page=a", nil, 200)
 	})
+
+	t.Run("PerPage", func(t *testing.T) {
+		config.C.PaginationPerPage = 5
+		defer func() {
+			config.C.PaginationPerPage = 10
+		}()
+		s.Login(t, "thomas")
+
+		s.Request(t, "GET", "/-/admin-panel/users?page=3", nil, 200)
+		users, ok := s.ContextData("data")
+		require.True(t, ok)
+		require.Len(t, users, 2)
+		s.Request(t, "GET", "/-/admin-panel/users?page=4", nil, 404)
+	})
 }
 
 func TestAdminUserOperations(t *testing.T) {

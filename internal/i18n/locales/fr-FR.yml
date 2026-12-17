@@ -6,6 +6,7 @@ gist.header.like: J'aime
 gist.header.unlike: Je n'aime plus
 gist.header.fork: Fork
 gist.header.edit: Éditer
+gist.header.edit-files: Éditer les fichiers
 gist.header.delete: Supprimer
 gist.header.archive: Archiver
 gist.header.unarchive: Désarchiver
@@ -16,6 +17,7 @@ gist.header.last-active: Dernière activité
 gist.header.expires: expire
 gist.header.select-tab: Sélectionner un onglet
 gist.header.code: Code
+gist.header.more-actions: Plus d'actions
 gist.header.revisions: Révisions
 gist.header.revision: Révision
 gist.header.clone-http: Cloner via %s
@@ -28,6 +30,7 @@ gist.header.download-zip: Télécharger en ZIP
 
 gist.raw: Brut
 gist.file-truncated: Ce fichier a été tronqué.
+gist.files-truncated: Certains fichiers de ce gist ne sont pas affichés. Clonez ou téléchargez le gist pour tous les voir.
 gist.file-raw: Ce fichier ne peut être affiché.
 gist.file-binary-edit: Ce fichier est en binaire.
 gist.watch-full-file: Voir le fichier complet.
@@ -35,6 +38,7 @@ gist.file-not-valid: Ce fichier n'est pas un fichier CSV valide.
 gist.no-content: Aucun fichier
 
 gist.preview-non-available: Aperçu non disponible
+gist.embed.view-all-files: Voir tous les fichiers
 gist.new.new_gist: Nouveau gist
 gist.new.title: Titre
 gist.new.description: Description
@@ -57,9 +61,34 @@ gist.edit.delete: Supprimer
 gist.edit.cancel: Annuler
 gist.edit.save: Sauvegarder
 
+gist.settings.visibility-help: Définir qui peut voir et trouver ce gist.
+gist.settings.archive-help: Les gists archivés passent en lecture seule. Vous pouvez les désarchiver à tout moment.
+gist.settings.danger-zone: Zone de danger
+gist.settings.delete-gist: Supprimer ce gist
+gist.settings.delete-help: Une fois supprimé, ce gist disparaît définitivement avec toutes ses révisions.
+
+gist.comments: Commentaires
+gist.comments.comment: Commenter
+gist.comments.commented: a commenté
+gist.comments.edited: édité
+gist.comments.owner: Propriétaire
+gist.comments.edit: Éditer le commentaire
+gist.comments.delete: Supprimer le commentaire
+gist.comments.delete-confirm: Êtes-vous sûr de vouloir supprimer ce commentaire ?
+gist.comments.placeholder: Laisser un commentaire
+gist.comments.markdown-help: Le Markdown est pris en charge.
+gist.comments.login: Connectez-vous pour laisser un commentaire
+gist.comments.archived: Ce gist est archivé, il n'est plus possible d'ajouter de nouveaux commentaires.
+gist.comments.view-more: Voir plus de commentaires
+gist.comments.no: Aucun commentaire pour le moment
+gist.comments.for: Commentaires pour %s
+
 gist.list.joined: Inscrit
 gist.list.all: Tous les gists
+gist.list.recently-liked: Récemment aimés
+gist.list.recently-forked: Récemment forkés
 gist.list.search-results: Résultats de recherche
+gist.list.search-for: Résultats pour
 gist.list.sort: Trier
 gist.list.sort-by-created: créé
 gist.list.sort-by-updated: mis à jour
@@ -67,13 +96,26 @@ gist.list.order-by-asc: Le moins récemment
 gist.list.order-by-desc: Récemment
 gist.list.select-tab: Sélectionner un onglet
 gist.list.liked: Aimé
-gist.list.likes: j'aimes
+gist.list.likes: J'aime
 gist.list.forked: Forké
 gist.list.forked-from: Forké de
-gist.list.forks: forks
+gist.list.forks: Forks
+gist.list.comments: Commentaires
 gist.list.files: fichiers
 gist.list.last-active: Dernière activité
 gist.list.no-gists: Aucun gist
+gist.list.topics: Sujets
+gist.list.users: Utilisateurs
+gist.list.no-topics: Aucun sujet
+gist.list.topic: Sujet
+gist.list.gists: Gists
+
+explore.users.no-users: Aucun utilisateur
+explore.users.search-placeholder: Rechercher des utilisateurs
+explore.users.sort-username-asc: Nom d'utilisateur (A → Z)
+explore.users.sort-username-desc: Nom d'utilisateur (Z → A)
+explore.users.sort-joined-desc: Plus récents
+explore.users.sort-joined-asc: Plus anciens
 
 gist.forks: Forks
 gist.forks.view: Voir le fork
@@ -91,6 +133,7 @@ gist.revision.file-renamed: renommé en
 gist.revision.diff-truncated: Révision trop volumineuse pour être affichée
 gist.revision.file-renamed-no-changes: Fichier renommé sans modifications
 gist.revision.empty-file: Fichier vide
+gist.revision.binary-file-changes: Les modifications de fichiers binaires ne sont pas affichées
 gist.revision.no-changes: Aucun changement
 gist.revision.no-revisions: Aucune révision à afficher
 
@@ -127,6 +170,8 @@ auth.password: Mot de passe
 auth.register-instead: Je préfère m'inscrire
 auth.login-instead: Je préfère me connecter
 auth.oauth: Continuer avec un compte %s
+auth.oauth.no-provider: Fournisseur OAuth introuvable
+auth.oauth.complete-registration: Finalisez votre inscription
 
 auth.oauth.complete-registration-button: Créer un compte
 auth.oauth.signing-in-with: Se connecter avec %s
@@ -134,12 +179,20 @@ auth.oauth.cancel: Annuler
 auth.oauth.existing-account: Vous avez déjà un compte ?
 auth.oauth.already-have-account: Si vous avez déjà un compte Opengist, connectez-vous d'abord, puis associez votre compte %s depuis vos paramètres.
 auth.mfa: Authentification Multi Facteur
+auth.mfa.passkey: Clé d'accès
+auth.mfa.passkeys: Clés d'accès
+auth.mfa.use-passkey: Utiliser une clé d'accès
+auth.mfa.bind-passkey: Associer une clé d'accès
+auth.mfa.login-with-passkey: Se connecter avec une clé d'accès
 auth.mfa.waiting-for-passkey-input: En attente d'une action depuis l'interaction avec le navigateur…
+auth.mfa.use-passkey-to-finish: Utilisez une clé d'accès pour terminer l'authentification
+auth.mfa.passkeys-help: Ajouter une clé d'accès pour se connecter à son compte et l'utiliser comme méthode MFA.
 auth.mfa.passkey-name: Nom
 auth.mfa.delete-passkey: Supprimer
 auth.mfa.passkey-added-at: Ajouté
 auth.mfa.passkey-never-used: Jamais utilisée
 auth.mfa.passkey-last-used: Dernière utilisation
+auth.mfa.delete-passkey-confirm: Confirmer la suppression de la clé
 auth.totp: Mot de passe à usage unique basé sur le temps (TOTP)
 auth.totp.help: Le TOTP est une méthode d'authentification à deux facteurs qui utilise une clé secrète partagée pour générer un mot de passe à usage unique.
 auth.totp.use: Utiliser TOTP
@@ -147,8 +200,10 @@ auth.totp.regenerate-recovery-codes: Régénérer les codes de récupération
 auth.totp.already-enabled: TOTP est déjà activé
 auth.totp.invalid-secret: Secret TOTP invalide
 auth.totp.invalid-code: Code TOTP invalide
+auth.totp.code-used: Le code de récupération %s a été utilisé et n'est plus valide. Pensez à désactiver la MFA pour le moment ou à régénérer vos codes.
 auth.totp.disabled: TOTP désactivé avec succès
 auth.totp.disable: Désactiver TOTP
+auth.totp.enter-code: Saisissez le code de votre application d'authentification
 auth.totp.enter-recovery-key: ou une clé de récupération si vous avez perdu votre appareil
 auth.totp.code: Code
 auth.totp.submit: Soumettre
@@ -156,10 +211,15 @@ auth.totp.proceed: Continuer
 auth.totp.save-recovery-codes: Gardez vos codes de récupération en lieu sûr. Vous pouvez les utiliser pour récupérer l'accès à votre compte si vous perdez l'accès à votre application d'authentification.
 auth.totp.scan-qr-code: Scannez le code QR ci-dessous avec votre application d'authentification pour activer l'authentification à deux facteurs, ou entrez la chaîne de caractères suivante, puis confirmez avec le code généré.
 error: Erreur
+error.go-home: Retour à l'accueil
 
 header.menu.all: Tous
 header.menu.new: Nouveau
+header.menu.topics: Sujets
+header.menu.users: Utilisateurs
 header.menu.search: Recherche
+header.menu.recently-liked: Récemment aimés
+header.menu.recently-forked: Récemment forkés
 header.menu.my-gists: Mes gists
 header.menu.liked: Aimés
 header.menu.admin: Admin
@@ -171,6 +231,8 @@ header.menu.light: Clair
 header.menu.dark: Sombre
 header.menu.system: Système
 footer.powered-by: Propulsé par %s
+ui.feedback-new: Donnez votre avis sur la nouvelle interface
+sidebar.collapse: Réduire
 
 pagination.older: Plus ancien
 pagination.newer: Plus récent
@@ -186,6 +248,11 @@ admin.versions: Versions
 admin.ssh_keys: Clés SSH
 admin.stats: Statistiques
 admin.actions: Actions
+admin.actions.subtitle: Exécuter manuellement des tâches de maintenance. Certaines tâches s'exécutent aussi automatiquement selon une planification.
+admin.actions.run: Exécuter
+admin.actions.running: En cours
+admin.actions.sync-fs: Supprimer les gists sans dépôt sur le disque
+admin.actions.sync-db: Supprimer les dépôts sans gist dans la base de données
 admin.actions.git-gc: Nettoyage des dépôts git
 admin.id: ID
 admin.user: Utilisateur
@@ -239,11 +306,17 @@ settings.change-password: Changer le mot de passe
 settings.change-password-help: Changer le mot de passe pour se connecter à Opengist via HTTP
 settings.password-label-title: Mot de passe
 settings.header.account: Compte
+settings.header.mfa: MFA
+settings.header.authentication: Authentification
 settings.header.ssh: SSH
 settings.header.tokens: Jetons d'accès
 settings.header.style: Style
+settings.style.gist-code: Code des gists
+settings.style.no-soft-wrap: Sans enroulement
+settings.style.soft-wrap: Enroulement doux
 settings.style.removed-lines-color: Couleur des lignes supprimées
 settings.style.added-lines-color: Couleur des lignes ajoutées
+settings.style.git-lines-color: Couleur des lignes Git
 settings.style.save-style: Enregistrer le style
 settings.style.theme: Thème
 settings.style.theme-light: Clair
@@ -252,12 +325,14 @@ settings.style.theme-auto: Auto
 settings.style.default-sort: Ordre de tri par défaut
 settings.style.default-sort-created: Date de création
 settings.style.default-sort-updated: Date de mise à jour
+settings.style.default-order: Sens de tri par défaut
 settings.style.default-order-desc: Les plus récents en premier
 settings.style.default-order-asc: Les plus anciens en premier
 settings.create-token: Créer un token d'accès
 settings.create-token-help: Les jetons d'accès permettent d'accéder à l'API
 settings.token-name: Nom
 settings.token-permissions: Permissions
+settings.token-gist-permission: Gists
 settings.token-user-permission: Utilisateur
 settings.token-permission-none: Aucun accès
 settings.token-permission-read: Lecture
@@ -275,12 +350,14 @@ settings.token-expired: Expiré
 settings.token-created: Token créé, soyez sûr de le copié maintenant, vous ne pourrez pas le revoir !
 settings.token-deleted: Token d'accès supprimé
 settings.api-disabled-warning: L'API REST est actuellement désactivé, Les Tokens que vous créez ne pourrons être utilisé que quand l'administrateur l'activera.
+settings.api-disabled-go-admin: Ouvrir la configuration d'administration
 admin.actions.sync-previews: Synchroniser l'aperçu des gists
 admin.actions.reset-hooks: Réinitialiser les hooks de Git pour tous les dépôts
 gist.new.url: URL
 gist.search.no-results: Aucun gist trouvé
 settings.unlink-gitlab-account: Détacher le compte GitLab
 admin.actions.index-gists: Reconstruire l'index de recherche
+admin.actions.sync-gist-languages: Synchroniser les langages de tous les gists
 admin.actions.delete-expired-gists: Supprimer les gists expirés
 admin.actions.sync-ssh-keys: Régénérer le fichier authorized_keys
 gist.new.preview: 'Aperçu'
@@ -299,7 +376,7 @@ gist.new.expire-custom: Date précise
 gist.edit.edit-gist: 'Modifier %s'
 gist.list.all-liked-by: 'Tous les gists aimés par %s'
 gist.list.all-forked-by: 'Tous les gists forkées par %s'
-gist.list.all-from: 'Tous les gists de %S'
+gist.list.all-from: 'Tous les gists de %s'
 gist.list.topic-results-topic: Tous les gists correspondant au sujet %s
 gist.list.topic-results: Tous les gists correspondant au sujet
 gist.forks.for: 'Forks pour %s'
@@ -309,15 +386,20 @@ error.page-not-found: 'Page non trouvée'
 error.bad-request: 'Requête erronée'
 error.signup-disabled: 'L''inscription est désactivée'
 error.signup-disabled-form: 'L''inscription via le formulaire d''enregistrement est désactivée'
+error.username-change-disabled: Les noms d'utilisateur sont gérés par le proxy d'authentification
 error.login-disabled-form: 'La connexion via le formulaire de connexion est désactivée'
 error.complete-oauth-login: 'Impossible de terminer l''authentification de l''utilisateur : %s'
 error.oauth-unsupported: 'Fournisseur d''authentification non supporté'
 error.cannot-bind-data: 'Impossible de lier les données'
 error.invalid-number: 'Nombre invalide'
 error.invalid-character-unescaped: 'Caractère non protégé invalide'
+error.not-in-mfa-session: L'utilisateur n'est pas dans une session MFA
+error.git-mfa-use-token: L'authentification multifacteur est activée pour ce compte. Utilisez un jeton d'accès au lieu de votre mot de passe.
 error.no-file-uploaded: Aucun fichier téléversé
 error.file-upload-disabled: Le téléversement de fichier est désactivé
 error.cannot-open-file: Impossible d'ouvrir le fichier téléversé
+error.gist-form-too-large: Le formulaire du gist dépasse la limite de 10 Mo par requête
+error.comments-disabled: Les commentaires sont désactivés
 admin.invitations: 'Invitations'
 admin.invitations.create: 'Créer une invitation'
 admin.invitations.help: 'Les invitations peuvent être utilisées pour créer un compte même si l''inscription est désactivée.'
@@ -339,13 +421,19 @@ flash.auth.account-unlinked-oauth: 'Compte dissocié de %s'
 flash.auth.user-sshkeys-not-retrievable: 'Impossible d''importer les clés SSH depuis votre fournisseur. Votre compte a bien été créé, mais vous devrez peut-être ajouter vos clés SSH manuellement.'
 flash.auth.user-sshkeys-not-created: 'Impossible de créer une clé ssh'
 flash.auth.must-be-logged-in: 'Vous devez être connecté pour accéder aux gists'
+flash.auth.passkey-registred: Clé d'accès %s enregistrée
+flash.auth.passkey-deleted: Clé d'accès supprimée
+flash.auth.oauth-session-expired: Session OAuth2 expirée, veuillez réessayer
 flash.auth.oauth-already-linked: Ce compte %s est déjà associé à un autre utilisateur
+flash.auth.oauth-unlink-only-login-method: Ce compte ne peut pas être dissocié car c'est votre seul moyen de connexion
 flash.gist.visibility-changed: 'La visibilité du gist a été modifiée'
 flash.gist.archived: Le gist a été archivé
 flash.gist.unarchived: Le gist a été désarchivé
 flash.gist.deleted: 'Le gist a été supprimé'
+flash.gist.updated: Le gist a été mis à jour
 flash.gist.fork-own-gist: 'Impossible de forker ses propres gists'
 flash.gist.forked: 'Le gist a été forké'
+flash.gist.comment-deleted: Le commentaire a été supprimé
 flash.user.email-updated: 'Email mis à jour'
 flash.user.avatar-updated: Avatar mis à jour
 flash.user.avatar-deleted: Avatar supprimé

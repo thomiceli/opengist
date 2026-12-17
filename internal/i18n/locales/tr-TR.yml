@@ -78,10 +78,10 @@ gist.list.order-by-asc: En eski
 gist.list.order-by-desc: Yakın zamanda
 gist.list.select-tab: Bir sekme seçin
 gist.list.liked: Beğenildi
-gist.list.likes: beğeniler
+gist.list.likes: Beğeniler
 gist.list.forked: Çatallandı
 gist.list.forked-from: Çatallandı
-gist.list.forks: çatallar
+gist.list.forks: Çatallar
 gist.list.comments: Yorumlar
 gist.list.files: dosyalar
 gist.list.last-active: Son aktivite
@@ -182,6 +182,7 @@ error.page-not-found: Sayfa bulunamadı
 error.bad-request: Geçersiz istek
 error.signup-disabled: Kullanıcı kaydı devre dışı bırakıldı
 error.signup-disabled-form: Kayıt formu aracılığıyla kullanıcı kaydı devre dışı bırakıldı
+error.username-change-disabled: Kullanıcı adları kimlik doğrulama proxy'si tarafından yönetilir
 error.login-disabled-form: Giriş formu üzerinden giriş yapma devre dışı bırakıldı
 error.complete-oauth-login: "Kullanıcı kimlik doğrulaması tamamlanamıyor: %s"
 error.oauth-unsupported: Desteklenmeyen sağlayıcı
@@ -279,7 +280,7 @@ flash.auth.username-exists: Kullanıcı adı zaten mevcut
 flash.auth.invalid-credentials: Geçersiz kimlik bilgileri
 flash.auth.account-linked-oauth: Hesap %s ile bağlantılı
 flash.auth.account-unlinked-oauth: Hesabın %s ile bağlantısı kaldırıldı
-flash.auth.user-sshkeys-not-retrievable: Kullanıcı anahtarları alınamadı
+flash.auth.user-sshkeys-not-retrievable: SSH anahtarları sağlayıcınızdan içe aktarılamadı. Hesabınız oluşturuldu, ancak SSH anahtarlarınızı elle eklemeniz gerekebilir.
 flash.auth.user-sshkeys-not-created: SSH anahtarı oluşturulamadı
 flash.auth.must-be-logged-in: Gistlere erişmek için giriş yapmış olmanız gerekli
 

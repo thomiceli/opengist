@@ -6,6 +6,7 @@ gist.header.like: 좋아요
 gist.header.unlike: 좋아요 취소
 gist.header.fork: 포크
 gist.header.edit: 편집
+gist.header.edit-files: 파일 편집
 gist.header.delete: 삭제
 gist.header.archive: 보관
 gist.header.unarchive: 보관 취소
@@ -16,6 +17,7 @@ gist.header.last-active: 마지막 활동
 gist.header.expires: 만료
 gist.header.select-tab: 탭 선택
 gist.header.code: 코드
+gist.header.more-actions: 추가 작업
 gist.header.revisions: 리비전
 gist.header.revision: 리비전
 gist.header.clone-http: "%s로 클론"
@@ -35,6 +37,7 @@ gist.watch-full-file: 전체 파일 보기
 gist.file-not-valid: 이 파일은 올바른 CSV 파일이 아닙니다.
 gist.no-content: 파일을 찾을 수 없습니다
 gist.preview-non-available: 미리보기를 사용할 수 없습니다
+gist.embed.view-all-files: 모든 파일 보기
 
 gist.new.new_gist: 새 gist
 gist.new.title: 제목
@@ -74,9 +77,34 @@ gist.edit.cancel: 취소
 gist.edit.save: 저장
 gist.delete.confirm: 이 gist를 삭제하시겠습니까?
 
+gist.settings.visibility-help: 누가 이 gist를 보고 찾을 수 있는지 설정합니다.
+gist.settings.archive-help: 보관된 gist는 읽기 전용이 됩니다. 언제든지 보관을 취소할 수 있습니다.
+gist.settings.danger-zone: 위험 영역
+gist.settings.delete-gist: 이 gist 삭제
+gist.settings.delete-help: 삭제하면 이 gist와 모든 리비전이 영구적으로 사라집니다.
+
+gist.comments: 댓글
+gist.comments.comment: 댓글 작성
+gist.comments.commented: 댓글 남김
+gist.comments.edited: 편집됨
+gist.comments.owner: 소유자
+gist.comments.edit: 댓글 편집
+gist.comments.delete: 댓글 삭제
+gist.comments.delete-confirm: 이 댓글을 삭제하시겠습니까?
+gist.comments.placeholder: 댓글을 남겨주세요
+gist.comments.markdown-help: Markdown을 지원합니다.
+gist.comments.login: 댓글을 남기려면 로그인하세요
+gist.comments.archived: 이 gist는 보관되어 있어 새 댓글을 남길 수 없습니다.
+gist.comments.view-more: 댓글 더 보기
+gist.comments.no: 아직 댓글이 없습니다
+gist.comments.for: "%s의 댓글"
+
 gist.list.joined: 가입일
 gist.list.all: 모든 gist
+gist.list.recently-liked: 최근 좋아요
+gist.list.recently-forked: 최근 포크
 gist.list.search-results: 검색 결과
+gist.list.search-for: 검색어
 gist.list.sort: 정렬
 gist.list.sort-by-created: 생성일
 gist.list.sort-by-updated: 수정일
@@ -88,14 +116,27 @@ gist.list.likes: 좋아요
 gist.list.forked: 포크함
 gist.list.forked-from: 포크한 원본
 gist.list.forks: 포크
+gist.list.comments: 댓글
 gist.list.files: 파일
 gist.list.last-active: 마지막 활동
 gist.list.no-gists: gist가 없습니다
+gist.list.topics: 토픽
+gist.list.users: 사용자
+gist.list.no-topics: 토픽이 없습니다
+gist.list.topic: 토픽
+gist.list.gists: Gist
 gist.list.all-liked-by: "%s님이 좋아요한 모든 gist"
 gist.list.all-forked-by: "%s님이 포크한 모든 gist"
 gist.list.all-from: "%s의 모든 gist"
 gist.list.topic-results-topic: "%s 토픽과 일치하는 모든 gist"
 gist.list.topic-results: 토픽과 일치하는 모든 gist
+
+explore.users.no-users: 사용자가 없습니다
+explore.users.search-placeholder: 사용자 검색
+explore.users.sort-username-asc: 사용자 이름 (A → Z)
+explore.users.sort-username-desc: 사용자 이름 (Z → A)
+explore.users.sort-joined-desc: 최신순
+explore.users.sort-joined-asc: 오래된순
 
 
 gist.search.found: 개의 gist를 찾았습니다
@@ -175,6 +216,7 @@ settings.change-password-help: HTTP로 Opengist에 로그인하기 위한 비밀
 settings.password-label-title: 비밀번호
 settings.header.account: 계정
 settings.header.mfa: MFA
+settings.header.authentication: 인증
 settings.header.ssh: SSH
 settings.header.tokens: 액세스 토큰
 settings.header.style: 스타일
@@ -270,10 +312,12 @@ auth.totp.scan-qr-code: 아래 QR 코드를 인증 앱으로 스캔하여 2단�
 
 
 error: 오류
+error.go-home: 홈으로 돌아가기
 error.page-not-found: 페이지를 찾을 수 없습니다
 error.bad-request: 잘못된 요청입니다
 error.signup-disabled: 회원가입이 비활성화되어 있습니다
 error.signup-disabled-form: 등록 양식을 통한 회원가입이 비활성화되어 있습니다
+error.username-change-disabled: 사용자 이름은 인증 프록시에서 관리됩니다
 error.login-disabled-form: 로그인 양식을 통한 로그인이 비활성화되어 있습니다
 error.complete-oauth-login: "사용자 인증을 완료할 수 없습니다: %s"
 error.oauth-unsupported: 지원되지 않는 OAuth2 제공자입니다
@@ -281,13 +325,20 @@ error.cannot-bind-data: 데이터를 바인딩할 수 없습니다
 error.invalid-number: 잘못된 숫자입니다
 error.invalid-character-unescaped: 이스케이프되지 않은 잘못된 문자입니다
 error.not-in-mfa-session: 사용자가 MFA 세션에 있지 않습니다
+error.git-mfa-use-token: 이 계정에는 다단계 인증이 활성화되어 있습니다. 비밀번호 대신 액세스 토큰을 사용하세요.
 error.no-file-uploaded: 업로드된 파일이 없습니다
 error.file-upload-disabled: 파일 업로드가 비활성화되어 있습니다
 error.cannot-open-file: 업로드된 파일을 열 수 없습니다
+error.gist-form-too-large: Gist 양식이 10MB 요청 제한을 초과했습니다
+error.comments-disabled: 댓글이 비활성화되어 있습니다
 
 header.menu.all: 전체
 header.menu.new: 새로 만들기
+header.menu.topics: 토픽
+header.menu.users: 사용자
 header.menu.search: 검색
+header.menu.recently-liked: 최근 좋아요
+header.menu.recently-forked: 최근 포크
 header.menu.my-gists: 내 gist
 header.menu.liked: 좋아요한 gist
 header.menu.admin: 관리자
@@ -299,6 +350,8 @@ header.menu.light: 라이트
 header.menu.dark: 다크
 header.menu.system: 시스템 설정
 footer.powered-by: "%s의 지원을 받고 있습니다"
+ui.feedback-new: 새 UI에 대한 피드백 보내기
+sidebar.collapse: 접기
 
 pagination.older: 이전 항목
 pagination.newer: 다음 항목
@@ -316,8 +369,11 @@ admin.versions: 버전
 admin.ssh_keys: SSH 키
 admin.stats: 통계
 admin.actions: 작업
-admin.actions.sync-fs: 파일 시스템에서 gist 동기화
-admin.actions.sync-db: 데이터베이스에서 gist 동기화
+admin.actions.subtitle: 유지 관리 작업을 수동으로 실행합니다. 일부 작업은 정해진 일정에 따라 자동으로도 실행됩니다.
+admin.actions.run: 실행
+admin.actions.running: 실행 중
+admin.actions.sync-fs: 디스크에 리포지토리가 없는 gist 삭제
+admin.actions.sync-db: 데이터베이스에 gist가 없는 리포지토리 삭제
 admin.actions.git-gc: 모든 git 리포지토리 가비지 컬렉션
 admin.actions.sync-previews: 모든 gist 미리보기 동기화
 admin.actions.reset-hooks: 모든 리포지토리의 Git 서버 훅 초기화
@@ -378,13 +434,16 @@ flash.auth.passkey-registred: "패스키 %s가 등록되었습니다"
 flash.auth.passkey-deleted: 패스키가 삭제되었습니다
 flash.auth.oauth-session-expired: OAuth2 세션이 만료되었습니다. 다시 시도해주세요
 flash.auth.oauth-already-linked: "이 %s 계정은 이미 다른 사용자와 연동되어 있습니다"
+flash.auth.oauth-unlink-only-login-method: 이 계정은 유일한 로그인 수단이므로 연동을 해제할 수 없습니다
 
 flash.gist.visibility-changed: Gist 공개 범위가 변경되었습니다
 flash.gist.archived: Gist가 보관되었습니다
 flash.gist.unarchived: Gist 보관이 취소되었습니다
 flash.gist.deleted: Gist가 삭제되었습니다
+flash.gist.updated: Gist가 업데이트되었습니다
 flash.gist.fork-own-gist: 자신의 gist는 포크할 수 없습니다
 flash.gist.forked: Gist가 포크되었습니다
+flash.gist.comment-deleted: 댓글이 삭제되었습니다
 
 flash.user.email-updated: 이메일이 업데이트되었습니다
 flash.user.avatar-updated: 아바타가 업데이트되었습니다

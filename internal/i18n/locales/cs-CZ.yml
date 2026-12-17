@@ -6,26 +6,38 @@ gist.header.like: To se mi líbí
 gist.header.unlike: Už se mi nelíbí
 gist.header.fork: Fork
 gist.header.edit: Upravit
+gist.header.edit-files: Upravit soubory
 gist.header.delete: Smazat
+gist.header.archive: Archivovat
+gist.header.unarchive: Zrušit archivaci
+gist.header.archived: Archivováno
+gist.header.archived-help: Tento gist byl archivován a je nyní pouze pro čtení.
 gist.header.forked-from: Forkováno z
 gist.header.last-active: Naposledy aktivní
+gist.header.expires: Vyprší
 gist.header.select-tab: Vyberte záložku
 gist.header.code: Kód
+gist.header.more-actions: Další akce
 gist.header.revisions: Revize
 gist.header.revision: Revize
 gist.header.clone-http: Klonovat pomocí %s
 gist.header.clone-http-help: Klonovat s pomocí Git pomocí základní autentizace HTTP.
 gist.header.clone-ssh: Klonovat pomocí SSH
 gist.header.clone-ssh-help: Klonovat s pomocí Git pomocí klíče SSH.
-gist.header.embed: ''
-gist.header.embed-help: ''
+gist.header.embed: Vložit
+gist.header.embed-help: Vložte tento gist na svůj web.
 gist.header.download-zip: Stáhnout ZIP
 
 gist.raw: Raw
 gist.file-truncated: Tento soubor byl zkrácen.
+gist.files-truncated: Nejsou zobrazeny všechny soubory tohoto gistu. Pro zobrazení všech souborů gist naklonujte nebo stáhněte.
+gist.file-raw: Tento soubor nelze vykreslit.
+gist.file-binary-edit: Tento soubor je binární.
 gist.watch-full-file: Zobrazit celý soubor.
 gist.file-not-valid: Tento soubor není validní CSV.
-gist.no-content: Žádný obsah
+gist.no-content: Nebyly nalezeny žádné soubory
+gist.preview-non-available: Náhled není k dispozici
+gist.embed.view-all-files: Zobrazit všechny soubory
 
 gist.new.new_gist: Nový gist
 gist.new.title: Titulek
@@ -48,10 +60,36 @@ gist.edit.change-visibility: Změnit viditelnost
 gist.edit.delete: Smazat
 gist.edit.cancel: Zrušit
 gist.edit.save: Uložit
+gist.delete.confirm: Opravdu chcete smazat tento gist?
+
+gist.settings.visibility-help: Určete, kdo může tento gist vidět a najít.
+gist.settings.archive-help: Archivované gisty jsou pouze pro čtení. Archivaci můžete kdykoli zrušit.
+gist.settings.danger-zone: Nebezpečná zóna
+gist.settings.delete-gist: Smazat tento gist
+gist.settings.delete-help: Po smazání budou tento gist i všechny jeho revize nenávratně ztraceny.
+
+gist.comments: Komentáře
+gist.comments.comment: Komentovat
+gist.comments.commented: přidal komentář
+gist.comments.edited: upraveno
+gist.comments.owner: Vlastník
+gist.comments.edit: Upravit komentář
+gist.comments.delete: Smazat komentář
+gist.comments.delete-confirm: Opravdu chcete smazat tento komentář?
+gist.comments.placeholder: Napište komentář
+gist.comments.markdown-help: Markdown je podporován.
+gist.comments.login: Přihlaste se, abyste mohli přidat komentář
+gist.comments.archived: Tento gist je archivován, nové komentáře nelze přidávat.
+gist.comments.view-more: Zobrazit další komentáře
+gist.comments.no: Zatím žádné komentáře
+gist.comments.for: Komentáře ke gistu %s
 
 gist.list.joined: Připojeno
 gist.list.all: Všechny gisty
+gist.list.recently-liked: Nedávno lajknuté
+gist.list.recently-forked: Nedávno forkované
 gist.list.search-results: Výsledky hledání
+gist.list.search-for: Výsledky pro dotaz
 gist.list.sort: Seřadit
 gist.list.sort-by-created: Vytvořeno
 gist.list.sort-by-updated: Aktualizováno
@@ -63,9 +101,22 @@ gist.list.likes: Lajky
 gist.list.forked: Forkováno
 gist.list.forked-from: Forkováno z
 gist.list.forks: Forky
+gist.list.comments: Komentáře
 gist.list.files: Soubory
 gist.list.last-active: Naposledy aktivní
 gist.list.no-gists: Žádné gisty
+gist.list.topics: Témata
+gist.list.users: Uživatelé
+gist.list.no-topics: Žádná témata
+gist.list.topic: Téma
+gist.list.gists: Gisty
+
+explore.users.no-users: Žádní uživatelé
+explore.users.search-placeholder: Hledat uživatele
+explore.users.sort-username-asc: Uživatelské jméno (A → Z)
+explore.users.sort-username-desc: Uživatelské jméno (Z → A)
+explore.users.sort-joined-desc: Nejnovější
+explore.users.sort-joined-asc: Nejstarší
 
 gist.forks: Forky
 gist.forks.view: Zobrazit forky
@@ -84,11 +135,15 @@ gist.revision.file-renamed: přejmenováno na
 gist.revision.diff-truncated: Diff je příliš velký na zobrazení
 gist.revision.file-renamed-no-changes: Soubor přejmenován beze změn
 gist.revision.empty-file: Prázdný soubor
+gist.revision.binary-file-changes: Změny binárních souborů nejsou zobrazeny
 gist.revision.no-changes: Žádné změny
 gist.revision.no-revisions: Žádné revize k zobrazení
 
 
 settings: Nastavení
+settings.avatar: Avatar
+settings.avatar-help: Nahrajte vlastní avatar, který nahradí Gravatar
+settings.avatar-remove: Odstranit avatar
 settings.email: Email
 settings.email-help: Používá se pro commity a Gravatary
 settings.email-set: Nastavit email
@@ -108,11 +163,58 @@ settings.delete-ssh-key-confirm: Potvrdit smazání SSH klíče
 settings.ssh-key-added-at: Přidáno
 settings.ssh-key-never-used: Nikdy nepoužito
 settings.ssh-key-last-used: Naposledy použito
+settings.ssh-key-exists: SSH klíč již existuje
 settings.create-password: Vytvořit heslo
 settings.create-password-help: Vytvořte si heslo pro přihlášení do Opengist pomocí HTTP
 settings.change-password: Změnit heslo
 settings.change-password-help: Změňte své heslo pro přihlášení do Opengist pomocí HTTP
 settings.password-label-title: Heslo
+settings.header.account: Účet
+settings.header.mfa: MFA
+settings.header.authentication: Autentizace
+settings.header.ssh: SSH
+settings.header.tokens: Přístupové tokeny
+settings.header.style: Styl
+settings.style.gist-code: Kód gistu
+settings.style.no-soft-wrap: Bez zalamování
+settings.style.soft-wrap: Měkké zalamování
+settings.style.removed-lines-color: Barva odebraných řádků
+settings.style.added-lines-color: Barva přidaných řádků
+settings.style.git-lines-color: Barva Git řádků
+settings.style.save-style: Uložit styl
+settings.style.theme: Motiv
+settings.style.theme-light: Světlý
+settings.style.theme-dark: Tmavý
+settings.style.theme-auto: Automatický
+settings.style.default-sort: Výchozí řazení
+settings.style.default-sort-created: Datum vytvoření
+settings.style.default-sort-updated: Datum aktualizace
+settings.style.default-order: Výchozí směr řazení
+settings.style.default-order-desc: Nejnovější první
+settings.style.default-order-asc: Nejstarší první
+settings.create-token: Vytvořit přístupový token
+settings.create-token-help: Přístupové tokeny lze použít pro přístup k API
+settings.token-name: Název
+settings.token-permissions: Oprávnění
+settings.token-gist-permission: Gisty
+settings.token-user-permission: Uživatel
+settings.token-permission-none: Bez přístupu
+settings.token-permission-read: Čtení
+settings.token-permission-read-write: Čtení a zápis
+settings.delete-token: Smazat
+settings.delete-token-confirm: Potvrdit smazání přístupového tokenu
+settings.token-created-at: Vytvořeno
+settings.token-never-used: Nikdy nepoužito
+settings.token-last-used: Naposledy použito
+settings.token-expiration: Platnost do
+settings.token-expiration-help: Ponechte prázdné pro neomezenou platnost
+settings.token-expires-at: Platnost do
+settings.token-no-expiration: Neomezená platnost
+settings.token-expired: vypršela
+settings.token-created: Token vytvořen. Nezapomeňte si ho nyní zkopírovat, později už ho neuvidíte!
+settings.token-deleted: Přístupový token smazán
+settings.api-disabled-warning: REST API je momentálně zakázáno. Tokeny, které zde vytvoříte, nebude možné použít, dokud jej správce nepovolí.
+settings.api-disabled-go-admin: Otevřít konfiguraci v administraci
 
 auth.signup-disabled: Správce zakázal registraci
 auth.login: Přihlásit se
@@ -123,12 +225,56 @@ auth.password: Heslo
 auth.register-instead: Raději se zaregistrovat
 auth.login-instead: Raději se přihlásit
 auth.oauth: Pokračovat s účtem na %s
+auth.oauth.no-provider: Poskytovatel OAuth nebyl nalezen
+auth.oauth.complete-registration: Dokončení registrace
+auth.oauth.complete-registration-button: Vytvořit účet
+auth.oauth.signing-in-with: Přihlašování pomocí %s
+auth.oauth.cancel: Zrušit
+auth.oauth.existing-account: Již máte účet?
+auth.oauth.already-have-account: Pokud již máte účet Opengist, nejprve se přihlaste a poté v nastavení propojte svůj účet %s.
+auth.mfa: Vícefaktorová autentizace
+auth.mfa.passkey: Přístupový klíč
+auth.mfa.passkeys: Přístupové klíče
+auth.mfa.use-passkey: Použít přístupový klíč
+auth.mfa.bind-passkey: Přidat přístupový klíč
+auth.mfa.login-with-passkey: Přihlásit se pomocí přístupového klíče
+auth.mfa.waiting-for-passkey-input: Čekání na interakci v prohlížeči...
+auth.mfa.use-passkey-to-finish: Pro dokončení autentizace použijte přístupový klíč
+auth.mfa.passkeys-help: Přidejte přístupový klíč, který můžete používat k přihlášení ke svému účtu a jako metodu MFA.
+auth.mfa.passkey-name: Název
+auth.mfa.delete-passkey: Smazat
+auth.mfa.passkey-added-at: Přidáno
+auth.mfa.passkey-never-used: Nikdy nepoužito
+auth.mfa.passkey-last-used: Naposledy použito
+auth.mfa.delete-passkey-confirm: Potvrdit smazání přístupového klíče
+auth.totp: Jednorázové heslo založené na čase (TOTP)
+auth.totp.help: TOTP je metoda dvoufaktorové autentizace, která ke generování jednorázového hesla používá sdílený tajný klíč.
+auth.totp.use: Použít TOTP
+auth.totp.regenerate-recovery-codes: Znovu vygenerovat obnovovací kódy
+auth.totp.already-enabled: TOTP je již zapnuto
+auth.totp.invalid-secret: Neplatný tajný klíč TOTP
+auth.totp.invalid-code: Neplatný kód TOTP
+auth.totp.code-used: Obnovovací kód %s byl použit a nyní je neplatný. Možná budete chtít prozatím vypnout MFA nebo si vygenerovat nové kódy.
+auth.totp.disabled: TOTP bylo úspěšně vypnuto
+auth.totp.disable: Vypnout TOTP
+auth.totp.enter-code: Zadejte kód z ověřovací aplikace
+auth.totp.enter-recovery-key: nebo obnovovací kód, pokud jste ztratili své zařízení
+auth.totp.code: Kód
+auth.totp.submit: Odeslat
+auth.totp.proceed: Pokračovat
+auth.totp.save-recovery-codes: Uložte si obnovovací kódy na bezpečné místo. Pomocí těchto kódů můžete obnovit přístup ke svému účtu, pokud ztratíte přístup k ověřovací aplikaci.
+auth.totp.scan-qr-code: Pro zapnutí dvoufaktorové autentizace naskenujte níže uvedený QR kód ověřovací aplikací nebo zadejte následující řetězec. Poté potvrďte vygenerovaným kódem.
 
 error: Chyba
+error.go-home: Zpět na úvodní stránku
 
 header.menu.all: Všechno
 header.menu.new: Nové
+header.menu.topics: Témata
+header.menu.users: Uživatelé
 header.menu.search: Hledat
+header.menu.recently-liked: Nedávno lajknuté
+header.menu.recently-forked: Nedávno forkované
 header.menu.my-gists: Moje gisty
 header.menu.liked: Lajknuté
 header.menu.admin: Administrace
@@ -140,6 +286,8 @@ header.menu.light: Světlý
 header.menu.dark: Tmavý
 header.menu.system: Systém
 footer.powered-by: Vytvořeno pomocí %s
+ui.feedback-new: Zpětná vazba k novému rozhraní
+sidebar.collapse: Sbalit
 
 pagination.older: Starší
 pagination.newer: Novější
@@ -155,7 +303,15 @@ admin.versions: Verze
 admin.ssh_keys: SSH klíče
 admin.stats: Statistiky
 admin.actions: Akce
+admin.actions.subtitle: Zde můžete ručně spouštět úlohy údržby. Některé úlohy se spouštějí také automaticky podle plánu.
+admin.actions.run: Spustit
+admin.actions.running: Běží
+admin.actions.sync-fs: Smazat gisty bez repozitáře na disku
+admin.actions.sync-db: Smazat repozitáře bez gistu v databázi
 admin.actions.git-gc: Garbage collect git repozitářů
+admin.actions.sync-gist-languages: Synchronizovat jazyky všech gistů
+admin.actions.delete-expired-gists: Smazat gisty s prošlou platností
+admin.actions.sync-ssh-keys: Znovu vygenerovat soubor authorized_keys
 admin.id: ID
 admin.user: Uživatel
 admin.delete: Smazat
@@ -171,8 +327,10 @@ admin.disable-login: Zakázat přihlášení
 admin.disable-login_help: Zakázat přihlašování pomocí formuláře pro přihlášení a vynutit používání OAuth poskytovatele.
 admin.disable-gravatar: Zakázat Gravatar
 admin.disable-gravatar_help: Zakázat použití Gravataru jako poskytovatele avatara.
-admin.allow-gists-without-login:
-admin.allow-gists-without-login_help:
+admin.api-enabled: Povolit REST API na /api
+admin.api-enabled_help: Povolit programový přístup ke gistům a informacím o uživatelích pomocí osobních přístupových tokenů.
+admin.allow-gists-without-login: Povolit přístup k jednotlivým gistům bez přihlášení
+admin.allow-gists-without-login_help: Povolit zobrazení a stažení jednotlivých gistů bez přihlášení, ale pro procházení gistů vyžadovat přihlášení.
 admin.users.delete_confirm: Opravdu chcete smazat tohoto uživatele?
 
 admin.gists.title: Titulek
@@ -180,74 +338,124 @@ admin.gists.private: Soukromé?
 admin.gists.nb-files: Počet souborů
 admin.gists.nb-likes: Počet lajků
 admin.gists.delete_confirm: Opravdu chcete smazat tento gist?
-gist.forks.for: ''
-gist.likes.for: ''
-gist.revision-of: ''
-error.page-not-found: ''
-error.bad-request: ''
-error.signup-disabled: ''
-error.signup-disabled-form: ''
-error.login-disabled-form: ''
-error.complete-oauth-login: ''
-error.oauth-unsupported: ''
-error.cannot-bind-data: ''
-error.invalid-number: ''
-error.invalid-character-unescaped: ''
-admin.actions.reset-hooks: ''
-admin.invitations.expired: ''
-flash.admin.user-deleted: ''
-flash.admin.gist-deleted: ''
-flash.admin.invitation-created: ''
-flash.admin.invitation-deleted: ''
-gist.new.create-a-new-gist: ''
-gist.edit.edit-gist: ''
-flash.auth.username-exists: ''
-flash.auth.invalid-credentials: ''
-flash.auth.account-linked-oauth: ''
-flash.auth.account-unlinked-oauth: ''
-flash.auth.user-sshkeys-not-retrievable: ''
-flash.auth.user-sshkeys-not-created: ''
-flash.auth.must-be-logged-in: ''
-flash.gist.visibility-changed: ''
-flash.gist.fork-own-gist: ''
-flash.gist.forked: ''
-flash.user.email-updated: ''
-flash.user.invalid-ssh-key: ''
-flash.user.ssh-key-added: ''
-flash.user.ssh-key-deleted: ''
-flash.user.password-updated: ''
-flash.user.username-updated: ''
-validation.is-too-long: ''
-validation.should-not-be-empty: ''
-validation.should-not-include-sub-directory: ''
-validation.should-only-contain-alphanumeric-characters: ''
-gist.list.all-liked-by: ''
-gist.list.all-forked-by: ''
-gist.list.all-from: ''
-validation.should-only-contain-alphanumeric-characters-and-dashes: ''
-validation.not-enough: ''
-validation.invalid: ''
-html.title.admin-panel: ''
-flash.gist.deleted: ''
-gist.new.url: ''
-gist.search.found: ''
-gist.search.no-results: ''
-gist.search.help.user: ''
-gist.search.help.title: ''
-gist.search.help.filename: ''
-gist.search.help.extension: ''
-gist.search.help.language: ''
-settings.change-username: ''
-admin.invitations: ''
-admin.invitations.create: ''
-admin.actions.sync-previews: ''
-admin.actions.index-gists: ''
-admin.invitations.code: ''
-admin.invitations.copy_link: ''
-admin.invitations.uses: ''
-gist.new.preview: ''
-settings.link-gitlab-account: ''
-settings.unlink-gitlab-account: ''
-admin.invitations.help: ''
-admin.invitations.max_uses: ''
-admin.invitations.expires_at: ''
+gist.forks.for: Forky gistu %s
+gist.likes.for: Lajky gistu %s
+gist.revision-of: Revize gistu %s
+error.page-not-found: Stránka nenalezena
+error.bad-request: Chybný požadavek
+error.signup-disabled: Registrace je zakázána
+error.signup-disabled-form: Registrace pomocí registračního formuláře je zakázána
+error.username-change-disabled: Uživatelská jména spravuje autentizační proxy
+error.login-disabled-form: Přihlašování pomocí přihlašovacího formuláře je zakázáno
+error.complete-oauth-login: 'Nelze dokončit autentizaci uživatele: %s'
+error.oauth-unsupported: Nepodporovaný poskytovatel OAuth2
+error.cannot-bind-data: Nelze zpracovat data
+error.invalid-number: Neplatné číslo
+error.invalid-character-unescaped: Neplatný znak při dekódování
+error.not-in-mfa-session: Uživatel není v relaci MFA
+error.git-mfa-use-token: Pro tento účet je zapnuta vícefaktorová autentizace. Místo hesla použijte přístupový token.
+error.no-file-uploaded: Nebyl nahrán žádný soubor
+error.file-upload-disabled: Nahrávání souborů je zakázáno
+error.cannot-open-file: Nelze otevřít nahraný soubor
+error.gist-form-too-large: Formulář gistu překračuje limit požadavku 10 MB
+error.comments-disabled: Komentáře jsou zakázány
+admin.actions.reset-hooks: Resetovat serverové Git hooky všech repozitářů
+admin.invitations.expired: Platnost vypršela
+admin.invitations.delete_confirm: Opravdu chcete smazat tuto pozvánku?
+flash.admin.user-deleted: Uživatel byl smazán
+flash.admin.gist-deleted: Gist byl smazán
+flash.admin.invitation-created: Pozvánka byla vytvořena
+flash.admin.invitation-deleted: Pozvánka byla smazána
+gist.new.create-a-new-gist: Vytvořit nový gist
+gist.new.topics: Témata (oddělená mezerami)
+gist.new.drop-files: Přetáhněte soubory sem nebo klikněte pro nahrání
+gist.new.any-file-type: Lze nahrát jakýkoli typ souboru
+gist.new.expire: Vyprší
+gist.new.expire-never: Nikdy
+gist.new.expire-1hour: Po 1 hodině
+gist.new.expire-12hours: Po 12 hodinách
+gist.new.expire-1day: Po 1 dni
+gist.new.expire-7days: Po 7 dnech
+gist.new.expire-15days: Po 15 dnech
+gist.new.expire-custom: Vlastní datum
+gist.edit.edit-gist: Upravit %s
+flash.auth.username-exists: Uživatelské jméno již existuje
+flash.auth.invalid-credentials: Neplatné přihlašovací údaje
+flash.auth.account-linked-oauth: Účet %s byl propojen
+flash.auth.account-unlinked-oauth: Účet %s byl odpojen
+flash.auth.user-sshkeys-not-retrievable: Nepodařilo se importovat SSH klíče od vašeho poskytovatele. Váš účet byl vytvořen, ale SSH klíče možná budete muset přidat ručně.
+flash.auth.user-sshkeys-not-created: Nepodařilo se vytvořit SSH klíč
+flash.auth.must-be-logged-in: Pro přístup ke gistům musíte být přihlášeni
+flash.auth.passkey-registred: Přístupový klíč %s zaregistrován
+flash.auth.passkey-deleted: Přístupový klíč smazán
+flash.auth.oauth-session-expired: Relace OAuth2 vypršela, zkuste to prosím znovu
+flash.auth.oauth-already-linked: Tento účet %s je již propojen s jiným uživatelem
+flash.auth.oauth-unlink-only-login-method: Tento účet nelze odpojit, protože je to váš jediný způsob přihlášení
+flash.gist.visibility-changed: Viditelnost gistu byla změněna
+flash.gist.archived: Gist byl archivován
+flash.gist.unarchived: Archivace gistu byla zrušena
+flash.gist.updated: Gist byl aktualizován
+flash.gist.fork-own-gist: Nelze forkovat vlastní gisty
+flash.gist.forked: Gist byl forkován
+flash.gist.comment-deleted: Komentář byl smazán
+flash.user.email-updated: Email aktualizován
+flash.user.avatar-updated: Avatar aktualizován
+flash.user.avatar-deleted: Avatar odstraněn
+flash.user.avatar-invalid: Neplatný soubor obrázku, povolené formáty jsou PNG, JPEG, GIF a WebP
+flash.user.avatar-too-large: Soubor obrázku je příliš velký, maximální velikost je 5 MB
+flash.user.invalid-ssh-key: Neplatný SSH klíč
+flash.user.ssh-key-added: SSH klíč přidán
+flash.user.ssh-key-deleted: SSH klíč smazán
+flash.user.password-updated: Heslo aktualizováno
+flash.user.username-updated: Uživatelské jméno aktualizováno
+validation.is-too-long: Pole %s je příliš dlouhé
+validation.should-not-be-empty: Pole %s nesmí být prázdné
+validation.should-not-include-sub-directory: Pole %s nesmí obsahovat podadresář
+validation.should-only-contain-alphanumeric-characters: Pole %s smí obsahovat pouze alfanumerické znaky
+gist.list.all-liked-by: Všechny gisty lajknuté uživatelem %s
+gist.list.all-forked-by: Všechny gisty forkované uživatelem %s
+gist.list.all-from: Všechny gisty uživatele %s
+gist.list.topic-results-topic: Všechny gisty s tématem %s
+gist.list.topic-results: Všechny gisty s tématem
+validation.should-only-contain-alphanumeric-characters-and-dashes: Pole %s smí obsahovat pouze alfanumerické znaky a pomlčky
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: Pole %s smí obsahovat pouze alfanumerické znaky, pomlčky a podtržítka
+validation.not-enough: Nedostatečný počet položek v poli %s
+validation.invalid: Neplatná hodnota pole %s
+validation.invalid-gist-topics: 'Neplatná témata gistu: musí začínat písmenem nebo číslicí, mít nejvýše 50 znaků a mohou obsahovat pomlčky'
+validation.invalid-expiration-date: 'Neplatné datum vypršení: musí jít o platné datum v budoucnosti'
+html.title.admin-panel: Administrační panel
+flash.gist.deleted: Gist byl smazán
+gist.new.url: URL
+gist.search.found: gistů nalezeno
+gist.search.no-results: Nebyly nalezeny žádné gisty
+gist.search.help.user: gisty vytvořené uživatelem
+gist.search.help.title: gisty s daným titulkem
+gist.search.help.description: gisty s daným popisem
+gist.search.help.filename: gisty obsahující soubory s daným názvem
+gist.search.help.extension: gisty obsahující soubory s danou příponou
+gist.search.help.language: gisty obsahující soubory v daném jazyce
+gist.search.help.topic: gisty s daným tématem
+gist.search.help.all: hledat ve všech polích
+gist.search.placeholder.title: Titulek
+gist.search.placeholder.visibility: Viditelnost
+gist.search.placeholder.public: Veřejný
+gist.search.placeholder.unlisted: Neveřejný
+gist.search.placeholder.private: Soukromý
+gist.search.placeholder.language: Jazyk
+gist.search.placeholder.all: Všechno
+gist.search.placeholder.topics: Témata
+gist.search.placeholder.search: Hledat
+settings.change-username: Změnit uživatelské jméno
+admin.invitations: Pozvánky
+admin.invitations.create: Vytvořit pozvánku
+admin.actions.sync-previews: Synchronizovat náhledy všech gistů
+admin.actions.index-gists: Znovu sestavit vyhledávací index
+admin.invitations.code: Kód
+admin.invitations.copy_link: Kopírovat odkaz
+admin.invitations.uses: Použití
+gist.new.preview: Náhled
+settings.link-gitlab-account: Propojit účet na GitLabu
+settings.unlink-gitlab-account: Odpojit účet na GitLabu
+admin.invitations.help: Pozvánky umožňují vytvořit účet, i když je registrace zakázána.
+admin.invitations.max_uses: Max. počet použití
+admin.invitations.expires_at: Platnost do

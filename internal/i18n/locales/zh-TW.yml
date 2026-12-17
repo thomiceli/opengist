@@ -6,11 +6,18 @@ gist.header.like: 喜歡
 gist.header.unlike: 不喜歡
 gist.header.fork: 分支
 gist.header.edit: 編輯
+gist.header.edit-files: 編輯檔案
 gist.header.delete: 刪除
+gist.header.archive: 封存
+gist.header.unarchive: 取消封存
+gist.header.archived: 已封存
+gist.header.archived-help: 此 Gist 已封存，目前為唯讀狀態。
 gist.header.forked-from: 分支自
 gist.header.last-active: 最後活躍
+gist.header.expires: 到期於
 gist.header.select-tab: 選擇分頁
 gist.header.code: 程式碼
+gist.header.more-actions: 更多操作
 gist.header.revisions: 修訂記錄
 gist.header.revision: 修訂
 gist.header.clone-http: 透過 %s 複製
@@ -23,9 +30,14 @@ gist.header.download-zip: 下載 ZIP
 
 gist.raw: 原始檔案
 gist.file-truncated: 此檔案已被截斷。
+gist.files-truncated: 此 Gist 中的檔案未全部顯示。請複製或下載此 Gist 以查看所有檔案。
+gist.file-raw: 此檔案無法顯示。
+gist.file-binary-edit: 此檔案為二進位檔案。
 gist.watch-full-file: 查看完整檔案。
 gist.file-not-valid: 此檔案不是有效的 CSV 檔案。
-gist.no-content: 內容為空
+gist.no-content: 找不到檔案
+gist.preview-non-available: 無法預覽
+gist.embed.view-all-files: 查看所有檔案
 
 gist.new.new_gist: 新增 Gist
 gist.new.title: 標題
@@ -49,10 +61,36 @@ gist.edit.change-visibility: 更改可見性
 gist.edit.delete: 刪除
 gist.edit.cancel: 取消
 gist.edit.save: 保存
+gist.delete.confirm: 確定要刪除這個 Gist 嗎？
+
+gist.settings.visibility-help: 控制誰可以查看和找到這個 Gist。
+gist.settings.archive-help: 封存的 Gist 會變為唯讀。您可以隨時取消封存。
+gist.settings.danger-zone: 危險區域
+gist.settings.delete-gist: 刪除這個 Gist
+gist.settings.delete-help: 一旦刪除，這個 Gist 及其所有修訂版本都將永久消失。
+
+gist.comments: 留言
+gist.comments.comment: 留言
+gist.comments.commented: 留言於
+gist.comments.edited: 已編輯
+gist.comments.owner: 擁有者
+gist.comments.edit: 編輯留言
+gist.comments.delete: 刪除留言
+gist.comments.delete-confirm: 確定要刪除這則留言嗎？
+gist.comments.placeholder: 發表留言
+gist.comments.markdown-help: 支援 Markdown。
+gist.comments.login: 登錄後即可留言
+gist.comments.archived: 此 Gist 已封存，無法新增留言。
+gist.comments.view-more: 查看更多留言
+gist.comments.no: 目前還沒有任何留言
+gist.comments.for: '%s 的留言'
 
 gist.list.joined: 加入
 gist.list.all: 所有 Gists
+gist.list.recently-liked: 最近喜歡
+gist.list.recently-forked: 最近分支
 gist.list.search-results: 搜索結果
+gist.list.search-for: 搜索條件：
 gist.list.sort: 排序
 gist.list.sort-by-created: 創建
 gist.list.sort-by-updated: 更新
@@ -64,9 +102,22 @@ gist.list.likes: 喜歡
 gist.list.forked: 分支
 gist.list.forked-from: 分支自
 gist.list.forks: 分支
+gist.list.comments: 留言
 gist.list.files: 檔案
 gist.list.last-active: 最後活躍
 gist.list.no-gists: 沒有任何的 Gist
+gist.list.topics: 主題
+gist.list.users: 使用者
+gist.list.no-topics: 沒有任何主題
+gist.list.topic: 主題
+gist.list.gists: Gists
+
+explore.users.no-users: 沒有任何使用者
+explore.users.search-placeholder: 搜索使用者
+explore.users.sort-username-asc: 使用者名稱（A → Z）
+explore.users.sort-username-desc: 使用者名稱（Z → A）
+explore.users.sort-joined-desc: 最新加入
+explore.users.sort-joined-asc: 最早加入
 
 gist.forks: 分支
 gist.forks.view: 查看分支
@@ -84,10 +135,14 @@ gist.revision.file-renamed: 重命名為
 gist.revision.diff-truncated: 差異太大無法顯示
 gist.revision.file-renamed-no-changes: 檔案名稱與重新命名前相同
 gist.revision.empty-file: 檔案為空
+gist.revision.binary-file-changes: 不顯示二進位檔案的變更
 gist.revision.no-changes: 沒有任何變更
 gist.revision.no-revisions: 沒有任何修訂版可顯示
 
 settings: 設定
+settings.avatar: 頭像
+settings.avatar-help: 上傳自定義頭像以取代 Gravatar
+settings.avatar-remove: 移除頭像
 settings.email: 電子郵件
 settings.email-help: 用於提交和 Gravatar
 settings.email-set: 設定電子郵件
@@ -109,12 +164,59 @@ settings.delete-ssh-key-confirm: 確認刪除 SSH 金鑰
 settings.ssh-key-added-at: 添加於
 settings.ssh-key-never-used: 從未使用
 settings.ssh-key-last-used: 最後使用
+settings.ssh-key-exists: SSH 金鑰已存在
 settings.change-username: 變更使用者名稱
 settings.create-password: 創建密碼
 settings.create-password-help: 創建您的密碼以通過 HTTP 登錄到 Opengist
 settings.change-password: 更改密碼
 settings.change-password-help: 更改您的密碼以通過 HTTP 登錄到 Opengist
 settings.password-label-title: 密碼
+settings.header.account: 帳號
+settings.header.mfa: 多重要素認證
+settings.header.authentication: 身分認證
+settings.header.ssh: SSH
+settings.header.tokens: 存取權杖
+settings.header.style: 樣式
+settings.style.gist-code: Gist 程式碼
+settings.style.no-soft-wrap: 不換行
+settings.style.soft-wrap: 自動換行
+settings.style.removed-lines-color: 已刪除行的顏色
+settings.style.added-lines-color: 已新增行的顏色
+settings.style.git-lines-color: Git 行的顏色
+settings.style.save-style: 保存樣式
+settings.style.theme: 佈景主題
+settings.style.theme-light: 亮色
+settings.style.theme-dark: 暗色
+settings.style.theme-auto: 自動
+settings.style.default-sort: 預設排序方式
+settings.style.default-sort-created: 創建日期
+settings.style.default-sort-updated: 更新日期
+settings.style.default-order: 預設排序方向
+settings.style.default-order-desc: 最新的在前
+settings.style.default-order-asc: 最舊的在前
+settings.create-token: 創建存取權杖
+settings.create-token-help: 存取權杖可用於存取 API
+settings.token-name: 名稱
+settings.token-permissions: 權限
+settings.token-gist-permission: Gists
+settings.token-user-permission: 使用者
+settings.token-permission-none: 無存取權
+settings.token-permission-read: 唯讀
+settings.token-permission-read-write: 讀寫
+settings.delete-token: 刪除
+settings.delete-token-confirm: 確認刪除存取權杖
+settings.token-created-at: 創建於
+settings.token-never-used: 從未使用
+settings.token-last-used: 最後使用
+settings.token-expiration: 到期日
+settings.token-expiration-help: 留空表示永不過期
+settings.token-expires-at: 到期於
+settings.token-no-expiration: 永不過期
+settings.token-expired: 已過期
+settings.token-created: 權杖已創建，請務必立即複製，之後將無法再次查看！
+settings.token-deleted: 存取權杖已刪除
+settings.api-disabled-warning: REST API 目前已關閉。在管理員啟用之前，您在此創建的權杖都無法使用。
+settings.api-disabled-go-admin: 前往管理設定
 
 auth.signup-disabled: 管理員已禁用註冊
 auth.login: 登錄
@@ -125,12 +227,56 @@ auth.password: 密碼
 auth.register-instead: 註冊
 auth.login-instead: 登錄
 auth.oauth: 用 %s 帳號繼續
+auth.oauth.no-provider: 找不到 OAuth 提供者
+auth.oauth.complete-registration: 完成註冊
+auth.oauth.complete-registration-button: 創建帳號
+auth.oauth.signing-in-with: 正在使用 %s 登錄
+auth.oauth.cancel: 取消
+auth.oauth.existing-account: 已經有帳號了？
+auth.oauth.already-have-account: 如果您已有 Opengist 帳號，請先登錄，然後在設定中連結您的 %s 帳號。
+auth.mfa: 多重要素認證
+auth.mfa.passkey: 密碼金鑰
+auth.mfa.passkeys: 密碼金鑰
+auth.mfa.use-passkey: 使用密碼金鑰
+auth.mfa.bind-passkey: 綁定密碼金鑰
+auth.mfa.login-with-passkey: 使用密碼金鑰登錄
+auth.mfa.waiting-for-passkey-input: 正在等待瀏覽器的互動輸入……
+auth.mfa.use-passkey-to-finish: 使用密碼金鑰完成身分認證
+auth.mfa.passkeys-help: 新增密碼金鑰以登錄您的帳號，也可作為多重要素認證方式使用。
+auth.mfa.passkey-name: 名稱
+auth.mfa.delete-passkey: 刪除
+auth.mfa.passkey-added-at: 新增於
+auth.mfa.passkey-never-used: 從未使用
+auth.mfa.passkey-last-used: 最後使用
+auth.mfa.delete-passkey-confirm: 確認刪除密碼金鑰
+auth.totp: 基於時間的一次性密碼（TOTP）
+auth.totp.help: TOTP 是一種雙重要素認證方式，使用共用金鑰來產生一次性密碼。
+auth.totp.use: 使用 TOTP
+auth.totp.regenerate-recovery-codes: 重新產生復原碼
+auth.totp.already-enabled: TOTP 已啟用
+auth.totp.invalid-secret: 無效的 TOTP 金鑰
+auth.totp.invalid-code: 無效的 TOTP 驗證碼
+auth.totp.code-used: 復原碼 %s 已被使用，現已失效。您可能需要暫時關閉多重要素認證，或重新產生復原碼。
+auth.totp.disabled: 已成功關閉 TOTP
+auth.totp.disable: 關閉 TOTP
+auth.totp.enter-code: 輸入驗證器應用程式中的驗證碼
+auth.totp.enter-recovery-key: 或者，如果您遺失了裝置，請輸入復原碼
+auth.totp.code: 驗證碼
+auth.totp.submit: 送出
+auth.totp.proceed: 繼續
+auth.totp.save-recovery-codes: 請將復原碼保存在安全的地方。如果您無法使用驗證器應用程式，可以使用這些復原碼恢復您帳號的存取權。
+auth.totp.scan-qr-code: 請使用驗證器應用程式掃描下方的 QR Code（或輸入下列字串）以啟用雙重要素認證，然後輸入產生的驗證碼進行確認。
 
 error: 錯誤
+error.go-home: 返回首頁
 
 header.menu.all: 全部
 header.menu.new: 新建
+header.menu.topics: 主題
+header.menu.users: 使用者
 header.menu.search: 搜索
+header.menu.recently-liked: 最近喜歡
+header.menu.recently-forked: 最近分支
 header.menu.my-gists: 我的 Gists
 header.menu.liked: 喜歡的 Gists
 header.menu.admin: 管理
@@ -142,6 +288,8 @@ header.menu.light: 亮色
 header.menu.dark: 暗色
 header.menu.system: 系統
 footer.powered-by: 由 %s 提供支持
+ui.feedback-new: 對新介面提供意見回饋
+sidebar.collapse: 收合
 
 pagination.older: 下一頁
 pagination.newer: 上一頁
@@ -157,9 +305,17 @@ admin.versions: 版本
 admin.ssh_keys: SSH 金鑰
 admin.stats: 統計
 admin.actions: 操作
+admin.actions.subtitle: 手動執行維護任務。部分任務也會依排程自動執行。
+admin.actions.run: 執行
+admin.actions.running: 執行中
+admin.actions.sync-fs: 刪除磁碟上沒有對應儲存庫的 Gists
+admin.actions.sync-db: 刪除資料庫中沒有對應 Gist 的儲存庫
 admin.actions.git-gc: 清理所有的 git 儲存庫
 admin.actions.sync-previews: 同步所有 Gists 預覽
 admin.actions.reset-hooks: 重置 Git 伺服器所有儲存庫的 Git hooks
+admin.actions.sync-gist-languages: 同步所有 Gists 的語言
+admin.actions.delete-expired-gists: 刪除已過期的 Gists
+admin.actions.sync-ssh-keys: 重新產生 authorized_keys 檔案
 admin.id: ID
 admin.user: 使用者
 admin.delete: 刪除
@@ -175,8 +331,10 @@ admin.disable-login: 關閉登錄頁面
 admin.disable-login_help: 關閉通過登錄頁面登錄，強制使用 OAuth 提供者。
 admin.disable-gravatar: 禁用 Gravatar
 admin.disable-gravatar_help: 禁止使用 Gravatar 作為頭像提供者。
-admin.allow-gists-without-login:
-admin.allow-gists-without-login_help:
+admin.api-enabled: 在 /api 啟用 REST API
+admin.api-enabled_help: 允許透過個人存取權杖以程式方式存取 Gist 和使用者資訊。
+admin.allow-gists-without-login: 允許未登錄存取個別 Gist
+admin.allow-gists-without-login_help: 允許在未登錄的情況下查看和下載個別 Gist，但探索 Gist 時仍需登錄。
 admin.users.delete_confirm: 您要刪除這個使用者嗎？
 
 admin.gists.title: 標題
@@ -186,66 +344,116 @@ admin.gists.nb-likes: 喜歡
 admin.gists.delete_confirm: 您要刪除這個 Gist 嗎？
 gist.search.no-results: 沒有找到任何 Gists
 gist.search.help.title: Gists 的標題
+gist.search.help.description: Gists 的描述
 gist.search.help.filename: Gists 的檔案名稱
 gist.search.help.language: Gists 的程式語言
+gist.search.help.topic: Gists 的主題
+gist.search.help.all: 搜索所有欄位
+gist.search.placeholder.title: 標題
+gist.search.placeholder.visibility: 可見性
+gist.search.placeholder.public: 公開
+gist.search.placeholder.unlisted: 非公開
+gist.search.placeholder.private: 私人
+gist.search.placeholder.language: 語言
+gist.search.placeholder.all: 全部
+gist.search.placeholder.topics: 主題
+gist.search.placeholder.search: 搜索
 admin.actions.index-gists: 重建搜尋索引
 gist.search.help.user: 由使用者建立的 Gists
 gist.search.found: 已找到 Gists
 gist.search.help.extension: Gists 的副檔名
-gist.new.preview: ''
-gist.new.create-a-new-gist: ''
-gist.edit.edit-gist: ''
-gist.list.all-liked-by: ''
-gist.list.all-forked-by: ''
-gist.list.all-from: ''
-gist.forks.for: ''
-gist.likes.for: ''
-gist.revision-of: ''
-error.page-not-found: ''
-error.bad-request: ''
-error.signup-disabled: ''
-error.signup-disabled-form: ''
-error.login-disabled-form: ''
-error.complete-oauth-login: ''
-error.oauth-unsupported: ''
-error.cannot-bind-data: ''
-error.invalid-number: ''
-error.invalid-character-unescaped: ''
-admin.invitations: ''
-admin.invitations.create: ''
-admin.invitations.help: ''
-admin.invitations.max_uses: ''
-admin.invitations.expires_at: ''
-admin.invitations.code: ''
-admin.invitations.copy_link: ''
-admin.invitations.uses: ''
-admin.invitations.expired: ''
-flash.admin.user-deleted: ''
-flash.admin.gist-deleted: ''
-flash.admin.invitation-created: ''
-flash.admin.invitation-deleted: ''
-flash.auth.username-exists: ''
-flash.auth.invalid-credentials: ''
-flash.auth.account-linked-oauth: ''
-flash.auth.account-unlinked-oauth: ''
-flash.auth.user-sshkeys-not-retrievable: ''
-flash.auth.user-sshkeys-not-created: ''
-flash.auth.must-be-logged-in: ''
-flash.gist.visibility-changed: ''
-flash.gist.deleted: ''
-flash.gist.fork-own-gist: ''
-flash.gist.forked: ''
-flash.user.email-updated: ''
-flash.user.invalid-ssh-key: ''
-flash.user.ssh-key-added: ''
-flash.user.ssh-key-deleted: ''
-flash.user.password-updated: ''
-flash.user.username-updated: ''
-validation.is-too-long: ''
-validation.should-not-be-empty: ''
-validation.should-not-include-sub-directory: ''
-validation.should-only-contain-alphanumeric-characters: ''
-validation.should-only-contain-alphanumeric-characters-and-dashes: ''
-validation.not-enough: ''
-validation.invalid: ''
-html.title.admin-panel: ''
+gist.new.preview: 預覽
+gist.new.create-a-new-gist: 創建新的 Gist
+gist.new.topics: 主題（以空格分隔）
+gist.new.drop-files: 將檔案拖放到此處，或點選以上傳
+gist.new.any-file-type: 可上傳任何類型的檔案
+gist.new.expire: 到期時間
+gist.new.expire-never: 永不
+gist.new.expire-1hour: 1 小時後
+gist.new.expire-12hours: 12 小時後
+gist.new.expire-1day: 1 天後
+gist.new.expire-7days: 7 天後
+gist.new.expire-15days: 15 天後
+gist.new.expire-custom: 自定義日期
+gist.edit.edit-gist: 編輯 %s
+gist.list.all-liked-by: '%s 喜歡的所有 Gists'
+gist.list.all-forked-by: '%s 分支的所有 Gists'
+gist.list.all-from: '%s 的所有 Gists'
+gist.list.topic-results-topic: 符合主題 %s 的所有 Gists
+gist.list.topic-results: 符合主題的所有 Gists
+gist.forks.for: '%s 的分支'
+gist.likes.for: 喜歡 %s 的使用者
+gist.revision-of: '%s 的修訂記錄'
+error.page-not-found: 找不到頁面
+error.bad-request: 錯誤的請求
+error.signup-disabled: 註冊功能已關閉
+error.signup-disabled-form: 已關閉透過註冊頁面註冊
+error.username-change-disabled: 使用者名稱由認證代理伺服器管理
+error.login-disabled-form: 已關閉透過登錄頁面登錄
+error.complete-oauth-login: 無法完成使用者認證：%s
+error.oauth-unsupported: 不支援的 OAuth2 提供者
+error.cannot-bind-data: 無法綁定資料
+error.invalid-number: 無效的數字
+error.invalid-character-unescaped: 包含未跳脫的無效字元
+error.not-in-mfa-session: 使用者不在多重要素認證的工作階段中
+error.git-mfa-use-token: 此帳號已啟用多重要素認證。請改用存取權杖，而非密碼。
+error.no-file-uploaded: 未上傳任何檔案
+error.file-upload-disabled: 檔案上傳功能已關閉
+error.cannot-open-file: 無法開啟上傳的檔案
+error.gist-form-too-large: Gist 表單超過 10 MB 的請求大小上限
+error.comments-disabled: 留言功能已關閉
+admin.invitations: 邀請
+admin.invitations.create: 創建邀請
+admin.invitations.help: 即使已關閉註冊，仍可使用邀請來創建帳號。
+admin.invitations.max_uses: 最大使用次數
+admin.invitations.expires_at: 到期時間
+admin.invitations.code: 邀請碼
+admin.invitations.copy_link: 複製連結
+admin.invitations.uses: 使用次數
+admin.invitations.expired: 已過期
+admin.invitations.delete_confirm: 您要刪除這個邀請嗎？
+flash.admin.user-deleted: 使用者已刪除
+flash.admin.gist-deleted: Gist 已刪除
+flash.admin.invitation-created: 邀請已創建
+flash.admin.invitation-deleted: 邀請已刪除
+flash.auth.username-exists: 使用者名稱已存在
+flash.auth.invalid-credentials: 使用者名稱或密碼錯誤
+flash.auth.account-linked-oauth: 帳號已連結至 %s
+flash.auth.account-unlinked-oauth: 帳號已取消與 %s 的連結
+flash.auth.user-sshkeys-not-retrievable: 無法從您的提供者匯入 SSH 金鑰。您的帳號已創建，但您可能需要手動新增 SSH 金鑰。
+flash.auth.user-sshkeys-not-created: 無法創建 SSH 金鑰
+flash.auth.must-be-logged-in: 您必須登錄才能存取 Gist
+flash.auth.passkey-registred: 密碼金鑰 %s 已註冊
+flash.auth.passkey-deleted: 密碼金鑰已刪除
+flash.auth.oauth-session-expired: OAuth2 工作階段已過期，請再試一次
+flash.auth.oauth-already-linked: 此 %s 帳號已連結至其他使用者
+flash.auth.oauth-unlink-only-login-method: 無法取消連結此帳號，因為這是您唯一的登錄方式
+flash.gist.visibility-changed: Gist 可見性已更改
+flash.gist.archived: Gist 已封存
+flash.gist.unarchived: Gist 已取消封存
+flash.gist.deleted: Gist 已刪除
+flash.gist.updated: Gist 已更新
+flash.gist.fork-own-gist: 無法分支自己的 Gist
+flash.gist.forked: Gist 已分支
+flash.gist.comment-deleted: 留言已刪除
+flash.user.email-updated: 電子郵件已更新
+flash.user.avatar-updated: 頭像已更新
+flash.user.avatar-deleted: 頭像已移除
+flash.user.avatar-invalid: 無效的圖片檔案，允許的格式為 PNG、JPEG、GIF 和 WebP
+flash.user.avatar-too-large: 圖片檔案過大，大小上限為 5 MB
+flash.user.invalid-ssh-key: 無效的 SSH 金鑰
+flash.user.ssh-key-added: SSH 金鑰已新增
+flash.user.ssh-key-deleted: SSH 金鑰已刪除
+flash.user.password-updated: 密碼已更新
+flash.user.username-updated: 使用者名稱已更新
+validation.is-too-long: 欄位 %s 過長
+validation.should-not-be-empty: 欄位 %s 不得為空
+validation.should-not-include-sub-directory: 欄位 %s 不應包含子目錄
+validation.should-only-contain-alphanumeric-characters: 欄位 %s 只能包含英文字母和數字
+validation.should-only-contain-alphanumeric-characters-and-dashes: 欄位 %s 只能包含英文字母、數字和連字號
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 欄位 %s 只能包含英文字母、數字、連字號和底線
+validation.not-enough: '%s 不足'
+validation.invalid: '%s 無效'
+validation.invalid-gist-topics: 無效的 Gist 主題，主題必須以字母或數字開頭、長度不超過 50 個字元，且可包含連字號
+validation.invalid-expiration-date: 無效的到期日，必須是未來的有效日期
+html.title.admin-panel: 管理儀表板

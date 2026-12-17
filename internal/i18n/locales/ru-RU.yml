@@ -6,6 +6,7 @@ gist.header.like: Нравится
 gist.header.unlike: Не нравится
 gist.header.fork: Создать форк
 gist.header.edit: Редактировать
+gist.header.edit-files: Редактировать файлы
 gist.header.delete: Удалить
 gist.header.archive: В архив
 gist.header.unarchive: Вернуть из архива
@@ -16,6 +17,7 @@ gist.header.last-active: Последняя активность
 gist.header.expires: Истекает
 gist.header.select-tab: Выберите вкладку
 gist.header.code: Код
+gist.header.more-actions: Другие действия
 gist.header.revisions: Версии
 gist.header.revision: Версия
 gist.header.clone-http: Клонировать с помощью %s
@@ -55,9 +57,34 @@ gist.edit.delete: Удалить
 gist.edit.cancel: Отмена
 gist.edit.save: Сохранить
 
+gist.settings.visibility-help: Выберите, кто может видеть и находить этот фрагмент.
+gist.settings.archive-help: Фрагменты в архиве доступны только для чтения. Разархивировать фрагмент можно в любой момент.
+gist.settings.danger-zone: Опасная зона
+gist.settings.delete-gist: Удалить этот фрагмент
+gist.settings.delete-help: После удаления этот фрагмент и все его версии восстановить будет невозможно.
+
+gist.comments: Комментарии
+gist.comments.comment: Комментировать
+gist.comments.commented: прокомментировал(а)
+gist.comments.edited: изменён
+gist.comments.owner: Автор
+gist.comments.edit: Редактировать комментарий
+gist.comments.delete: Удалить комментарий
+gist.comments.delete-confirm: Вы уверены, что хотите удалить этот комментарий?
+gist.comments.placeholder: Оставьте комментарий
+gist.comments.markdown-help: Поддерживается Markdown.
+gist.comments.login: Войдите, чтобы оставить комментарий
+gist.comments.archived: Этот фрагмент находится в архиве, добавлять новые комментарии нельзя.
+gist.comments.view-more: Показать больше комментариев
+gist.comments.no: Комментариев пока нет
+gist.comments.for: Комментарии к фрагменту %s
+
 gist.list.joined: Зарегистрирован
 gist.list.all: Все фрагменты
+gist.list.recently-liked: Недавно понравившиеся
+gist.list.recently-forked: Недавние форки
 gist.list.search-results: Результаты поиска
+gist.list.search-for: Результаты по запросу
 gist.list.sort: Сортировка
 gist.list.sort-by-created: по дате создания
 gist.list.sort-by-updated: по дате обновления
@@ -69,9 +96,22 @@ gist.list.likes: Лайки
 gist.list.forked: Форки
 gist.list.forked-from: Форк от
 gist.list.forks: Форки
+gist.list.comments: Комментарии
 gist.list.files: файлы
 gist.list.last-active: Последняя активность
 gist.list.no-gists: Нет фрагментов
+gist.list.topics: Темы
+gist.list.users: Пользователи
+gist.list.no-topics: Нет тем
+gist.list.topic: Тема
+gist.list.gists: Фрагменты
+
+explore.users.no-users: Нет пользователей
+explore.users.search-placeholder: Поиск пользователей
+explore.users.sort-username-asc: Имя пользователя (A → Z)
+explore.users.sort-username-desc: Имя пользователя (Z → A)
+explore.users.sort-joined-desc: Сначала новые
+explore.users.sort-joined-asc: Сначала старые
 
 gist.forks: Форки
 gist.forks.view: Посмотреть форк
@@ -134,10 +174,15 @@ auth.oauth.cancel: Отмена
 auth.oauth.existing-account: Уже есть аккаунт?
 auth.oauth.already-have-account: Если у вас уже есть аккаунт Opengist, сначала войдите и привяжите учётную запись %s в настройках.
 error: Ошибка
+error.go-home: На главную
 
 header.menu.all: Все
 header.menu.new: Новый
+header.menu.topics: Темы
+header.menu.users: Пользователи
 header.menu.search: Поиск
+header.menu.recently-liked: Недавно понравившиеся
+header.menu.recently-forked: Недавние форки
 header.menu.my-gists: Мои фрагменты
 header.menu.liked: Понравившиеся
 header.menu.admin: Администрирование
@@ -149,6 +194,8 @@ header.menu.light: Светлая
 header.menu.dark: Тёмная
 header.menu.system: Системная
 footer.powered-by: Работает на %s
+ui.feedback-new: Оставить отзыв о новом интерфейсе
+sidebar.collapse: Свернуть
 
 pagination.older: Старее
 pagination.newer: Новее
@@ -164,6 +211,9 @@ admin.versions: Версии
 admin.ssh_keys: Ключи SSH
 admin.stats: Статистика
 admin.actions: Действия
+admin.actions.subtitle: Ручной запуск задач обслуживания. Некоторые задачи также выполняются автоматически по расписанию.
+admin.actions.run: Запустить
+admin.actions.running: Выполняется
 admin.actions.sync-fs: Удалить фрагменты без репозитория на диске
 admin.actions.sync-db: Удалить репозитории без фрагмента в базе данных
 admin.actions.git-gc: Сборка мусора в репозиториях Git
@@ -223,6 +273,7 @@ error.page-not-found: 'Страница не найдена'
 error.bad-request: 'Неверный запрос'
 error.signup-disabled: 'Регистрация недоступна'
 error.signup-disabled-form: 'Регистрация через форму недоступна'
+error.username-change-disabled: Именами пользователей управляет прокси-сервер аутентификации
 error.login-disabled-form: 'Авторизация через форму недоступна'
 error.complete-oauth-login: 'Не удалось завершить авторизацию пользователя: %s'
 error.oauth-unsupported: 'Провайдер OAuth2 не поддерживается'
@@ -257,8 +308,10 @@ flash.gist.visibility-changed: 'Видимость фрагмента измен
 flash.gist.archived: Фрагмент отправлен в архив
 flash.gist.unarchived: Фрагмент возвращён из архива
 flash.gist.deleted: 'Фрагмент удалён'
+flash.gist.updated: Фрагмент обновлён
 flash.gist.fork-own-gist: 'Нельзя создать форк собственного фрагмента'
 flash.gist.forked: 'Фрагмент создан как форк'
+flash.gist.comment-deleted: Комментарий удалён
 flash.user.email-updated: 'Адрес электронной почты обновлён'
 flash.user.avatar-updated: Аватар обновлён
 flash.user.avatar-deleted: Аватар удалён
@@ -280,6 +333,7 @@ html.title.admin-panel: 'Панель администратора'
 settings.ssh-key-exists: SSH-ключ уже существует
 gist.file-binary-edit: Это бинарный файл.
 gist.preview-non-available: Предпросмотр недоступен
+gist.embed.view-all-files: Посмотреть все файлы
 gist.file-raw: Не удалось отобразить файл.
 gist.new.topics: Темы (через пробел)
 gist.list.topic-results-topic: Все фрагменты с темой %s
@@ -314,6 +368,7 @@ admin.invitations.delete_confirm: Вы хотите удалить это при
 flash.auth.passkey-deleted: Ключ доступа удалён
 flash.auth.oauth-session-expired: Сессия OAuth2 истекла. Попробуйте ещё раз.
 flash.auth.oauth-already-linked: Учётная запись %s уже привязана к другому пользователю
+flash.auth.oauth-unlink-only-login-method: Эту учётную запись нельзя отвязать, так как это ваш единственный способ входа
 flash.auth.passkey-registred: Ключ доступа %s зарегистрирован
 validation.invalid-gist-topics: 'Некорректные темы фрагмента: они должны начинаться с буквы или цифры, быть не длиннее 50 символов и могут содержать дефисы'
 validation.invalid-expiration-date: 'Некорректная дата окончания: укажите дату в будущем'
@@ -365,9 +420,12 @@ auth.totp.submit: Подтвердить
 auth.totp.proceed: Продолжить
 auth.totp.scan-qr-code: Отсканируйте QR-код ниже в приложении-аутентификаторе для включения двухфакторной аутентификации или введите указанную строку и подтвердите кодом.
 error.not-in-mfa-session: Пользователь не находится в MFA-сессии
+error.git-mfa-use-token: Для этого аккаунта включена многофакторная аутентификация. Используйте токен доступа вместо пароля.
 error.no-file-uploaded: Файл не загружен
 error.file-upload-disabled: Загрузка файлов отключена
 error.cannot-open-file: Не удалось открыть загруженный файл
+error.gist-form-too-large: Размер формы фрагмента превышает лимит запроса в 10 МБ
+error.comments-disabled: Комментарии отключены
 auth.totp.help: TOTP — это метод двухфакторной аутентификации, использующий общий секрет для генерации одноразового пароля.
 auth.totp.use: Использовать TOTP
 auth.totp.regenerate-recovery-codes: Создать новые коды восстановления
@@ -393,6 +451,7 @@ auth.mfa.passkeys: Ключи доступа
 auth.totp.code: Код
 settings.header.account: Аккаунт
 settings.header.mfa: MFA
+settings.header.authentication: Аутентификация
 settings.header.ssh: SSH
 settings.header.style: Тема оформления
 settings.style.gist-code: Код фрагмента

@@ -7,8 +7,13 @@ gist.header.unlike: 取消喜欢
 gist.header.fork: 派生
 gist.header.edit: 编辑
 gist.header.delete: 删除
+gist.header.archive: 归档
+gist.header.unarchive: 取消归档
+gist.header.archived: 已归档
+gist.header.archived-help: 此 Gist 已归档，现为只读状态。
 gist.header.forked-from: 派生自
 gist.header.last-active: 最后活跃于
+gist.header.expires: 过期时间
 gist.header.select-tab: 选择一个选项
 gist.header.code: 代码
 gist.header.revisions: 修订
@@ -23,10 +28,14 @@ gist.header.download-zip: 下载 ZIP
 
 gist.raw: 原始文件
 gist.file-truncated: 此文件已被截断。
+gist.files-truncated: 此 Gist 中的文件无法全部展示，请克隆或下载该 Gist 以查看全部文件。
+gist.file-raw: 此文件无法渲染。
+gist.file-binary-edit: 此文件为二进制文件。
 gist.watch-full-file: 查看完整文件。
 gist.file-not-valid: 此文件不是有效的 CSV 文件。
 gist.no-content: 没有内容
 
+gist.preview-non-available: 预览不可用
 gist.new.new_gist: 新建 Gist
 gist.new.title: 标题
 gist.new.description: 描述
@@ -83,15 +92,36 @@ gist.revision.file-renamed: 重命名为
 gist.revision.diff-truncated: 差异内容过多而无法显示
 gist.revision.file-renamed-no-changes: 文件已重命名，但内容与之前没有差异
 gist.revision.empty-file: 文件为空
+gist.revision.binary-file-changes: 二进制文件的变更无法展示
 gist.revision.no-changes: 没有任何变更
 gist.revision.no-revisions: 无可供显示的修订
 
 settings: 设置
+settings.avatar: 头像
+settings.avatar-help: 上传自定义头像以覆盖 Gravatar
+settings.avatar-remove: 删除头像
 settings.header.account: 账号
 settings.header.mfa: 多因素认证
 settings.header.ssh: SSH
 settings.header.tokens: 访问令牌
 settings.header.style: 样式
+settings.style.gist-code: Gist 代码
+settings.style.no-soft-wrap: 禁用软换行
+settings.style.soft-wrap: 软换行
+settings.style.removed-lines-color: 删除行颜色
+settings.style.added-lines-color: 新增行颜色
+settings.style.git-lines-color: Git 信息行颜色
+settings.style.save-style: 保存样式
+settings.style.theme: 主题
+settings.style.theme-light: 浅色
+settings.style.theme-dark: 深色
+settings.style.theme-auto: 自动切换
+settings.style.default-sort: 默认排序方式
+settings.style.default-sort-created: 创建日期
+settings.style.default-sort-updated: 更新日期
+settings.style.default-order: 默认排序方向
+settings.style.default-order-desc: 最新优先
+settings.style.default-order-asc: 最早优先
 settings.email: 电子邮箱
 settings.email-help: 用于提交和 Gravatar 头像
 settings.email-set: 设置邮箱地址
@@ -146,6 +176,13 @@ auth.register-instead: 转到注册
 auth.login-instead: 转到登录
 auth.oauth: 使用 %s 账号继续
 
+auth.oauth.no-provider: 未找到 OAuth 提供方
+auth.oauth.complete-registration: 完成注册
+auth.oauth.complete-registration-button: 创建账号
+auth.oauth.signing-in-with: 正在使用 %s 登录
+auth.oauth.cancel: 取消
+auth.oauth.existing-account: 已有账号？
+auth.oauth.already-have-account: 如果您已有 Opengist 账号，请先登录后在设置中关联您的 %s 账号。
 error: 错误
 
 header.menu.all: 全部
@@ -216,6 +253,7 @@ gist.search.found: '个已找到的 Gist(s)'
 gist.search.no-results: '没有找到任何 Gist'
 gist.search.help.user: '由用户创建的 Gists'
 gist.search.help.title: '包含指定标题的 Gists'
+gist.search.help.description: 描述包含指定内容的 Gist
 gist.search.help.filename: '包含指定文件名的 Gists'
 gist.search.help.extension: '包含指定扩展名的 Gists'
 gist.search.help.language: '包含指定编程语言的 Gists'
@@ -259,14 +297,20 @@ flash.auth.username-exists: '用户名已存在'
 flash.auth.invalid-credentials: '无效的凭证'
 flash.auth.account-linked-oauth: '帐户已关联到 %s'
 flash.auth.account-unlinked-oauth: '帐户与 %s 解除关联'
-flash.auth.user-sshkeys-not-retrievable: '无法获取用户密钥'
+flash.auth.user-sshkeys-not-retrievable: '无法从提供方获取 SSH 密钥。账号已创建，但您可能需要手动添加 SSH 密钥。'
 flash.auth.user-sshkeys-not-created: '无法创建 SSH 密钥'
 flash.auth.must-be-logged-in: '您必须登录才能访问 Gists'
 flash.gist.visibility-changed: 'Gist 可见性已更改'
+flash.gist.archived: Gist 已归档
+flash.gist.unarchived: Gist 已取消归档
 flash.gist.deleted: 'Gist 已被删除'
 flash.gist.fork-own-gist: '无法派生自己的 Gists'
 flash.gist.forked: 'Gist 已被派生'
 flash.user.email-updated: '电子邮件已更新'
+flash.user.avatar-updated: 头像已更新
+flash.user.avatar-deleted: 头像已删除
+flash.user.avatar-invalid: 图片文件无效，仅支持 PNG、JPEG、GIF、WebP 格式
+flash.user.avatar-too-large: 图片文件过大，最大限制为 5 MB
 flash.user.invalid-ssh-key: 'SSH 密钥无效'
 flash.user.ssh-key-added: 'SSH 密钥已添加'
 flash.user.ssh-key-deleted: 'SSH 密钥已删除'
@@ -277,6 +321,7 @@ validation.should-not-be-empty: '字段 %s 不能为空'
 validation.should-not-include-sub-directory: '字段 %s 不应包含子目录'
 validation.should-only-contain-alphanumeric-characters: '字段 %s 只能包含字母、数字、字符'
 validation.should-only-contain-alphanumeric-characters-and-dashes: '字段 %s 应仅包含字母、数字、字符和 ‘-’'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 字段 %s 只能包含字母、数字和连字符
 validation.not-enough: '%s 长度过短'
 validation.invalid: '%s 无效'
 html.title.admin-panel: '管理面板'
@@ -289,10 +334,15 @@ auth.mfa.passkey-never-used: 从未使用过
 auth.mfa.passkey-last-used: 最后使用于
 auth.mfa.delete-passkey-confirm: 确认删除密钥
 error.not-in-mfa-session: 用户不在 MFA 会话中
+error.no-file-uploaded: 未上传文件
+error.file-upload-disabled: 文件上传已禁用
+error.cannot-open-file: 无法打开上传的文件
 auth.mfa.waiting-for-passkey-input: 等待浏览器的交互输入...
 auth.mfa.passkeys-help: 添加通行密钥以登录您的帐户并用作 MFA 方法。
 flash.auth.passkey-registred: 密钥 %s 已注册
 flash.auth.passkey-deleted: 密钥已删除
+flash.auth.oauth-session-expired: OAuth2 会话已过期，请重试
+flash.auth.oauth-already-linked: 此 %s 账号已关联到其他用户
 auth.mfa.use-passkey: 使用通行密钥
 auth.mfa.bind-passkey: 绑定通行密钥
 auth.mfa.login-with-passkey: 使用通行密钥登录
@@ -319,11 +369,25 @@ auth.totp.proceed: 继续
 auth.totp.save-recovery-codes: 请将您的恢复代码保存在安全的地方。在您无法访问身份验证应用程序时，可以使用这些代码恢复访问。
 admin.invitations.delete_confirm: 您想要删除此邀请吗？
 gist.new.topics: 主题（用空格分隔）
+gist.new.drop-files: 将文件拖到此处，或点击上传
+gist.new.any-file-type: 可上传任意文件类型
+gist.new.expire: 过期时间
+gist.new.expire-never: 永不过期
+gist.new.expire-1hour: 1 小时后
+gist.new.expire-12hours: 12 小时后
+gist.new.expire-1day: 1 天后
+gist.new.expire-7days: 7 天后
+gist.new.expire-15days: 15 天后
+gist.new.expire-custom: 自定义日期
 validation.invalid-gist-topics: 无效的 Gists 主题，它们必须以字母或数字开头，长度不超过50个字符，并且可以包含连字符
+validation.invalid-expiration-date: 过期日期无效：必须是未来的有效日期
 gist.list.topic-results-topic: '%s 与主题匹配的所有 Gists'
 admin.actions.sync-gist-languages: 同步所有 gists 语言
+admin.actions.delete-expired-gists: 删除已过期的 Gist
+admin.actions.sync-ssh-keys: 重新生成 authorized_keys 文件
 gist.list.topic-results: 所有匹配主题的 Gist
 gist.search.help.topic: 具有给定主题的 Gists
+gist.search.help.all: 搜索所有字段
 gist.search.placeholder.title: 标题
 gist.search.placeholder.visibility: 可见性
 gist.search.placeholder.private: 私密

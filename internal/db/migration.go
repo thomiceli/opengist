@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/rs/zerolog/log"
 	"gorm.io/gorm"
@@ -154,18 +155,31 @@ func v5_uniqueGistURLs(tx *gorm.DB) error {
 		return err
 	}
 	var withURL []Gist
-	if err := tx.Select("id", "url", "url_normalized").
+	if err := tx.Select("id", "user_id", "url", "url_normalized").
 		Where("url <> '' AND url IS NOT NULL").
 		Order("id").Find(&withURL).Error; err != nil {
 		return err
 	}
+	var tooLong []Gist
 	for _, gist := range withURL {
 		normalized := strings.ToLower(gist.URL)
+		if utf8.RuneCountInString(normalized) > MaxIndexedGistURLLength {
+			tooLong = append(tooLong, gist)
+		}
 		if gist.URLNormalized != nil && *gist.URLNormalized == normalized {
 			continue
 		}
 		if err := tx.Model(&Gist{}).Where("id = ?", gist.ID).
 			UpdateColumn("url_normalized", normalized).Error; err != nil {
+			return err
+		}
+	}
+
+	// A gist created by a push takes the pushed name as its URL, whatever its
+	// length. The index can't hold the longer ones, and creating it would fail,
+	// so they get the first free <url>-<n> too.
+	for _, gist := range tooLong {
+		if err := renameGistURL(tx, gist.ID, gist.UserID, gist.URL); err != nil {
 			return err
 		}
 	}
@@ -192,18 +206,23 @@ func v5_uniqueGistURLs(tx *gorm.DB) error {
 			return err
 		}
 		for i := 1; i < len(gists); i++ {
-			url, err := freeGistURL(tx, duplicate.UserID, gists[i].URL)
-			if err != nil {
-				return err
-			}
-			if err = tx.Model(&Gist{}).Where("id = ?", gists[i].ID).
-				UpdateColumns(map[string]interface{}{"url": url, "url_normalized": strings.ToLower(url)}).Error; err != nil {
+			if err := renameGistURL(tx, gists[i].ID, duplicate.UserID, gists[i].URL); err != nil {
 				return err
 			}
 		}
 	}
 
 	return ensureGistURLIndex(tx)
+}
+
+// renameGistURL gives a gist the first free <url>-<n> of its user
+func renameGistURL(tx *gorm.DB, gistID, userID uint, url string) error {
+	free, err := freeGistURL(tx, userID, url)
+	if err != nil {
+		return err
+	}
+	return tx.Model(&Gist{}).Where("id = ?", gistID).
+		UpdateColumns(map[string]interface{}{"url": free, "url_normalized": strings.ToLower(free)}).Error
 }
 
 // freeGistURL returns url followed by the first -<n> that no gist of the user
@@ -232,6 +251,13 @@ func freeGistURL(tx *gorm.DB, userID uint, url string) (string, error) {
 // v5_uniqueGistURLs renames the duplicates of an existing instance.
 const gistURLIndex = "idx_gists_user_url_normalized"
 
+// MaxIndexedGistURLLength is the length, in characters, of the longest custom
+// URL gistURLIndex holds on every database: MySQL indexes that prefix of the
+// column, and Postgres refuses index entries over about 2.7 KB. Only a gist
+// created by a push can get a URL longer than the 32 characters the forms and
+// the API accept.
+const MaxIndexedGistURLLength = 191
+
 // ensureGistURLIndex creates gistURLIndex if it's missing
 func ensureGistURLIndex(tx *gorm.DB) error {
 	if tx.Migrator().HasIndex(&Gist{}, gistURLIndex) {
@@ -240,8 +266,8 @@ func ensureGistURLIndex(tx *gorm.DB) error {
 	column := "url_normalized"
 	if DatabaseInfo.Type == MySQL {
 		// url_normalized is a longtext column, which MySQL only indexes on a
-		// prefix: 191 characters, as GORM sizes the indexed strings
-		column = "url_normalized(191)"
+		// prefix, sized as GORM sizes the indexed strings
+		column = fmt.Sprintf("url_normalized(%d)", MaxIndexedGistURLLength)
 	}
 	return tx.Exec("CREATE UNIQUE INDEX " + gistURLIndex + " ON gists (user_id, " + column + ")").Error
 }

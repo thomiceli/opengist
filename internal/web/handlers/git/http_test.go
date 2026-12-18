@@ -609,3 +609,26 @@ func TestGitPushCustomURLAnyCase(t *testing.T) {
 	require.NoError(t, err)
 	require.ElementsMatch(t, []string{"file.txt", "pushed.txt"}, files)
 }
+
+// TestGitCreatePushNameTooLong - pushing to create a gist refuses a name longer
+// than the unique index on the custom URLs holds, as the name becomes the
+// gist's URL
+func TestGitCreatePushNameTooLong(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	baseUrl := s.StartHttpServer(t)
+	s.Register(t, "thomas")
+
+	tooLong := strings.Repeat("n", db.MaxIndexedGistURLLength+1)
+	require.Error(t, gitInitAndPushTo(baseUrl, "thomas:thomas", "/thomas/"+tooLong+".git", "file.txt", "hello", t.TempDir()))
+	count, err := db.CountAll(&db.Gist{})
+	require.NoError(t, err)
+	require.Zero(t, count)
+
+	longest := strings.Repeat("n", db.MaxIndexedGistURLLength)
+	require.NoError(t, gitInitAndPushTo(baseUrl, "thomas:thomas", "/thomas/"+longest+".git", "file.txt", "hello", t.TempDir()))
+	gist, err := db.GetGist("thomas", longest)
+	require.NoError(t, err)
+	require.Equal(t, longest, gist.URL)
+}

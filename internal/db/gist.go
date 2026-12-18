@@ -151,7 +151,7 @@ func GetGist(user string, gistUuid string) (*Gist, error) {
 
 func GetGistByUUID(uuid string) (*Gist, error) {
 	gist := new(Gist)
-	err := db.Preload("User").Preload("Forked.User").Where("uuid = ?", uuid).First(gist).Error
+	err := db.Preload("User").Preload("Forked.User").Preload("Topics").Where("uuid = ?", uuid).First(gist).Error
 	return gist, err
 }
 
@@ -1320,4 +1320,18 @@ func (gist *Gist) RemoveFromIndex() {
 			log.Error().Err(err).Msgf("Error remove gist %d from index", gist.ID)
 		}
 	}()
+}
+
+// GistURLTaken reports whether another gist of the user already uses url as
+// its custom URL. Custom URLs are compared case-insensitively, like gist
+// lookups. excludeGistID skips the gist being edited (0 when creating one).
+func GistURLTaken(userID uint, url string, excludeGistID uint) (bool, error) {
+	if url == "" {
+		return false, nil
+	}
+	var count int64
+	err := db.Model(&Gist{}).
+		Where("user_id = ? AND url_normalized = ? AND id <> ?", userID, strings.ToLower(url), excludeGistID).
+		Count(&count).Error
+	return count > 0, err
 }

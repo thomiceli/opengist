@@ -8,3 +8,4 @@ The following is a list of resources made by happy users of Opengist. Feel free 
 - [MASH playbook](https://github.com/mother-of-all-self-hosting/mash-playbook/blob/main/docs/services/opengist.md) - An Ansible playbook that installs Opengist as a Docker container, alongside other self-hosted services
 - [Opengist Viewer](https://gistviewer.l3x.in/) - A minimal, fully client-side viewer for HTML gists hosted on Opengist
 - [Pi share Opengist](https://www.npmjs.com/package/@alexanderfortin/pi-share-opengist) - A [Pi coding agent](https://pi.dev) extension to export sessions to Opengist
+- [Appdonia](https://appdonia.com/self-host/opengist) - Deploys Opengist on your own server

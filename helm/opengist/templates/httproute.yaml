@@ -1,4 +1,8 @@
 {{- if .Values.httpRoute.enabled -}}
+{{- /* Fail fast: a route without parentRefs attaches to no Gateway and serves nothing */}}
+{{- if not .Values.httpRoute.parentRefs }}
+  {{- fail "httpRoute.enabled=true requires httpRoute.parentRefs (the Gateway(s) to attach the route to)" }}
+{{- end }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -14,10 +18,8 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  {{- with .Values.httpRoute.parentRefs }}
   parentRefs:
-    {{- toYaml . | nindent 4 }}
-  {{- end }}
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
   {{- with .Values.httpRoute.hostnames }}
   hostnames:
     {{- tpl (toYaml .) $ | nindent 4 }}

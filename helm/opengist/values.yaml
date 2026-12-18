@@ -149,7 +149,7 @@ ingress:
 ## ref: https://kubernetes.io/docs/concepts/services-networking/gateway/
 httpRoute:
   enabled: false
-  parentRefs: []
+  parentRefs: []  # Required when enabled: the Gateway(s) the route attaches to
   annotations: {}
   labels: {}
   hostnames:

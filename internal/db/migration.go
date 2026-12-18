@@ -2,6 +2,8 @@ package db
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/rs/zerolog/log"
 	"gorm.io/gorm"
@@ -37,7 +39,7 @@ func applyAllMigrations(dbType databaseType) error {
 		{2, []databaseType{SQLite}, v2_lowercaseEmails},
 		{3, nil, v3_normalizedColumns},
 		{4, nil, v4_gistCommentsCount},
-		{5, nil, v5_uniqueGistUserUrlIndex},
+		{5, nil, v5_uniqueGistURLs},
 	}
 
 	for _, m := range migrations {
@@ -54,6 +56,7 @@ func applyAllMigrations(dbType databaseType) error {
 				}
 			}
 			if !applicable {
+				// Advance version so we don't retry on next startup
 				currentVersion.Version = m.Version
 				db.Save(&currentVersion)
 				continue
@@ -108,11 +111,13 @@ func v1_modifyConstraintToSSHKeys(tx *gorm.DB) error {
 		return err
 	}
 
+	// Drop the old table
 	dropSQL := `DROP TABLE ssh_keys;`
 	if err := tx.Exec(dropSQL).Error; err != nil {
 		return err
 	}
 
+	// Rename the new table to the original table name
 	renameSQL := `ALTER TABLE ssh_keys_temp RENAME TO ssh_keys;`
 	return tx.Exec(renameSQL).Error
 }
@@ -137,53 +142,106 @@ func v4_gistCommentsCount(tx *gorm.DB) error {
 		UpdateColumn("nb_comments", 0).Error
 }
 
-func v5_uniqueGistUserUrlIndex(tx *gorm.DB) error {
-	var gists []Gist
-	if err := tx.Order("id").Find(&gists).Error; err != nil {
+// Make the custom URLs unique per user, compared on their lowercased form as
+// GetGist does, and enforce it with gistURLIndex. It can run again: MySQL
+// commits the renames before creating the index.
+func v5_uniqueGistURLs(tx *gorm.DB) error {
+	// url_normalized is NULL without a custom URL instead of empty, and the URL
+	// lowercased by Go otherwise, as BeforeSave and GetGist do
+	if err := tx.Model(&Gist{}).
+		Where("(url = '' OR url IS NULL) AND url_normalized IS NOT NULL").
+		UpdateColumn("url_normalized", nil).Error; err != nil {
 		return err
 	}
-
-	seen := make(map[uint]map[string]bool)
-
-	for _, gist := range gists {
-		if seen[gist.UserID] == nil {
-			seen[gist.UserID] = make(map[string]bool)
-		}
-
-		var url string
-		if gist.URL != nil {
-			url = *gist.URL
-		}
-		if !seen[gist.UserID][url] {
-			seen[gist.UserID][url] = true
+	var withURL []Gist
+	if err := tx.Select("id", "url", "url_normalized").
+		Where("url <> '' AND url IS NOT NULL").
+		Order("id").Find(&withURL).Error; err != nil {
+		return err
+	}
+	for _, gist := range withURL {
+		normalized := strings.ToLower(gist.URL)
+		if gist.URLNormalized != nil && *gist.URLNormalized == normalized {
 			continue
 		}
-
-		for suffix := 1; ; suffix++ {
-			candidate := fmt.Sprintf("%s-%d", url, suffix)
-			if seen[gist.UserID][candidate] {
-				continue
-			}
-
-			if err := tx.Model(&Gist{}).
-				Where("id = ?", gist.ID).
-				Updates(map[string]interface{}{
-					"url":            candidate,
-					"url_normalized": gorm.Expr("LOWER(?)", candidate),
-				}).Error; err != nil {
-				return err
-			}
-
-			seen[gist.UserID][candidate] = true
-			break
-		}
-	}
-
-	if !tx.Migrator().HasIndex(&Gist{}, "idx_gists_user_url") {
-		if err := tx.Migrator().CreateIndex(&Gist{}, "idx_gists_user_url"); err != nil {
+		if err := tx.Model(&Gist{}).Where("id = ?", gist.ID).
+			UpdateColumn("url_normalized", normalized).Error; err != nil {
 			return err
 		}
 	}
 
-	return nil
+	// The oldest gist of each set of duplicates keeps its URL, and the others
+	// get the first free <url>-<n>. The database groups them as the index will
+	// compare them (MySQL collations also ignore accents).
+	var duplicates []struct {
+		UserID        uint
+		URLNormalized string
+	}
+	if err := tx.Model(&Gist{}).Select("user_id, url_normalized").
+		Where("url_normalized IS NOT NULL").
+		Group("user_id, url_normalized").Having("COUNT(*) > 1").
+		Order("user_id, url_normalized").
+		Find(&duplicates).Error; err != nil {
+		return err
+	}
+	for _, duplicate := range duplicates {
+		var gists []Gist
+		if err := tx.Select("id", "url").
+			Where("user_id = ? AND url_normalized = ?", duplicate.UserID, duplicate.URLNormalized).
+			Order("id").Find(&gists).Error; err != nil {
+			return err
+		}
+		for i := 1; i < len(gists); i++ {
+			url, err := freeGistURL(tx, duplicate.UserID, gists[i].URL)
+			if err != nil {
+				return err
+			}
+			if err = tx.Model(&Gist{}).Where("id = ?", gists[i].ID).
+				UpdateColumns(map[string]interface{}{"url": url, "url_normalized": strings.ToLower(url)}).Error; err != nil {
+				return err
+			}
+		}
+	}
+
+	return ensureGistURLIndex(tx)
+}
+
+// freeGistURL returns url followed by the first -<n> that no gist of the user
+// uses, trimming url so that the result fits the 32 characters of a custom URL
+func freeGistURL(tx *gorm.DB, userID uint, url string) (string, error) {
+	for n := 1; ; n++ {
+		suffix := "-" + strconv.Itoa(n)
+		base := []rune(url)
+		candidate := string(base[:min(len(base), 32-len(suffix))]) + suffix
+
+		var count int64
+		if err := tx.Model(&Gist{}).
+			Where("user_id = ? AND url_normalized = ?", userID, strings.ToLower(candidate)).
+			Count(&count).Error; err != nil {
+			return "", err
+		}
+		if count == 0 {
+			return candidate, nil
+		}
+	}
+}
+
+// gistURLIndex makes the custom URLs unique per user. It indexes the
+// lowercased URL, which is NULL for any number of gists without one. It isn't
+// declared in the Gist model, as AutoMigrate would create it on startup before
+// v5_uniqueGistURLs renames the duplicates of an existing instance.
+const gistURLIndex = "idx_gists_user_url_normalized"
+
+// ensureGistURLIndex creates gistURLIndex if it's missing
+func ensureGistURLIndex(tx *gorm.DB) error {
+	if tx.Migrator().HasIndex(&Gist{}, gistURLIndex) {
+		return nil
+	}
+	column := "url_normalized"
+	if DatabaseInfo.Type == MySQL {
+		// url_normalized is a longtext column, which MySQL only indexes on a
+		// prefix: 191 characters, as GORM sizes the indexed strings
+		column = "url_normalized(191)"
+	}
+	return tx.Exec("CREATE UNIQUE INDEX " + gistURLIndex + " ON gists (user_id, " + column + ")").Error
 }

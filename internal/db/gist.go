@@ -72,14 +72,14 @@ type Gist struct {
 	ID              uint `gorm:"primaryKey"`
 	Uuid            string
 	Title           string
-	URL             *string `gorm:"uniqueIndex:idx_gists_user_url;default:NULL"`
-	URLNormalized   string
+	URL             string
+	URLNormalized   *string // lowercased URL, NULL without one; unique per user (gistURLIndex)
 	Preview         string
 	PreviewFilename string
 	PreviewMimeType string
 	Description     string
 	Private         Visibility // 0: public, 1: unlisted, 2: private
-	UserID          uint       `gorm:"uniqueIndex:idx_gists_user_url"`
+	UserID          uint
 	User            User
 	NbFiles         int
 	NbLikes         int
@@ -106,10 +106,12 @@ type Like struct {
 }
 
 func (gist *Gist) BeforeSave(_ *gorm.DB) error {
-	if gist.URL != nil {
-		gist.URLNormalized = strings.ToLower(*gist.URL)
-	} else {
-		gist.URLNormalized = ""
+	// NULL without a custom URL, as the unique index on (user_id,
+	// url_normalized) allows any number of NULLs per user
+	gist.URLNormalized = nil
+	if gist.URL != "" {
+		normalized := strings.ToLower(gist.URL)
+		gist.URLNormalized = &normalized
 	}
 	return nil
 }
@@ -134,8 +136,9 @@ func GetGist(user string, gistUuid string) (*Gist, error) {
 	gist := new(Gist)
 	gistUuid = strings.ToLower(gistUuid)
 
-	// url_normalized is empty when a gist has no custom URL, and must not match
-	// an empty identifier (or a blank one, as MySQL can ignore trailing spaces)
+	// url_normalized is NULL when a gist has no custom URL (empty before
+	// v5_uniqueGistURLs), and must not match an empty identifier (or a blank
+	// one, as MySQL can ignore trailing spaces)
 	query := "gists.uuid = ? OR (gists.url_normalized <> '' AND gists.url_normalized = ?)"
 	args := []interface{}{gistUuid, gistUuid}
 	// Only hex input reaches LIKE, so it can't carry the % or _ wildcards
@@ -1009,8 +1012,8 @@ func (gist *Gist) VisibilityStr() string {
 }
 
 func (gist *Gist) Identifier() string {
-	if gist.URL != nil && *gist.URL != "" {
-		return *gist.URL
+	if gist.URL != "" {
+		return gist.URL
 	}
 	return gist.Uuid
 }
@@ -1147,14 +1150,10 @@ func (gist *Gist) ToDTO() (*GistDTO, error) {
 		fileDTOs = append(fileDTOs, f)
 	}
 
-	var urlStr string
-	if gist.URL != nil {
-		urlStr = *gist.URL
-	}
 	return &GistDTO{
 		Title:       gist.Title,
 		Description: gist.Description,
-		URL:         urlStr,
+		URL:         gist.URL,
 		Files:       fileDTOs,
 		VisibilityDTO: VisibilityDTO{
 			Private: gist.Private,
@@ -1203,11 +1202,7 @@ type GistMetadataDTO struct {
 func (dto *GistMetadataDTO) ToExistingGist(gist *Gist) *Gist {
 	gist.Title = dto.Title
 	gist.Description = dto.Description
-	if dto.URL != "" {
-		gist.URL = &dto.URL
-	} else {
-		gist.URL = nil
-	}
+	gist.URL = dto.URL
 	topics := strings.Fields(dto.Topics)
 	gistTopics := make([]GistTopic, 0, len(topics))
 	for _, topic := range topics {
@@ -1225,15 +1220,11 @@ type FileDTO struct {
 }
 
 func (dto *GistDTO) ToGist() *Gist {
-	var urlPtr *string
-	if dto.URL != "" {
-		urlPtr = &dto.URL
-	}
 	return &Gist{
 		Title:       dto.Title,
 		Description: dto.Description,
 		Private:     dto.Private,
-		URL:         urlPtr,
+		URL:         dto.URL,
 		Topics:      dto.TopicStrToSlice(),
 	}
 }
@@ -1241,11 +1232,7 @@ func (dto *GistDTO) ToGist() *Gist {
 func (dto *GistDTO) ToExistingGist(gist *Gist) *Gist {
 	gist.Title = dto.Title
 	gist.Description = dto.Description
-	if dto.URL != "" {
-		gist.URL = &dto.URL
-	} else {
-		gist.URL = nil
-	}
+	gist.URL = dto.URL
 	gist.Topics = dto.TopicStrToSlice()
 	return gist
 }

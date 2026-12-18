@@ -578,3 +578,34 @@ func TestGitCreatePush(t *testing.T) {
 		})
 	}
 }
+
+// TestGitPushCustomURLAnyCase - a push to the custom URL of a gist, in another
+// case, goes to that gist instead of creating one with the same URL
+func TestGitPushCustomURLAnyCase(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	baseUrl := s.StartHttpServer(t)
+
+	s.Register(t, "thomas")
+	s.Login(t, "thomas")
+	s.Request(t, "POST", "/", url.Values{
+		"name":    {"file.txt"},
+		"content": {"hello world"},
+		"url":     {"my-gist"},
+	}, 302)
+	s.CreateGist(t, "0")
+
+	dest := t.TempDir()
+	require.NoError(t, gitClone(baseUrl, "thomas:thomas", "thomas", "MY-GIST", dest))
+	require.NoError(t, gitPush(dest, "pushed.txt", "pushed"))
+
+	count, err := db.CountAll(&db.Gist{})
+	require.NoError(t, err)
+	require.EqualValues(t, 2, count)
+	gist, err := db.GetGist("thomas", "my-gist")
+	require.NoError(t, err)
+	files, err := gist.FileNames("HEAD")
+	require.NoError(t, err)
+	require.ElementsMatch(t, []string{"file.txt", "pushed.txt"}, files)
+}

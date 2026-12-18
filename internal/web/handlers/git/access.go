@@ -1,7 +1,9 @@
 package git
 
 import (
+	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/db"
@@ -67,6 +69,14 @@ func handlePush(ctx *context.Context, route *gitRoute, gist *db.Gist, gistExists
 	if pathParts[0] != username || len(pathParts) != 4 {
 		log.Debug().Str("authUsername", username).Any("path", pathParts).Msg("Invalid URL format for push operation")
 		return ctx.PlainText(401, "Invalid URL format for push operation")
+	}
+
+	// The name becomes the gist's custom URL, which the unique index on the
+	// custom URLs can't hold past a length
+	name := strings.TrimSuffix(pathParts[1], ".git")
+	if utf8.RuneCountInString(strings.ToLower(name)) > db.MaxIndexedGistURLLength {
+		log.Debug().Str("authUsername", username).Msg("Gist name too long for push operation")
+		return ctx.PlainText(400, "The gist name can't be longer than "+strconv.Itoa(db.MaxIndexedGistURLLength)+" characters")
 	}
 
 	// An expired gist keeps its name until the background job deletes it.

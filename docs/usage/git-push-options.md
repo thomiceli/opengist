@@ -10,6 +10,8 @@ These options are passed to `git push` command and can be used to change the met
 git push -o url=mygist # Will set the URL to https://opengist.example.com/user/mygist
 ```
 
+The option is ignored if another of your gists already uses this URL, whatever its case.
+
 ## Change title
 
 ```shell

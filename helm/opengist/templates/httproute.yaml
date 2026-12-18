@@ -1,4 +1,4 @@
-{{- if .Values.route.enabled -}}
+{{- if .Values.httpRoute.enabled -}}
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -6,19 +6,19 @@ metadata:
   namespace: {{ .Values.namespace | default .Release.Namespace }}
   labels:
     {{- include "opengist.labels" . | nindent 4 }}
-    {{- if .Values.route.labels }}
-    {{- toYaml .Values.route.labels  | nindent 4 }}
+    {{- if .Values.httpRoute.labels }}
+    {{- toYaml .Values.httpRoute.labels  | nindent 4 }}
     {{- end }}
-  {{- with .Values.route.annotations }}
+  {{- with .Values.httpRoute.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  {{- with .Values.route.parentRefs }}
+  {{- with .Values.httpRoute.parentRefs }}
   parentRefs:
     {{- toYaml . | nindent 4 }}
   {{- end }}
-  {{- with .Values.route.hostnames }}
+  {{- with .Values.httpRoute.hostnames }}
   hostnames:
     {{- tpl (toYaml .) $ | nindent 4 }}
   {{- end }}
@@ -29,11 +29,11 @@ spec:
         group: ''
         kind: Service
         weight: 1
-      {{- with .Values.route.filters }}
+      {{- with .Values.httpRoute.filters }}
       filters:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.route.timeouts }}
+      {{- with .Values.httpRoute.timeouts }}
       timeouts:
         {{- toYaml . | nindent 8 }}
       {{- end }}

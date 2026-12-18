@@ -147,7 +147,7 @@ ingress:
 
 ## Gateway API HTTPRoute for Opengist
 ## ref: https://kubernetes.io/docs/concepts/services-networking/gateway/
-route:
+httpRoute:
   enabled: false
   parentRefs: []
   annotations: {}

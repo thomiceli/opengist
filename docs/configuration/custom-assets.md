@@ -30,6 +30,27 @@ custom.favicon: favicon.png
 export OG_CUSTOM_FAVICON=favicon.png
 ```
 
+### Stylesheet
+
+To add a custom stylesheet providing CSS overrides, you can add your `.css` file to the `$opengist-home/custom` directory, then define the relative path in the config.
+The custom stylesheet is loaded after Opengist's own stylesheets and is not preprocessed. Colors that users set in their style settings still apply on top of it.
+
+For example, if you have a stylesheet `overrides.css` in the `$opengist-home/custom` directory, you can set the stylesheet path in the config as follows:
+
+#### YAML
+```yaml
+custom.css: overrides.css
+```
+
+#### Environment variable
+```sh
+export OG_CUSTOM_CSS=overrides.css
+```
+
+::: warning
+Gist pages only load fonts and stylesheets served by your Opengist instance, so fonts and `@import` rules pointing to other domains (Google Fonts, for example) are blocked there. Put these files in the `$opengist-home/custom` directory too, and reference them with a relative path, like `url(fonts/my-font.woff2)`.
+:::
+
 ### Instance Name
 
 It is also possible to set a name for your instance, that would be displayed in the title bar instead of 'Opengist'.

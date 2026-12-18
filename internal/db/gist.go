@@ -647,13 +647,17 @@ func (gist *Gist) CreateForked() error {
 }
 
 func (gist *Gist) Update() error {
-	// reset the topics
-	err := db.Model(&GistTopic{}).Where("gist_id = ?", gist.ID).Delete(&GistTopic{}).Error
-	if err != nil {
-		return err
-	}
+	// In one transaction, so that the topics are kept if the save fails (on a
+	// custom URL already used by another gist of the user)
+	return db.Transaction(func(tx *gorm.DB) error {
+		// reset the topics
+		err := tx.Model(&GistTopic{}).Where("gist_id = ?", gist.ID).Delete(&GistTopic{}).Error
+		if err != nil {
+			return err
+		}
 
-	return db.Omit("forked_id").Save(&gist).Error
+		return tx.Omit("forked_id").Save(&gist).Error
+	})
 }
 
 func (gist *Gist) UpdateNoTimestamps() error {
@@ -1327,4 +1331,18 @@ func (gist *Gist) RemoveFromIndex() {
 			log.Error().Err(err).Msgf("Error remove gist %d from index", gist.ID)
 		}
 	}()
+}
+
+// GistURLTaken reports whether another gist of the user already uses url as
+// its custom URL. Custom URLs are compared case-insensitively, like gist
+// lookups. excludeGistID skips the gist being edited (0 when creating one).
+func GistURLTaken(userID uint, url string, excludeGistID uint) (bool, error) {
+	if url == "" {
+		return false, nil
+	}
+	var count int64
+	err := db.Model(&Gist{}).
+		Where("user_id = ? AND url_normalized = ? AND id <> ?", userID, strings.ToLower(url), excludeGistID).
+		Count(&count).Error
+	return count > 0, err
 }

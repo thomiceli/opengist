@@ -529,3 +529,47 @@ func TestGistCreation(t *testing.T) {
 		})
 	}
 }
+
+// TestGistCreationURLTaken - a new gist can't take the custom URL of another
+// gist of the user, whatever its case, while other users can
+func TestGistCreationURLTaken(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	s.Register(t, "thomas")
+	s.Register(t, "alice")
+
+	create := func(t *testing.T, user, gistURL string, expectedCode int) {
+		s.Login(t, user)
+		s.Request(t, "POST", "/", url.Values{
+			"title":   {"Test"},
+			"name":    {"file.txt"},
+			"content": {"hello world"},
+			"url":     {gistURL},
+		}, expectedCode)
+	}
+
+	create(t, "thomas", "my-url", 302)
+	create(t, "thomas", "MY-URL", 400)
+	flashes, _ := s.ContextData("flashErrors")
+	require.Equal(t, []interface{}{"This URL is already used by another of your gists"}, flashes)
+
+	// Neither the gist nor its repository were created
+	count, err := db.CountAll(db.Gist{})
+	require.NoError(t, err)
+	require.EqualValues(t, 1, count)
+	repos, err := os.ReadDir(filepath.Join(config.GetHomeDir(), git.ReposDirectory, "thomas"))
+	require.NoError(t, err)
+	require.Len(t, repos, 1)
+
+	// Gists without a custom URL and other users aren't concerned
+	create(t, "thomas", "", 302)
+	create(t, "thomas", "", 302)
+	create(t, "alice", "my-url", 302)
+
+	// The database enforces it too, on every engine the tests run on
+	gist, err := db.GetGist("thomas", "my-url")
+	require.NoError(t, err)
+	err = (&db.Gist{Uuid: "duplicate", UserID: gist.UserID, URL: "My-Url"}).Create()
+	require.True(t, db.IsUniqueConstraintViolation(err), err)
+}

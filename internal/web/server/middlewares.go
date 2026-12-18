@@ -97,7 +97,18 @@ func (s *Server) registerMiddlewares() {
 
 }
 
+// errorHandledKey marks a request whose error was already handled: the request
+// logger hands errors to the error handler (HandleError) so that it logs the
+// status the client got, then still returns them, and Echo calls the error
+// handler again for any error that leaves the middleware chain.
+const errorHandledKey = "errorHandled"
+
 func (s *Server) errorHandler(err error, ctx echo.Context) {
+	if ctx.Get(errorHandledKey) != nil {
+		return
+	}
+	ctx.Set(errorHandledKey, true)
+
 	data, _ := ctx.Request().Context().Value(context.DataKeyStr).(echo.Map)
 	if data == nil {
 		data = echo.Map{}

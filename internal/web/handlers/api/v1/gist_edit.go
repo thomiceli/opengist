@@ -41,8 +41,7 @@ func joinTopics(topics []string) (string, error) {
 
 // gistTopics turns topics joined by joinTopics, once validated, into the
 // gist's topics as the web form does (GistDTO.TopicStrToSlice), keeping each
-// topic once: the database stores a repeated topic once, and the PATCH
-// response is built from the gist in memory.
+// topic once, as the database stores it.
 func gistTopics(topics string) []db.GistTopic {
 	all := (&db.GistDTO{Topics: topics}).TopicStrToSlice()
 	unique := make([]db.GistTopic, 0, len(all))
@@ -309,7 +308,13 @@ func UpdateGist(ctx *context.Context) error {
 	// written to afterwards.
 	g.AddInIndex()
 
-	resp, err := g.ToAPI(apiBaseURL(ctx), "HEAD")
+	// Respond with the gist as stored: MySQL collations store topics that
+	// differ only by case or accents once.
+	saved, err := db.GetGistByID(strconv.FormatUint(uint64(g.ID), 10))
+	if err != nil {
+		return ctx.ErrorJson(500, "failed to reload gist", err)
+	}
+	resp, err := saved.ToAPI(apiBaseURL(ctx), "HEAD")
 	if err != nil {
 		return ctx.ErrorJson(500, "failed to serialize gist", err)
 	}

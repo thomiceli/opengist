@@ -880,6 +880,26 @@ func TestUpdateGist_ClearURLAndTopics(t *testing.T) {
 	require.Equal(t, "to-clear", g.URL)
 }
 
+// TestUpdateGist_ResponseTopicsAsStored - the PATCH response lists the topics
+// as the database stored them, like GET: MySQL collations store topics that
+// differ only by case once.
+func TestUpdateGist_ResponseTopicsAsStored(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	id := createSeedGist(t, s, tok)
+
+	var resp fullGist
+	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+id, tok, `{"topics": ["Go", "go"]}`, &resp, 200)
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+	stored := storedTopics(t, g)
+	require.NotEmpty(t, stored)
+	require.ElementsMatch(t, stored, resp.Topics)
+
+	var got fullGist
+	s.APIRequestUnmarshal(t, "GET", "/api/gists/"+id, tok, nil, &got, 200)
+	require.ElementsMatch(t, stored, got.Topics)
+}
+
 // TestUpdateGist_URLTaken - a PATCH to a custom URL already used by another
 // gist of the caller, in any case, gets a 422 and changes nothing. The gist's
 // own URL, in any case, and a URL used by another user are accepted.

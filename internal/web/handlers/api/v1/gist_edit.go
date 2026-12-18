@@ -54,6 +54,10 @@ func gistTopics(topics string) []db.GistTopic {
 	return unique
 }
 
+// urlTakenMessage is the 422 message for a custom URL already used by another
+// gist of the user.
+const urlTakenMessage = "url: already used by another of your gists"
+
 // checkGistURLFree returns an HTTP-ready error envelope (422) when url is
 // already the custom URL of another gist of the user, whose links it would
 // open instead; nil when it is free. excludeGistID is the gist being updated,
@@ -64,7 +68,7 @@ func checkGistURLFree(ctx *context.Context, userID uint, url string, excludeGist
 		return ctx.ErrorJson(500, "failed to check the gist URL", err)
 	}
 	if taken {
-		return ctx.ErrorJson(422, "url: already used by another of your gists", nil)
+		return ctx.ErrorJson(422, urlTakenMessage, nil)
 	}
 	return nil
 }
@@ -166,6 +170,10 @@ func CreateGist(ctx *context.Context) error {
 	}
 	if err := gist.Create(); err != nil {
 		gist.DeleteRepository()
+		if db.IsUniqueConstraintViolation(err) {
+			// Another request took the custom URL since the check
+			return ctx.ErrorJson(422, urlTakenMessage, nil)
+		}
 		return ctx.ErrorJson(500, "failed to create gist", err)
 	}
 	gist.AddInIndex()
@@ -281,15 +289,19 @@ func UpdateGist(ctx *context.Context) error {
 		g.Topics = gistTopics(meta.Topics)
 	}
 
+	// Save the metadata before committing the files, so that a PATCH refused
+	// here, on a custom URL another request took since the check, leaves the
+	// gist as it was. UpdatePreviewAndCount then counts the committed files.
+	if err := g.Update(); err != nil {
+		if db.IsUniqueConstraintViolation(err) {
+			return ctx.ErrorJson(422, urlTakenMessage, nil)
+		}
+		return ctx.ErrorJson(500, "failed to update gist", err)
+	}
 	if len(req.Files) > 0 {
-		g.NbFiles = len(files)
 		if err := g.AddAndCommitFiles(&files); err != nil {
 			return ctx.ErrorJson(500, "failed to commit files", err)
 		}
-	}
-
-	if err := g.Update(); err != nil {
-		return ctx.ErrorJson(500, "failed to update gist", err)
 	}
 	g.UpdateLanguages()
 	_ = g.UpdatePreviewAndCount(true)

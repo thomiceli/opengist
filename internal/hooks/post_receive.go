@@ -88,12 +88,20 @@ func RunPostReceive(gist *db.Gist, repoDir, gistUrl string, refs []ipc.HookRefUp
 	}
 
 	if opts["url"] != "" && validator.Var(opts["url"], "max=32,alphanumdashorempty") == nil {
-		gist.URL = opts["url"]
-		lastIndex := strings.LastIndex(gistUrl, "/")
-		gistUrl = gistUrl[:lastIndex+1] + gist.URL
-		if !newGist {
-			fmt.Fprintf(&outputSb, "Gist URL set to %s. Set the Git remote URL via:\n", gistUrl)
-			fmt.Fprintf(&outputSb, "git remote set-url origin %s\n\n", gistUrl)
+		taken, err := db.GistURLTaken(gist.UserID, opts["url"], gist.ID)
+		if err != nil {
+			return "", fmt.Errorf("failed to check gist URL: %w", err)
+		}
+		if taken {
+			fmt.Fprintf(&outputSb, "Gist URL \"%s\" is already used by another of your gists, ignored\n\n", opts["url"])
+		} else {
+			gist.URL = opts["url"]
+			lastIndex := strings.LastIndex(gistUrl, "/")
+			gistUrl = gistUrl[:lastIndex+1] + gist.URL
+			if !newGist {
+				fmt.Fprintf(&outputSb, "Gist URL set to %s. Set the Git remote URL via:\n", gistUrl)
+				fmt.Fprintf(&outputSb, "git remote set-url origin %s\n\n", gistUrl)
+			}
 		}
 	}
 
@@ -147,6 +155,10 @@ func RunPostReceive(gist *db.Gist, repoDir, gistUrl string, refs []ipc.HookRefUp
 
 	_ = gist.SetLastActiveNow()
 	if err := gist.UpdatePreviewAndCount(true); err != nil {
+		if db.IsUniqueConstraintViolation(err) {
+			// Another gist of the user took the URL since the check
+			return "", fmt.Errorf("failed to update gist: URL \"%s\" is already used by another of your gists", gist.URL)
+		}
 		return "", fmt.Errorf("failed to update gist: %w", err)
 	}
 

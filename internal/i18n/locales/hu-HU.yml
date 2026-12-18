@@ -3,29 +3,41 @@ gist.unlisted: Nem listázott
 gist.private: Privát
 
 gist.header.like: Tetszik
-gist.header.unlike: Nem tetszik
+gist.header.unlike: Mégsem tetszik
 gist.header.fork: Fork
 gist.header.edit: Szerkesztés
+gist.header.edit-files: Fájlok szerkesztése
 gist.header.delete: Törlés
+gist.header.archive: Archiválás
+gist.header.unarchive: Archiválás visszavonása
+gist.header.archived: Archivált
+gist.header.archived-help: Ez a gist archiválva van, és már csak olvasható.
 gist.header.forked-from: "Forkolva innen:"
 gist.header.last-active: Utoljára aktív
+gist.header.expires: Lejár
 gist.header.select-tab: Fül választása
 gist.header.code: Kód
+gist.header.more-actions: További műveletek
 gist.header.revisions: Revíziók
 gist.header.revision: Revízió
 gist.header.clone-http: "Clone-ozás ezzel: %s"
 gist.header.clone-http-help: Clone-ozás Git HTTP basic hitelesítéssel.
 gist.header.clone-ssh: Clone-ozás SSH-n keresztül
 gist.header.clone-ssh-help: Clone-ozás SSH kulccsal
-gist.header.embed: ''
-gist.header.embed-help: ''
+gist.header.embed: Beágyazás
+gist.header.embed-help: Ágyazd be ezt a gistet a weboldaladba.
 gist.header.download-zip: ZIP archívum letöltése
 
 gist.raw: Eredeti
 gist.file-truncated: Ennek a fájlnak nem az egész tartalma lett megjelenítve.
+gist.files-truncated: A gist nem minden fájlja jelenik meg. Clone-ozd vagy töltsd le a gistet, hogy az összeset lásd.
+gist.file-raw: Ez a fájl nem jeleníthető meg.
+gist.file-binary-edit: Ez egy bináris fájl.
 gist.watch-full-file: Tekintsd meg a fájl egész tartalmát.
 gist.file-not-valid: Ez nem egy érvényes CSV fájl.
-gist.no-content: Nincs tartalom
+gist.no-content: Nem található fájl
+gist.preview-non-available: Az előnézet nem érhető el
+gist.embed.view-all-files: Összes fájl megtekintése
 
 gist.new.new_gist: Új gist
 gist.new.title: Cím
@@ -49,32 +61,83 @@ gist.edit.change-visibility: "Állítsd erre:"
 gist.edit.delete: Törlés
 gist.edit.cancel: Mégse
 gist.edit.save: Mentés
+gist.delete.confirm: Biztosan törölni szeretnéd ezt a gistet?
 
-gist.list.joined: Hozzáadva
+gist.settings.visibility-help: Szabályozd, hogy ki láthatja és találhatja meg ezt a gistet.
+gist.settings.archive-help: Az archivált gistek csak olvashatók lesznek. Az archiválást bármikor visszavonhatod.
+gist.settings.danger-zone: Veszélyes zóna
+gist.settings.delete-gist: Gist törlése
+gist.settings.delete-help: A törlés után a gist és az összes revíziója végleg elvész.
+
+gist.comments: Hozzászólások
+gist.comments.comment: Hozzászólás
+gist.comments.commented: hozzászólt
+gist.comments.edited: szerkesztve
+gist.comments.owner: Tulajdonos
+gist.comments.edit: Hozzászólás szerkesztése
+gist.comments.delete: Hozzászólás törlése
+gist.comments.delete-confirm: Biztosan törölni szeretnéd ezt a hozzászólást?
+gist.comments.placeholder: Írj egy hozzászólást
+gist.comments.markdown-help: A Markdown formázás támogatott.
+gist.comments.login: Jelentkezz be a hozzászóláshoz
+gist.comments.archived: Ez a gist archiválva van, nem lehet hozzá új hozzászólást írni.
+gist.comments.view-more: További hozzászólások megtekintése
+gist.comments.no: Még nincsenek hozzászólások
+gist.comments.for: '%s hozzászólásai'
+
+gist.list.joined: Csatlakozott
 gist.list.all: Összes gist
-gist.list.search-results: Keresési erdemények
+gist.list.recently-liked: Nemrég kedvelt
+gist.list.recently-forked: Nemrég forkolt
+gist.list.search-results: Keresési eredmények
+gist.list.search-for: 'Találatok erre:'
 gist.list.sort: Rendezés
 gist.list.sort-by-created: létrehozva
 gist.list.sort-by-updated: módosítva
-gist.list.order-by-asc: Utolsótól
+gist.list.order-by-asc: Régebbitől
 gist.list.order-by-desc: Újabbtól
 gist.list.select-tab: Fül választása
 gist.list.liked: Tetszik
 gist.list.likes: Kedvelések
 gist.list.forked: Forkolva
 gist.list.forked-from: "Forkolva innen:"
-gist.list.forks: forkok
+gist.list.forks: Forkok
+gist.list.comments: Hozzászólások
 gist.list.files: fájlok
 gist.list.last-active: Utoljára aktív
 gist.list.no-gists: Nincsenek gistek
+gist.list.topics: Témák
+gist.list.users: Felhasználók
+gist.list.no-topics: Nincsenek témák
+gist.list.topic: Téma
+gist.list.gists: Gistek
+
+explore.users.no-users: Nincsenek felhasználók
+explore.users.search-placeholder: Felhasználók keresése
+explore.users.sort-username-asc: Felhasználónév (A → Z)
+explore.users.sort-username-desc: Felhasználónév (Z → A)
+explore.users.sort-joined-desc: Legújabb
+explore.users.sort-joined-asc: Legrégebbi
 
 gist.search.found: találat
 gist.search.no-results: Nincsenek találatok
 gist.search.help.user: létrehozva e felhasználó által
 gist.search.help.title: gistek egyező címmel
+gist.search.help.description: gistek egyező leírással
 gist.search.help.filename: gistek melyek tartalmaznak fájlt egyező névvel
 gist.search.help.extension: gistek melyek tartalmaznak fájlt egyező kiterjesztéssel
 gist.search.help.language: gistek melyek tartalmaznak fájlt egyező nyelvvel
+gist.search.help.topic: gistek egyező témával
+gist.search.help.all: keresés az összes mezőben
+gist.search.placeholder.title: Cím
+gist.search.placeholder.visibility: Láthatóság
+gist.search.placeholder.public: Nyilvános
+gist.search.placeholder.unlisted: Nem listázott
+gist.search.placeholder.private: Privát
+gist.search.placeholder.language: Nyelv
+gist.search.placeholder.all: Minden
+gist.search.placeholder.topics: Témák
+gist.search.placeholder.search: Keresés
 
 gist.forks: Forkok
 gist.forks.view: Fork megtekintése
@@ -84,18 +147,22 @@ gist.likes: Kedvelések
 gist.likes.no: Még nincsenek kedvelések
 
 gist.revisions: Revíziók
-gist.revision.revised: gist felülvizsgálása
+gist.revision.revised: módosította a gistet
 gist.revision.go-to-revision: Revízióhoz ugrás
 gist.revision.file-created: fájl létrehozva
 gist.revision.file-deleted: fájl törölve
 gist.revision.file-renamed: "fájl átnevezve erre: "
-gist.revision.diff-truncated: Nem a teljes Diff lett megjelítve, mert túl hosszú lenne
+gist.revision.diff-truncated: A diff túl nagy a megjelenítéshez
 gist.revision.file-renamed-no-changes: Fájl átnevezve változtatások nélkül
 gist.revision.empty-file: Üres fájl
+gist.revision.binary-file-changes: A bináris fájlok változásai nem jelennek meg
 gist.revision.no-changes: Nincsenek változtatások
 gist.revision.no-revisions: Nincsenek megjeleníthető revíziók
 
 settings: Beállítások
+settings.avatar: Profilkép
+settings.avatar-help: Tölts fel saját profilképet a Gravatar helyett
+settings.avatar-remove: Profilkép eltávolítása
 settings.email: Email
 settings.email-help: Commitoknál és Gravatarnál van használva
 settings.email-set: Email beállítása
@@ -109,7 +176,7 @@ settings.unlink-gitea-account: Gitea fiók eltávolítása
 settings.delete-account: Fiók törlése
 settings.delete-account-confirm: Biztosan törölni szeretnéd a fiókod?
 settings.add-ssh-key: SSH kulcs hozzáadása
-settings.add-ssh-key-help: Csak SSH-n kersztül történő pull/push műveleteknél van használva
+settings.add-ssh-key-help: Csak SSH-n keresztül történő pull/push műveleteknél van használva
 settings.add-ssh-key-title: Cím
 settings.add-ssh-key-content: Kulcs
 settings.delete-ssh-key: Törlés
@@ -117,12 +184,59 @@ settings.delete-ssh-key-confirm: Erősítsd meg az SSH kulcs törlését
 settings.ssh-key-added-at: "Hozzáadva:"
 settings.ssh-key-never-used: Sosem használt
 settings.ssh-key-last-used: "Utoljára használva:"
+settings.ssh-key-exists: Ez az SSH kulcs már létezik
 settings.change-username: Felhasználónév megváltoztatása
 settings.create-password: Jelszó létrehozása
-settings.create-password-help: Hozz létre egy jelszót, hogy bejelentkezhess az OpenGist-be HTTP-n keresztül
+settings.create-password-help: Hozz létre egy jelszót, hogy bejelentkezhess az Opengist-be HTTP-n keresztül
 settings.change-password: Jelszó megváltoztatása
-settings.change-password-help: Változtasd meg a jelszót, amivel bejelentkezel az OpenGist-be HTTP-n keresztül
+settings.change-password-help: Változtasd meg a jelszót, amivel bejelentkezel az Opengist-be HTTP-n keresztül
 settings.password-label-title: Jelszó
+settings.header.account: Fiók
+settings.header.mfa: MFA
+settings.header.authentication: Hitelesítés
+settings.header.ssh: SSH
+settings.header.tokens: Hozzáférési tokenek
+settings.header.style: Stílus
+settings.style.gist-code: Gist kód
+settings.style.no-soft-wrap: Nincs sortörés
+settings.style.soft-wrap: Automatikus sortörés
+settings.style.removed-lines-color: Törölt sorok színe
+settings.style.added-lines-color: Hozzáadott sorok színe
+settings.style.git-lines-color: Git sorok színe
+settings.style.save-style: Stílus mentése
+settings.style.theme: Téma
+settings.style.theme-light: Világos
+settings.style.theme-dark: Sötét
+settings.style.theme-auto: Automatikus
+settings.style.default-sort: Alapértelmezett rendezés
+settings.style.default-sort-created: Létrehozás dátuma
+settings.style.default-sort-updated: Módosítás dátuma
+settings.style.default-order: Alapértelmezett rendezési irány
+settings.style.default-order-desc: Legújabb elöl
+settings.style.default-order-asc: Legrégebbi elöl
+settings.create-token: Hozzáférési token létrehozása
+settings.create-token-help: A hozzáférési tokenek az API eléréséhez használhatók
+settings.token-name: Név
+settings.token-permissions: Jogosultságok
+settings.token-gist-permission: Gistek
+settings.token-user-permission: Felhasználó
+settings.token-permission-none: Nincs hozzáférés
+settings.token-permission-read: Olvasás
+settings.token-permission-read-write: Olvasás és írás
+settings.delete-token: Törlés
+settings.delete-token-confirm: Erősítsd meg a hozzáférési token törlését
+settings.token-created-at: 'Létrehozva:'
+settings.token-never-used: Sosem használt
+settings.token-last-used: 'Utoljára használva:'
+settings.token-expiration: Lejárat
+settings.token-expiration-help: Hagyd üresen, ha nem szeretnéd, hogy lejárjon
+settings.token-expires-at: 'Lejárat:'
+settings.token-no-expiration: Nem jár le
+settings.token-expired: lejárt
+settings.token-created: A token létrejött. Másold ki most, mert később már nem fogod látni!
+settings.token-deleted: Hozzáférési token törölve
+settings.api-disabled-warning: A REST API jelenleg ki van kapcsolva. Az itt létrehozott tokenek addig nem használhatók, amíg egy adminisztrátor be nem kapcsolja.
+settings.api-disabled-go-admin: Admin konfiguráció megnyitása
 
 auth.signup-disabled: Az adminisztrátor kikapcsolta a regisztrációkat
 auth.login: Bejelentkezés
@@ -133,12 +247,56 @@ auth.password: Jelszó
 auth.register-instead: Vagy regisztrálj
 auth.login-instead: Vagy jelentkezz be
 auth.oauth: Folytatás %s fiókkal
+auth.oauth.no-provider: Az OAuth szolgáltató nem található
+auth.oauth.complete-registration: Regisztráció befejezése
+auth.oauth.complete-registration-button: Fiók létrehozása
+auth.oauth.signing-in-with: Bejelentkezés %s fiókkal
+auth.oauth.cancel: Mégse
+auth.oauth.existing-account: Már van fiókod?
+auth.oauth.already-have-account: Ha már van Opengist fiókod, előbb jelentkezz be, majd a beállításaidban kösd össze vele %s fiókodat.
+auth.mfa: Többfaktoros hitelesítés
+auth.mfa.passkey: Azonosítókulcs
+auth.mfa.passkeys: Azonosítókulcsok
+auth.mfa.use-passkey: Azonosítókulcs használata
+auth.mfa.bind-passkey: Azonosítókulcs hozzáadása
+auth.mfa.login-with-passkey: Bejelentkezés azonosítókulccsal
+auth.mfa.waiting-for-passkey-input: Várakozás a böngészőben végzett műveletre...
+auth.mfa.use-passkey-to-finish: A hitelesítés befejezéséhez használj azonosítókulcsot
+auth.mfa.passkeys-help: Adj hozzá egy azonosítókulcsot, hogy bejelentkezhess vele a fiókodba, és MFA módszerként is használhasd.
+auth.mfa.passkey-name: Név
+auth.mfa.delete-passkey: Törlés
+auth.mfa.passkey-added-at: 'Hozzáadva:'
+auth.mfa.passkey-never-used: Sosem használt
+auth.mfa.passkey-last-used: 'Utoljára használva:'
+auth.mfa.delete-passkey-confirm: Erősítsd meg az azonosítókulcs törlését
+auth.totp: Időalapú egyszeri jelszó (TOTP)
+auth.totp.help: A TOTP egy kétfaktoros hitelesítési módszer, amely egy közös titkos kulcs segítségével állít elő egyszeri jelszót.
+auth.totp.use: TOTP használata
+auth.totp.regenerate-recovery-codes: Helyreállítási kódok újragenerálása
+auth.totp.already-enabled: A TOTP már be van kapcsolva
+auth.totp.invalid-secret: Érvénytelen TOTP titkos kulcs
+auth.totp.invalid-code: Érvénytelen TOTP kód
+auth.totp.code-used: 'Felhasználtad a következő helyreállítási kódot: %s. Ez a kód már érvénytelen. Érdemes lehet egyelőre kikapcsolni az MFA-t, vagy újragenerálni a kódjaidat.'
+auth.totp.disabled: TOTP sikeresen kikapcsolva
+auth.totp.disable: TOTP kikapcsolása
+auth.totp.enter-code: Add meg a hitelesítő alkalmazásban látható kódot
+auth.totp.enter-recovery-key: vagy egy helyreállítási kódot, ha elvesztetted az eszközödet
+auth.totp.code: Kód
+auth.totp.submit: Küldés
+auth.totp.proceed: Tovább
+auth.totp.save-recovery-codes: Mentsd el a helyreállítási kódjaidat egy biztonságos helyre. Ezekkel a kódokkal visszaszerezheted a hozzáférést a fiókodhoz, ha elveszíted a hozzáférést a hitelesítő alkalmazásodhoz.
+auth.totp.scan-qr-code: A kétfaktoros hitelesítés bekapcsolásához olvasd be az alábbi QR-kódot a hitelesítő alkalmazásoddal, vagy add meg a következő karakterláncot, majd erősítsd meg a generált kóddal.
 
 error: Hiba
+error.go-home: Vissza a főoldalra
 
 header.menu.all: Minden
 header.menu.new: Új
+header.menu.topics: Témák
+header.menu.users: Felhasználók
 header.menu.search: Keresés
+header.menu.recently-liked: Nemrég kedvelt
+header.menu.recently-forked: Nemrég forkolt
 header.menu.my-gists: Gistjeim
 header.menu.liked: Kedvelt
 header.menu.admin: Admin
@@ -150,6 +308,8 @@ header.menu.light: Világos
 header.menu.dark: Sötét
 header.menu.system: Rendszer
 footer.powered-by: Ez az oldal %s alapú
+ui.feedback-new: Visszajelzés az új felületről
+sidebar.collapse: Összecsukás
 
 pagination.older: Régebbi
 pagination.newer: Újabb
@@ -165,10 +325,18 @@ admin.versions: Verziók
 admin.ssh_keys: SSH kulcsok
 admin.stats: Statisztikák
 admin.actions: Műveletek
-admin.actions.git-gc: Használatlan git repository-k eltávolítása
+admin.actions.subtitle: Karbantartási feladatok kézi futtatása. Egyes feladatok ütemezetten, automatikusan is lefutnak.
+admin.actions.run: Futtatás
+admin.actions.running: Folyamatban
+admin.actions.sync-fs: Gistek törlése, amelyeknek nincs repository-ja a lemezen
+admin.actions.sync-db: Repository-k törlése, amelyekhez nem tartozik gist az adatbázisban
+admin.actions.git-gc: Szemétgyűjtés az összes git repository-ban
 admin.actions.sync-previews: Gist előnézetek szinkronizálása
 admin.actions.reset-hooks: Git server hook-ok alaphelyzetbe állítása minden repository-nál
 admin.actions.index-gists: Keresési index újraépítése
+admin.actions.sync-gist-languages: Gist nyelvek szinkronizálása
+admin.actions.delete-expired-gists: Lejárt gistek törlése
+admin.actions.sync-ssh-keys: Az authorized_keys fájl újragenerálása
 admin.id: Azonosító
 admin.user: Felhasználó
 admin.delete: Törlés
@@ -180,12 +348,14 @@ admin.disable-signup: Regisztrációk letiltása
 admin.disable-signup_help: Letiltja a regisztráció lehetőségét.
 admin.require-login: Bejelentkezés szükséges
 admin.require-login_help: Csak bejelentkezett felhasználók láthatják a gisteket.
-admin.disable-login: Bejelentkezés űrlap letiltása
-admin.disable-login_help: Letiltja a bejelentkezés űrlapon keresztüli bejelentkezéseket, OAuth szolgáltatókat ajánlva helyette.
+admin.disable-login: Bejelentkezési űrlap letiltása
+admin.disable-login_help: Letiltja a bejelentkezési űrlapon keresztüli bejelentkezéseket, OAuth szolgáltatókat ajánlva helyette.
 admin.disable-gravatar: Gravatar kikapcsolása
-admin.disable-gravatar_help: Tiltsd le a Gravatar-t mint profilkép szolgáltató.
-admin.allow-gists-without-login:
-admin.allow-gists-without-login_help:
+admin.disable-gravatar_help: Letiltja a Gravatar használatát profilkép szolgáltatóként.
+admin.api-enabled: REST API engedélyezése (/api)
+admin.api-enabled_help: Programozott hozzáférést biztosít a gistekhez és a felhasználói adatokhoz személyes hozzáférési tokenekkel.
+admin.allow-gists-without-login: Gistek közvetlen elérése bejelentkezés nélkül
+admin.allow-gists-without-login_help: Az egyes gistek bejelentkezés nélkül is megtekinthetők és letölthetők, a gistek böngészéséhez azonban bejelentkezés szükséges.
 admin.users.delete_confirm: Biztosan törlöd ezt a felhasználót?
 
 admin.gists.title: Cím
@@ -193,60 +363,98 @@ admin.gists.private: Privát ?
 admin.gists.nb-files: Fájlok száma
 admin.gists.nb-likes: Kedv. száma
 admin.gists.delete_confirm: Biztosan törlöd a gistet?
-gist.new.preview: ''
-gist.new.create-a-new-gist: ''
-gist.edit.edit-gist: ''
-gist.list.all-liked-by: ''
-gist.list.all-forked-by: ''
-gist.list.all-from: ''
-gist.forks.for: ''
-gist.likes.for: ''
-gist.revision-of: ''
-error.page-not-found: ''
-error.bad-request: ''
-error.signup-disabled: ''
-error.signup-disabled-form: ''
-error.login-disabled-form: ''
-error.complete-oauth-login: ''
-error.oauth-unsupported: ''
-error.cannot-bind-data: ''
-error.invalid-number: ''
-error.invalid-character-unescaped: ''
-admin.invitations: ''
-admin.invitations.create: ''
-admin.invitations.help: ''
-admin.invitations.max_uses: ''
-admin.invitations.expires_at: ''
-admin.invitations.code: ''
-admin.invitations.copy_link: ''
-admin.invitations.uses: ''
-admin.invitations.expired: ''
-flash.admin.user-deleted: ''
-flash.admin.gist-deleted: ''
-flash.admin.invitation-created: ''
-flash.admin.invitation-deleted: ''
-flash.auth.username-exists: ''
-flash.auth.invalid-credentials: ''
-flash.auth.account-linked-oauth: ''
-flash.auth.account-unlinked-oauth: ''
-flash.auth.user-sshkeys-not-retrievable: ''
-flash.auth.user-sshkeys-not-created: ''
-flash.auth.must-be-logged-in: ''
-flash.gist.visibility-changed: ''
-flash.gist.deleted: ''
-flash.gist.fork-own-gist: ''
-flash.gist.forked: ''
-flash.user.email-updated: ''
-flash.user.invalid-ssh-key: ''
-flash.user.ssh-key-added: ''
-flash.user.ssh-key-deleted: ''
-flash.user.password-updated: ''
-flash.user.username-updated: ''
-validation.is-too-long: ''
-validation.should-not-be-empty: ''
-validation.should-not-include-sub-directory: ''
-validation.should-only-contain-alphanumeric-characters: ''
-validation.should-only-contain-alphanumeric-characters-and-dashes: ''
-validation.not-enough: ''
-validation.invalid: ''
-html.title.admin-panel: ''
+gist.new.preview: Előnézet
+gist.new.create-a-new-gist: Új gist létrehozása
+gist.new.topics: Témák (szóközzel elválasztva)
+gist.new.drop-files: Húzd ide a fájlokat, vagy kattints a feltöltéshez
+gist.new.any-file-type: Bármilyen fájltípus feltölthető
+gist.new.expire: Lejárat
+gist.new.expire-never: Soha
+gist.new.expire-1hour: 1 óra után
+gist.new.expire-12hours: 12 óra után
+gist.new.expire-1day: 1 nap után
+gist.new.expire-7days: 7 nap után
+gist.new.expire-15days: 15 nap után
+gist.new.expire-custom: Egyéni dátum
+gist.edit.edit-gist: '%s szerkesztése'
+gist.list.all-liked-by: '%s által kedvelt összes gist'
+gist.list.all-forked-by: '%s által forkolt összes gist'
+gist.list.all-from: '%s összes gistje'
+gist.list.topic-results-topic: 'Összes gist a következő témában: %s'
+gist.list.topic-results: 'Összes gist a következő témában:'
+gist.forks.for: '%s forkjai'
+gist.likes.for: '%s kedvelései'
+gist.revision-of: '%s revíziói'
+error.page-not-found: Az oldal nem található
+error.bad-request: Hibás kérés
+error.signup-disabled: A regisztráció le van tiltva
+error.signup-disabled-form: A regisztrációs űrlapon keresztüli regisztráció le van tiltva
+error.username-change-disabled: A felhasználóneveket a hitelesítési proxy kezeli
+error.login-disabled-form: A bejelentkezési űrlapon keresztüli bejelentkezés le van tiltva
+error.complete-oauth-login: 'Nem sikerült befejezni a felhasználó hitelesítését: %s'
+error.oauth-unsupported: Nem támogatott OAuth2 szolgáltató
+error.cannot-bind-data: Az adatok feldolgozása nem sikerült
+error.invalid-number: Érvénytelen szám
+error.invalid-character-unescaped: Érvénytelen, nem dekódolható karakter
+error.not-in-mfa-session: A felhasználó nincs MFA munkamenetben
+error.git-mfa-use-token: Ennél a fióknál be van kapcsolva a többfaktoros hitelesítés. A jelszavad helyett használj hozzáférési tokent.
+error.no-file-uploaded: Nincs feltöltött fájl
+error.file-upload-disabled: A fájlfeltöltés le van tiltva
+error.cannot-open-file: A feltöltött fájl nem nyitható meg
+error.gist-form-too-large: A gist űrlap mérete meghaladja a kérésekre vonatkozó 10 MB-os korlátot
+error.comments-disabled: A hozzászólások le vannak tiltva
+admin.invitations: Meghívók
+admin.invitations.create: Meghívó létrehozása
+admin.invitations.help: A meghívókkal akkor is létre lehet hozni fiókot, ha a regisztráció le van tiltva.
+admin.invitations.max_uses: Max. felhasználások száma
+admin.invitations.expires_at: Lejárat
+admin.invitations.code: Kód
+admin.invitations.copy_link: Link másolása
+admin.invitations.uses: Felhasználások
+admin.invitations.expired: Lejárt
+admin.invitations.delete_confirm: Biztosan törlöd ezt a meghívót?
+flash.admin.user-deleted: Felhasználó törölve
+flash.admin.gist-deleted: Gist törölve
+flash.admin.invitation-created: Meghívó létrehozva
+flash.admin.invitation-deleted: Meghívó törölve
+flash.auth.username-exists: A felhasználónév már foglalt
+flash.auth.invalid-credentials: Hibás bejelentkezési adatok
+flash.auth.account-linked-oauth: '%s fiók összekötve'
+flash.auth.account-unlinked-oauth: '%s fiók leválasztva'
+flash.auth.user-sshkeys-not-retrievable: Nem sikerült importálni az SSH kulcsokat a szolgáltatótól. A fiókod létrejött, de lehet, hogy kézzel kell hozzáadnod az SSH kulcsaidat.
+flash.auth.user-sshkeys-not-created: Nem sikerült létrehozni az SSH kulcsot
+flash.auth.must-be-logged-in: A gistek eléréséhez be kell jelentkezned
+flash.auth.passkey-registred: 'Azonosítókulcs regisztrálva: %s'
+flash.auth.passkey-deleted: Azonosítókulcs törölve
+flash.auth.oauth-session-expired: Az OAuth2 munkamenet lejárt, próbáld újra
+flash.auth.oauth-already-linked: '%s fiókod már egy másik felhasználóhoz van kötve'
+flash.auth.oauth-unlink-only-login-method: Ez a fiók nem választható le, mert ez az egyetlen bejelentkezési módod
+flash.gist.visibility-changed: Gist láthatósága módosítva
+flash.gist.archived: Gist archiválva
+flash.gist.unarchived: Gist archiválása visszavonva
+flash.gist.deleted: Gist törölve
+flash.gist.updated: Gist frissítve
+flash.gist.fork-own-gist: Saját gistet nem lehet forkolni
+flash.gist.forked: Gist forkolva
+flash.gist.comment-deleted: Hozzászólás törölve
+flash.user.email-updated: Email frissítve
+flash.user.avatar-updated: Profilkép frissítve
+flash.user.avatar-deleted: Profilkép eltávolítva
+flash.user.avatar-invalid: 'Érvénytelen képfájl, az engedélyezett formátumok: PNG, JPEG, GIF és WebP'
+flash.user.avatar-too-large: A képfájl túl nagy, a maximális méret 5 MB
+flash.user.invalid-ssh-key: Érvénytelen SSH kulcs
+flash.user.ssh-key-added: SSH kulcs hozzáadva
+flash.user.ssh-key-deleted: SSH kulcs törölve
+flash.user.password-updated: Jelszó frissítve
+flash.user.username-updated: Felhasználónév frissítve
+validation.is-too-long: 'A következő mező túl hosszú: %s'
+validation.should-not-be-empty: 'A következő mező nem lehet üres: %s'
+validation.should-not-include-sub-directory: 'A következő mező nem tartalmazhat alkönyvtárat: %s'
+validation.should-only-contain-alphanumeric-characters: 'A következő mező csak alfanumerikus karaktereket tartalmazhat: %s'
+validation.should-only-contain-alphanumeric-characters-and-dashes: 'A következő mező csak alfanumerikus karaktereket és kötőjeleket tartalmazhat: %s'
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: 'A következő mező csak alfanumerikus karaktereket, kötőjeleket és aláhúzásjeleket tartalmazhat: %s'
+validation.not-enough: Nincs elég %s
+validation.invalid: Érvénytelen %s
+validation.invalid-gist-topics: 'Érvénytelen gist témák: betűvel vagy számmal kell kezdődniük, legfeljebb 50 karakterből állhatnak, és tartalmazhatnak kötőjelet'
+validation.invalid-expiration-date: 'Érvénytelen lejárati dátum: érvényes, jövőbeli dátumot kell megadni'
+html.title.admin-panel: Admin felület

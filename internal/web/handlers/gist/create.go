@@ -123,27 +123,48 @@ func ProcessCreate(ctx *context.Context) error {
 	}
 	ctx.SetData("dto", dto)
 
-	err = ctx.Validate(dto)
-	if err != nil {
-		ctx.AddFlash(validator.ValidationMessages(&err, ctx.GetData("locale").(*i18n.Locale)), "error")
+	// formError shows the form again, with the submitted values and the error
+	formError := func(message string) error {
+		ctx.AddFlash(message, "error")
 		if isCreate {
 			return ctx.HtmlWithCode(400, "create.html")
-		} else {
-			files, _, err := gist.Files("HEAD", false)
-			if err != nil {
-				return ctx.ErrorRes(500, "Error fetching files", err)
-			}
-			ctx.SetData("files", files)
-			return ctx.HtmlWithCode(400, "edit.html")
+		}
+		files, _, err := gist.Files("HEAD", false)
+		if err != nil {
+			return ctx.ErrorRes(500, "Error fetching files", err)
+		}
+		ctx.SetData("files", files)
+		return ctx.HtmlWithCode(400, "edit.html")
+	}
+
+	err = ctx.Validate(dto)
+	if err != nil {
+		return formError(validator.ValidationMessages(&err, ctx.GetData("locale").(*i18n.Locale)))
+	}
+
+	// The legacy editor still edits files and metadata in one form. The new
+	// editor omits this marker because metadata has its own settings page.
+	editMetadata := !isCreate && ctx.FormValue("_edit_metadata") == "1"
+	if isCreate || editMetadata {
+		var gistID uint
+		if !isCreate {
+			gistID = gist.ID
+		}
+		taken, err := db.GistURLTaken(ctx.User.ID, dto.URL, gistID)
+		if err != nil {
+			return ctx.ErrorRes(500, "Error checking the gist URL", err)
+		}
+		if taken {
+			return formError(ctx.Tr("validation.gist-url-taken"))
 		}
 	}
 
+	var previousURL string
 	if isCreate {
 		gist = dto.ToGist()
 		gist.ExpiresAt = dto.ExpiresAtTimestamp()
-	} else if ctx.FormValue("_edit_metadata") == "1" {
-		// The legacy editor still edits files and metadata in one form. The new
-		// editor omits this marker because metadata has its own settings page.
+	} else if editMetadata {
+		previousURL = gist.URL
 		gist = dto.ToExistingGist(gist)
 	}
 
@@ -179,10 +200,21 @@ func ProcessCreate(ctx *context.Context) error {
 
 	if isCreate {
 		if err = gist.Create(); err != nil {
+			if db.IsUniqueConstraintViolation(err) {
+				// Another gist of the user took the URL since the check
+				gist.DeleteRepository()
+				return formError(ctx.Tr("validation.gist-url-taken"))
+			}
 			return ctx.ErrorRes(500, "Error creating the gist", err)
 		}
 	} else {
 		if err = gist.Update(); err != nil {
+			if editMetadata && db.IsUniqueConstraintViolation(err) {
+				// Another gist of the user took the URL since the check. The
+				// files are committed, but not the metadata.
+				gist.URL = previousURL
+				return formError(ctx.Tr("validation.gist-url-taken"))
+			}
 			return ctx.ErrorRes(500, "Error updating the gist", err)
 		}
 	}

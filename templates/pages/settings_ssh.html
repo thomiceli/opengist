@@ -49,7 +49,7 @@
                         {{ $.csrfHtml }}
                         <input type="hidden" name="_method" value="DELETE" />
                         <button type="submit" class="btn-sm bg-destructive text-white hover:bg-destructive/90"
-                                _="on click if not window.confirm('{{ $.locale.Tr "settings.delete-ssh-key-confirm" }}') halt the event">{{ $.locale.Tr "settings.delete-ssh-key" }}</button>
+                                data-confirm="{{ $.locale.Tr "settings.delete-ssh-key-confirm" }}" _="on click if not window.confirm(my @data-confirm) halt the event">{{ $.locale.Tr "settings.delete-ssh-key" }}</button>
                     </form>
                 </div>
             </section>

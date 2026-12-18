@@ -489,6 +489,26 @@ func TestOIDCLoginPKCE(t *testing.T) {
 		require.Equal(t, http.StatusOK, resp.StatusCode)
 		require.Equal(t, "/-/settings", resp.Request.URL.Path, "the login through the provider must be kept")
 	})
+
+	t.Run("proxy authentication disables registration", func(t *testing.T) {
+		require.NoError(t, db.UpdateSetting(db.SettingDisableSignup, "0"))
+		invitation := &db.Invitation{ExpiresAt: time.Now().Add(time.Hour).Unix(), NbMax: 1}
+		require.NoError(t, invitation.Create())
+
+		resp, _, client := login(t, invitation.Code, nil)
+		_ = resp.Body.Close()
+		require.Equal(t, "/oauth/register", resp.Request.URL.Path)
+
+		config.C.ProxyAuthUserHeader = "X-Auth-Request-User"
+		defer func() { config.C.ProxyAuthUserHeader = "" }()
+
+		assertRegistrationDenied(t, client, "proxied")
+
+		// an invitation does not allow it either
+		resp, _, _ = login(t, invitation.Code, nil)
+		_ = resp.Body.Close()
+		require.Equal(t, "/-/login", resp.Request.URL.Path)
+	})
 }
 
 // crossSiteNavigation holds the fetch metadata headers a browser sends when a

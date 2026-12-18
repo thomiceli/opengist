@@ -27,6 +27,11 @@ type GistFileInput struct {
 //     filename. PATCH: nil = no change.
 //   - Visibility  - Opengist extension. CREATE: nil = defaults to public.
 //     PATCH: nil = no change.
+//   - URL         - custom URL of the gist, which the responses' slug_url
+//     then holds instead of the UUID. CREATE: nil treated as empty (no
+//     custom URL). PATCH: nil = no change, "" removes the custom URL.
+//   - Topics      - CREATE: nil treated as empty. PATCH: nil = no change,
+//     otherwise replaces all the topics ([] removes them).
 //   - Files       - CREATE: keys define filenames; entries with nil
 //     content are skipped. PATCH: keys must match existing filenames;
 //     null entry (or empty content+filename) deletes; unknown key with
@@ -41,6 +46,8 @@ type GistInput struct {
 	Files       map[string]*GistFileInput `json:"files,omitempty"`
 	Title       *string                   `json:"title,omitempty"`
 	Visibility  *string                   `json:"visibility,omitempty"`
+	URL         *string                   `json:"url,omitempty"`
+	Topics      *[]string                 `json:"topics,omitempty"`
 	Expire      *string                   `json:"expire,omitempty"`
 	ExpiresAt   *string                   `json:"expires_at,omitempty"`
 }

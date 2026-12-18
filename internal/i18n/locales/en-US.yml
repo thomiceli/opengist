@@ -317,6 +317,7 @@ error.page-not-found: Page not found
 error.bad-request: Bad request
 error.signup-disabled: Signing up is disabled
 error.signup-disabled-form: Signing up via registration form is disabled
+error.username-change-disabled: Usernames are managed by the authentication proxy
 error.login-disabled-form: Logging in via login form is disabled
 error.complete-oauth-login: "Cannot complete user auth: %s"
 error.oauth-unsupported: Unsupported OAuth2 provider
@@ -465,5 +466,6 @@ validation.not-enough: Not enough %s
 validation.invalid: Invalid %s
 validation.invalid-gist-topics: Invalid gist topics, they must start with a letter or number, consist of 50 characters or less, and can include hyphens
 validation.invalid-expiration-date: Invalid expiration date, it must be a valid date in the future
+validation.gist-url-taken: This URL is already used by another of your gists
 
 html.title.admin-panel: Admin panel

@@ -1,0 +1,42 @@
+{{- if .Values.httpRoute.enabled -}}
+{{- /* Fail fast: a route without parentRefs attaches to no Gateway and serves nothing */}}
+{{- if not .Values.httpRoute.parentRefs }}
+  {{- fail "httpRoute.enabled=true requires httpRoute.parentRefs (the Gateway(s) to attach the route to)" }}
+{{- end }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "opengist.fullname" . }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "opengist.labels" . | nindent 4 }}
+    {{- if .Values.httpRoute.labels }}
+    {{- toYaml .Values.httpRoute.labels  | nindent 4 }}
+    {{- end }}
+  {{- with .Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    - backendRefs:
+      - name: {{ include "opengist.fullname" $ }}-http
+        port: {{ .Values.service.http.port }}
+        group: ''
+        kind: Service
+        weight: 1
+      {{- with .Values.httpRoute.filters }}
+      filters:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.httpRoute.timeouts }}
+      timeouts:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

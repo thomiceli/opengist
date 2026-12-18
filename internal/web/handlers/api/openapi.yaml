@@ -93,6 +93,9 @@ paths:
         Files are provided as an object keyed by filename. Entries without a
         `content` value are dropped; at least one file with content is required.
         When `title` is omitted it is derived from the first filename.
+
+        `url` sets a custom URL for the gist; one already used by another gist
+        of the caller is rejected with `422`.
       requestBody:
         required: true
         content:
@@ -261,9 +264,13 @@ paths:
         **Required scope:** `gist:write`
 
         Updates a gist owned by the authenticated caller. Only fields present in
-        the body are changed; omitted fields are left untouched, and at least
-        one of `title`,
-        `description`, `visibility` or `files` must be supplied.
+        the body are changed and validated; omitted fields are left untouched,
+        and at least one of `title`, `description`, `visibility`, `url`,
+        `topics` or `files` must be supplied.
+
+        `url` sets the gist's custom URL and `""` removes it; `topics` replaces
+        all the gist's topics and `[]` removes them. A `url` already used by
+        another gist of the caller is rejected with `422`.
 
         Each entry in `files` is keyed by the current filename and may:
 
@@ -735,7 +742,8 @@ paths:
         body are changed.
 
         The username goes through the same rules as the web settings page
-        (max 24 characters, alphanumeric and dashes, not a reserved word). The
+        (max 24 characters, alphanumeric and dashes, not a reserved word), and
+        cannot be changed when proxy authentication is enabled (403). The
         email is lowercased server-side and the gravatar hash recomputed.
       requestBody:
         required: true
@@ -1034,7 +1042,11 @@ components:
         file contents; fetch the gist detail or raw files for those.
       properties:
         id: { type: string }
-        slug_url: { type: string }
+        slug_url:
+          type: string
+          description: >-
+            Identifier of the gist in its links (`html_url`, clone URLs): its
+            custom URL, or its UUID (`id`) when it has none.
         owner: { $ref: "#/components/schemas/SimpleUser" }
         title: { type: string }
         html_url: { type: string, format: uri }
@@ -1175,6 +1187,22 @@ components:
         title:
           type: string
           description: Optional; derived from the first filename when omitted.
+        url:
+          type: string
+          description: >-
+            Optional custom URL of the gist, used in its links (and returned as
+            `slug_url`) instead of its UUID: at most 32 letters (a-z, A-Z),
+            digits or dashes. Surrounding whitespace is trimmed. Omitted or
+            empty, the gist has no custom URL. A URL already used by another
+            gist of the caller, compared case-insensitively, is rejected with
+            `422`.
+        topics:
+          type: array
+          items: { type: string }
+          description: >-
+            Optional topics of the gist: at most 10, each made of letters,
+            digits and dashes, without whitespace, and at most 50 bytes long
+            (UTF-8). A repeated topic is kept once.
         description: { type: string }
         visibility:
           type: string
@@ -1213,14 +1241,33 @@ components:
     GistUpdateRequest:
       type: object
       description: |
-        Request body for updating a gist. Every field is optional; supply at
-        least one of `title`, `description`, `visibility` or `files`.
+        Request body for updating a gist. Every field is optional, and an
+        omitted field keeps its current value; supply at least one of `title`,
+        `description`, `visibility`, `url`, `topics` or `files`. Only the
+        fields supplied are validated.
       properties:
         title: { type: string }
         description: { type: string }
         visibility:
           type: string
           enum: [public, unlisted, private]
+        url:
+          type: string
+          description: >-
+            New custom URL of the gist, used in its links (and returned as
+            `slug_url`) instead of its UUID: at most 32 letters (a-z, A-Z),
+            digits or dashes. Surrounding whitespace is trimmed. An empty
+            string removes the custom URL, so the gist is identified by its
+            UUID again. A URL already used by another gist of the caller,
+            compared case-insensitively, is rejected with `422`.
+        topics:
+          type: array
+          items: { type: string }
+          description: >-
+            New topics of the gist, replacing all the current ones: at most 10,
+            each made of letters, digits and dashes, without whitespace, and at
+            most 50 bytes long (UTF-8). A repeated topic is kept once. An empty
+            array removes the topics.
         files:
           type: object
           description: Files keyed by their current filename.

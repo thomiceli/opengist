@@ -57,6 +57,7 @@ func (s *Server) registerMiddlewares() {
 	}))
 	s.echo.Pre(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		LogURI: true, LogStatus: true, LogMethod: true,
+		HandleError: true, // log the real status of error responses, not the default 200
 		LogValuesFunc: func(ctx echo.Context, v middleware.RequestLoggerValues) error {
 			log.Info().Str("uri", v.URI).Int("status", v.Status).Str("method", v.Method).
 				Str("ip", ctx.RealIP()).TimeDiff("duration", time.Now(), v.StartTime).
@@ -67,6 +68,7 @@ func (s *Server) registerMiddlewares() {
 	s.echo.Use(middleware.Recover())
 	s.echo.Use(middleware.Secure())
 	s.echo.Use(Middleware(sessionInit).toEcho())
+	s.echo.Use(Middleware(proxyAuth).toEcho())
 	s.echo.Use(Middleware(gistFormSize).toEcho())
 	s.echo.Use(middleware.CSRFWithConfig(middleware.CSRFConfig{
 		TokenLookup:    "form:_csrf,header:X-CSRF-Token",
@@ -95,7 +97,18 @@ func (s *Server) registerMiddlewares() {
 
 }
 
+// errorHandledKey marks a request whose error was already handled: the request
+// logger hands errors to the error handler (HandleError) so that it logs the
+// status the client got, then still returns them, and Echo calls the error
+// handler again for any error that leaves the middleware chain.
+const errorHandledKey = "errorHandled"
+
 func (s *Server) errorHandler(err error, ctx echo.Context) {
+	if ctx.Get(errorHandledKey) != nil {
+		return
+	}
+	ctx.Set(errorHandledKey, true)
+
 	data, _ := ctx.Request().Context().Value(context.DataKeyStr).(echo.Map)
 	if data == nil {
 		data = echo.Map{}
@@ -391,6 +404,60 @@ func sessionInit(next Handler) Handler {
 		ctx.SetData("userLogged", nil)
 		return next(ctx)
 	}
+}
+
+// proxyAuth logs in the user named by a trusted reverse proxy (see
+// auth.TryProxyAuthentication). The proxy header takes precedence over the
+// session, and is not stored in it, so that switching accounts at the proxy
+// switches them here too. /api keeps to its own token authentication, as it is
+// not protected against CSRF, and /assets is skipped so that a rejected user
+// still gets a styled error page.
+//
+// The header vouches for the proxy cookie, which browsers send according to the
+// SameSite attribute the proxy chose, so requests from other sites get what the
+// SameSite=Lax session cookie would: following a link to Opengist is
+// authenticated, but not e.g. a <script> tag loading the embed of a private gist.
+func proxyAuth(next Handler) Handler {
+	return func(ctx *context.Context) error {
+		path := ctx.Request().URL.Path
+		if !auth.ProxyAuthEnabled() || strings.HasPrefix(path, "/api/") || strings.HasPrefix(path, "/assets/") ||
+			isCrossSiteSubrequest(ctx.Request()) {
+			return next(ctx)
+		}
+
+		user, err := auth.TryProxyAuthentication(ctx.Request(), ctx.GetData("DisableSignup") != true)
+		if err != nil {
+			if errors.Is(err, auth.ErrProxyAuthSignupDisabled) {
+				return ctx.ErrorRes(403, ctx.Tr("error.signup-disabled"), nil)
+			}
+			var authErr auth.AuthError
+			if errors.As(err, &authErr) {
+				return ctx.ErrorRes(403, authErr.Error(), nil)
+			}
+			return ctx.ErrorRes(500, "Cannot authenticate user from proxy", err)
+		}
+
+		if user != nil {
+			ctx.User = user
+			ctx.SetData("userLogged", user)
+			ctx.SetData("currentStyle", user.GetStyle())
+		}
+		return next(ctx)
+	}
+}
+
+// isCrossSiteSubrequest reports whether a browser sent the request for another
+// site, other than to load a whole page from Opengist with a safe method: the
+// requests a SameSite=Lax cookie is left out of. Browsers too old to send Fetch
+// Metadata headers are not detected.
+func isCrossSiteSubrequest(r *http.Request) bool {
+	if r.Header.Get("Sec-Fetch-Site") != "cross-site" {
+		return false
+	}
+	topLevelNavigation := r.Header.Get("Sec-Fetch-Mode") == "navigate" &&
+		r.Header.Get("Sec-Fetch-Dest") == "document" &&
+		(r.Method == http.MethodGet || r.Method == http.MethodHead)
+	return !topLevelNavigation
 }
 
 // newCSPNonce returns a fresh random nonce for the Content-Security-Policy of

@@ -193,6 +193,32 @@ func TestUpdateGist_DescriptionChange(t *testing.T) {
 	require.Equal(t, "public", resp.Visibility)
 }
 
+// storedTopics reads the gist's topics from the database.
+func storedTopics(t *testing.T, g *db.Gist) []string {
+	topics, err := g.GetTopics()
+	require.NoError(t, err)
+	return topics
+}
+
+// TestUpdateGist_KeepsTopics - a PATCH without `topics` keeps the gist's
+// topics, here set from the web form, and GET returns them.
+func TestUpdateGist_KeepsTopics(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	_, g, _, _ := s.CreateGist(t, "0") // topics "hello opengist"
+	want := []string{"hello", "opengist"}
+	require.ElementsMatch(t, want, storedTopics(t, g))
+
+	var resp fullGist
+	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+g.Uuid, tok, `{"title": "new-title"}`, &resp, 200)
+	require.ElementsMatch(t, want, resp.Topics)
+	require.ElementsMatch(t, want, storedTopics(t, g), "a PATCH of title must keep the topics")
+
+	var got fullGist
+	s.APIRequestUnmarshal(t, "GET", "/api/gists/"+g.Uuid, tok, nil, &got, 200)
+	require.ElementsMatch(t, want, got.Topics)
+	require.Equal(t, "new-title", got.Title)
+}
+
 // TestUpdateGist_NoAccess mirrors TestDeleteGist_NoAccess for the PATCH
 // endpoint: anonymous → 401; authenticated non-owner gets 403 for
 // public/unlisted gists (visible via GET so a 403 is honest) and 404 for

@@ -151,7 +151,7 @@ func GetGist(user string, gistUuid string) (*Gist, error) {
 
 func GetGistByUUID(uuid string) (*Gist, error) {
 	gist := new(Gist)
-	err := db.Preload("User").Preload("Forked.User").Where("uuid = ?", uuid).First(gist).Error
+	err := db.Preload("User").Preload("Forked.User").Preload("Topics").Where("uuid = ?", uuid).First(gist).Error
 	return gist, err
 }
 

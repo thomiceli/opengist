@@ -3,6 +3,7 @@ package v1_test
 import (
 	"encoding/json"
 	"io"
+	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -208,6 +209,9 @@ func TestUpdateGist_KeepsTopics(t *testing.T) {
 	want := []string{"hello", "opengist"}
 	require.ElementsMatch(t, want, storedTopics(t, g))
 
+	s.APIRequest(t, "PATCH", "/api/gists/"+g.Uuid, tok, `{"url": "kept-topics"}`, 200)
+	require.ElementsMatch(t, want, storedTopics(t, g), "a PATCH of url must keep the topics")
+
 	var resp fullGist
 	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+g.Uuid, tok, `{"title": "new-title"}`, &resp, 200)
 	require.ElementsMatch(t, want, resp.Topics)
@@ -216,6 +220,7 @@ func TestUpdateGist_KeepsTopics(t *testing.T) {
 	var got fullGist
 	s.APIRequestUnmarshal(t, "GET", "/api/gists/"+g.Uuid, tok, nil, &got, 200)
 	require.ElementsMatch(t, want, got.Topics)
+	require.Equal(t, "kept-topics", got.SlugUrl)
 	require.Equal(t, "new-title", got.Title)
 }
 
@@ -241,7 +246,7 @@ func TestUpdateGist_NoAccess(t *testing.T) {
 
 	// Minimal valid body - satisfies the "at least one field must be set"
 	// guard so a 422 doesn't pre-empt the access-control check we're after.
-	body := `{"description": "hacked"}`
+	body := `{"description": "hacked", "url": "hacked", "topics": ["hacked"]}`
 
 	cases := []struct {
 		name string
@@ -263,12 +268,16 @@ func TestUpdateGist_NoAccess(t *testing.T) {
 		})
 	}
 
-	// Reload each gist from the DB - descriptions must NOT have been touched.
+	// Reload each gist from the DB - nothing must have been touched.
 	for _, want := range []*db.Gist{gPub, gUnl, gPriv} {
 		got, err := db.GetGistByUUID(want.Uuid)
 		require.NoError(t, err)
 		require.NotEqual(t, "hacked", got.Description,
 			"failed PATCH attempt mutated description on gist %s", want.Uuid)
+		require.NotEqual(t, "hacked", got.URL,
+			"failed PATCH attempt mutated url on gist %s", want.Uuid)
+		require.NotContains(t, storedTopics(t, got), "hacked",
+			"failed PATCH attempt mutated topics on gist %s", want.Uuid)
 	}
 }
 
@@ -626,12 +635,16 @@ func TestCreateGist(t *testing.T) {
 	}
 }
 
-func TestCreateGist_SlugURLAndTopics(t *testing.T) {
+// TestCreateGist_URLAndTopics - `url` sets the custom URL, trimmed like the web
+// form's, which slug_url and html_url then use, and `topics` sets the topics.
+// The limits are the web form's: a 32-character URL and 10 topics, one of them
+// 50 characters long, are accepted (see invalidURLAndTopics for one more).
+func TestCreateGist_URLAndTopics(t *testing.T) {
 	s, tok := setupCreateGist(t)
 
 	body := map[string]interface{}{
 		"title":      "URL and Topics",
-		"slug_url":   "my-test-gist",
+		"url":        "  my-test-gist  ",
 		"topics":     []string{"go", "api", "testing"},
 		"visibility": "public",
 		"files": fileMap{
@@ -645,29 +658,278 @@ func TestCreateGist_SlugURLAndTopics(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &got))
 
 	require.Equal(t, "my-test-gist", got.SlugUrl)
+	require.True(t, strings.HasSuffix(got.HTMLUrl, "/thomas/my-test-gist"), "html_url: %s", got.HTMLUrl)
 	require.ElementsMatch(t, []string{"go", "api", "testing"}, got.Topics)
+
+	saved, err := db.GetGistByUUID(got.ID)
+	require.NoError(t, err)
+	require.Equal(t, "my-test-gist", saved.URL)
+	require.ElementsMatch(t, []string{"go", "api", "testing"}, storedTopics(t, saved))
+
+	customURL := strings.Repeat("u", 32)
+	topics := []string{strings.Repeat("t", 50), "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10"}
+	id := createGistViaAPI(t, s, tok, map[string]interface{}{
+		"url":    customURL,
+		"topics": topics,
+		"files":  fileMap{"a.txt": {"content": "a"}},
+	})
+	saved, err = db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Equal(t, customURL, saved.URL)
+	require.ElementsMatch(t, topics, storedTopics(t, saved))
 }
 
+// invalidFieldCase is a request body holding one value the web form refuses.
+type invalidFieldCase struct {
+	name string
+	body map[string]interface{}
+}
+
+// invalidURLAndTopics are `url` and `topics` values the web form refuses.
+// Topics are checked one by one: joined with spaces, "foo bar" would pass as
+// two topics and an empty topic would vanish.
+var invalidURLAndTopics = []invalidFieldCase{
+	{"URLWithUnderscore", map[string]interface{}{"url": "my_notes"}},
+	{"URLWithSpace", map[string]interface{}{"url": "my notes"}},
+	{"URLTooLong", map[string]interface{}{"url": strings.Repeat("u", 33)}},
+	{"EmptyTopic", map[string]interface{}{"topics": []string{"go", ""}}},
+	{"TopicWithSpace", map[string]interface{}{"topics": []string{"foo bar"}}},
+	{"TopicWithSurroundingSpace", map[string]interface{}{"topics": []string{" go"}}},
+	{"TopicWithTab", map[string]interface{}{"topics": []string{"foo\tbar"}}},
+	// Both halves are short enough, the whole doesn't fit the varchar(50)
+	// column on postgres and mysql.
+	{"LongTopicWithSpace", map[string]interface{}{"topics": []string{strings.Repeat("a", 30) + " " + strings.Repeat("b", 30)}}},
+	{"TopicTooLong", map[string]interface{}{"topics": []string{strings.Repeat("t", 51)}}},
+	{"TooManyTopics", map[string]interface{}{"topics": []string{"t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11"}}},
+	{"TopicWithInvalidCharacter", map[string]interface{}{"topics": []string{"c++"}}},
+}
+
+// TestCreateGist_InvalidURLAndTopics - a custom URL or topics the web form
+// would refuse get a 422, and no gist is created.
+func TestCreateGist_InvalidURLAndTopics(t *testing.T) {
+	s, tok := setupCreateGist(t)
+
+	for _, c := range invalidURLAndTopics {
+		t.Run(c.name, func(t *testing.T) {
+			body := map[string]interface{}{"files": fileMap{"a.txt": {"content": "a"}}}
+			maps.Copy(body, c.body)
+			s.APIRequest(t, "POST", "/api/gists", tok, body, 422)
+		})
+	}
+
+	count, err := db.CountAll(db.Gist{})
+	require.NoError(t, err)
+	require.Zero(t, count, "no gist must have been created")
+}
+
+// gistWithURL is a create body for a gist with the given custom URL.
+func gistWithURL(customURL string) map[string]interface{} {
+	return map[string]interface{}{
+		"url":   customURL,
+		"files": fileMap{"a.txt": {"content": "a"}},
+	}
+}
+
+// TestCreateGist_URLTaken - a custom URL already used by another gist of the
+// caller, in any case, gets a 422: the links of the new gist would open the
+// other one. Another user can use the same URL.
+func TestCreateGist_URLTaken(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	createGistViaAPI(t, s, tok, gistWithURL("taken-url"))
+
+	s.APIRequest(t, "POST", "/api/gists", tok, gistWithURL("Taken-URL"), 422)
+	count, err := db.CountAll(db.Gist{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), count, "the second gist must not have been created")
+
+	s.Register(t, "other")
+	otherTok := apiTokenFor(t, s, "other", db.ReadWritePermission)
+	id := createGistViaAPI(t, s, otherTok, gistWithURL("taken-url"))
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Equal(t, "taken-url", g.URL)
+}
+
+// TestUpdateGist_URLAndTopics - the owner sets the custom URL and topics of a
+// gist of any visibility. The URL is trimmed, a repeated topic is kept once,
+// and the other fields are left alone.
 func TestUpdateGist_URLAndTopics(t *testing.T) {
 	s, tok := setupCreateGist(t)
 
+	for _, visibility := range []string{"public", "unlisted", "private"} {
+		t.Run(visibility, func(t *testing.T) {
+			id := createGistViaAPI(t, s, tok, map[string]interface{}{
+				"title":       "seed-title",
+				"description": "seed-description",
+				"visibility":  visibility,
+				"files":       fileMap{"a.txt": {"content": "seed"}},
+			})
+			customURL := "my-" + visibility + "-gist"
+
+			var resp fullGist
+			s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+id, tok,
+				`{
+					"url": " `+customURL+` ",
+					"topics": ["go", "api", "go"]
+				}`, &resp, 200)
+
+			require.Equal(t, customURL, resp.SlugUrl)
+			require.True(t, strings.HasSuffix(resp.HTMLUrl, "/thomas/"+customURL), "html_url: %s", resp.HTMLUrl)
+			require.ElementsMatch(t, []string{"go", "api"}, resp.Topics)
+
+			// Existing fields remain unchanged.
+			require.Equal(t, "seed-title", resp.Title)
+			require.Equal(t, "seed-description", resp.Description)
+			require.Equal(t, visibility, resp.Visibility)
+
+			g, err := db.GetGistByUUID(id)
+			require.NoError(t, err)
+			require.Equal(t, customURL, g.URL)
+			require.ElementsMatch(t, []string{"go", "api"}, storedTopics(t, g))
+		})
+	}
+}
+
+// TestUpdateGist_InvalidFields - a PATCH setting a value the web form would
+// refuse gets a 422 and leaves the gist as it was: url and topics as on
+// create, and title and description, checked even when `files` is absent.
+func TestUpdateGist_InvalidFields(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	id := createGistViaAPI(t, s, tok, map[string]interface{}{
+		"title":       "seed-title",
+		"description": "seed-description",
+		"url":         "seed-url",
+		"topics":      []string{"seed"},
+		"files":       fileMap{"a.txt": {"content": "seed"}},
+	})
+
+	cases := append(slices.Clone(invalidURLAndTopics),
+		invalidFieldCase{"TitleTooLong", map[string]interface{}{"title": strings.Repeat("a", 251)}},
+		invalidFieldCase{"DescriptionTooLong", map[string]interface{}{"description": strings.Repeat("a", 1001)}},
+	)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, c.body, 422)
+		})
+	}
+
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Equal(t, "seed-title", g.Title)
+	require.Equal(t, "seed-description", g.Description)
+	require.Equal(t, "seed-url", g.URL)
+	require.Equal(t, []string{"seed"}, storedTopics(t, g))
+}
+
+// TestUpdateGist_ValidatesOnlyPresentFields - a PATCH validates the fields it
+// sets, not the stored ones. Push-to-create stores the pushed name as the URL
+// without validating it (e.g. my_notes): such a gist can still be edited, but
+// a PATCH can't set such a URL.
+func TestUpdateGist_ValidatesOnlyPresentFields(t *testing.T) {
+	s, tok := setupCreateGist(t)
 	id := createSeedGist(t, s, tok)
 
-	// Set URL and topics.
-	_, raw := s.APIRequest(t, "PATCH", "/api/gists/"+id, tok,
-		`{
-			"slug_url": "my-gist-url",
-			"topics": ["go", "api", "opengist"]
-		}`, 200)
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+	g.URL = "my_notes"
+	require.NoError(t, g.UpdateNoTimestamps())
 
-	var resp types.Gist
-	require.NoError(t, json.Unmarshal(raw, &resp), "response: %s", string(raw))
+	var resp fullGist
+	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+id, tok, `{"title": "new-title"}`, &resp, 200)
+	require.Equal(t, "new-title", resp.Title)
+	require.Equal(t, "my_notes", resp.SlugUrl)
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"files": {"a.txt": {"content": "v2"}}}`, 200)
 
-	require.Equal(t, "my-gist-url", resp.SlugUrl)
-	require.Equal(t, []string{"go", "api", "opengist"}, resp.Topics)
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"url": "my_notes"}`, 422)
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"title": "other-title", "url": "my notes"}`, 422)
 
-	// Existing fields remain unchanged.
-	require.Equal(t, "seed-title", resp.Title)
-	require.Equal(t, "seed-description", resp.Description)
-	require.Equal(t, "public", resp.Visibility)
+	g, err = db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Equal(t, "my_notes", g.URL)
+	require.Equal(t, "new-title", g.Title)
+}
+
+// TestUpdateGist_ClearURLAndTopics - `"url": ""` removes the custom URL, so
+// the gist is identified by its UUID again, and `"topics": []` removes the
+// topics. Each leaves the other alone.
+func TestUpdateGist_ClearURLAndTopics(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	id := createGistViaAPI(t, s, tok, map[string]interface{}{
+		"url":    "to-clear",
+		"topics": []string{"go", "api"},
+		"files":  fileMap{"a.txt": {"content": "a"}},
+	})
+
+	var resp fullGist
+	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+id, tok, `{"url": ""}`, &resp, 200)
+	require.Equal(t, id, resp.SlugUrl)
+	require.ElementsMatch(t, []string{"go", "api"}, resp.Topics)
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Empty(t, g.URL)
+	require.ElementsMatch(t, []string{"go", "api"}, storedTopics(t, g))
+
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"url": "to-clear"}`, 200)
+	resp = fullGist{}
+	s.APIRequestUnmarshal(t, "PATCH", "/api/gists/"+id, tok, `{"topics": []}`, &resp, 200)
+	require.Empty(t, resp.Topics)
+	require.Equal(t, "to-clear", resp.SlugUrl)
+	g, err = db.GetGistByUUID(id)
+	require.NoError(t, err)
+	require.Empty(t, storedTopics(t, g))
+	require.Equal(t, "to-clear", g.URL)
+}
+
+// TestUpdateGist_URLTaken - a PATCH to a custom URL already used by another
+// gist of the caller, in any case, gets a 422 and changes nothing. The gist's
+// own URL, in any case, and a URL used by another user are accepted.
+func TestUpdateGist_URLTaken(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	first := createGistViaAPI(t, s, tok, gistWithURL("taken-url"))
+	second := createGistViaAPI(t, s, tok, gistWithURL("second-url"))
+
+	s.APIRequest(t, "PATCH", "/api/gists/"+second, tok, `{"url": "TAKEN-url", "title": "x"}`, 422)
+	g, err := db.GetGistByUUID(second)
+	require.NoError(t, err)
+	require.Equal(t, "second-url", g.URL)
+	require.NotEqual(t, "x", g.Title)
+
+	s.APIRequest(t, "PATCH", "/api/gists/"+first, tok, `{"url": "taken-url"}`, 200)
+	s.APIRequest(t, "PATCH", "/api/gists/"+first, tok, `{"url": "Taken-Url"}`, 200)
+
+	s.Register(t, "other")
+	otherTok := apiTokenFor(t, s, "other", db.ReadWritePermission)
+	other := createGistViaAPI(t, s, otherTok, gistWithURL("other-url"))
+	s.APIRequest(t, "PATCH", "/api/gists/"+other, otherTok, `{"url": "taken-url"}`, 200)
+	g, err = db.GetGistByUUID(other)
+	require.NoError(t, err)
+	require.Equal(t, "taken-url", g.URL)
+}
+
+// TestUpdateGist_TopicsUpdateSearch - topics set or cleared through PATCH
+// reach the search index.
+func TestUpdateGist_TopicsUpdateSearch(t *testing.T) {
+	s, tok := setupCreateGist(t)
+	id := createSeedGist(t, s, tok)
+	g, err := db.GetGistByUUID(id)
+	require.NoError(t, err)
+
+	// Indexing runs in the background: wait for the gist's creation to be
+	// indexed, so that it can't overwrite the PATCH's entry.
+	require.Eventually(t, func() bool { return anonymousIndexHasGist(g) }, 10*time.Second, 50*time.Millisecond)
+
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"topics": ["searchable"]}`, 200)
+	require.Eventually(t, func() bool { return indexHasTopic(g, "searchable") }, 10*time.Second, 50*time.Millisecond,
+		"the index entry must carry the new topic")
+
+	s.APIRequest(t, "PATCH", "/api/gists/"+id, tok, `{"topics": []}`, 200)
+	require.Eventually(t, func() bool { return !indexHasTopic(g, "searchable") }, 10*time.Second, 50*time.Millisecond,
+		"the index entry must lose the cleared topic")
+}
+
+// indexHasTopic reports whether an anonymous search of the index for topic
+// returns g.
+func indexHasTopic(g *db.Gist, topic string) bool {
+	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Topic: topic}, 0, 1)
+	return err == nil && slices.Contains(ids, g.ID)
 }

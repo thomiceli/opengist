@@ -1321,3 +1321,17 @@ func (gist *Gist) RemoveFromIndex() {
 		}
 	}()
 }
+
+// GistURLTaken reports whether another gist of the user already uses url as
+// its custom URL. Custom URLs are compared case-insensitively, like gist
+// lookups. excludeGistID skips the gist being edited (0 when creating one).
+func GistURLTaken(userID uint, url string, excludeGistID uint) (bool, error) {
+	if url == "" {
+		return false, nil
+	}
+	var count int64
+	err := db.Model(&Gist{}).
+		Where("user_id = ? AND url_normalized = ? AND id <> ?", userID, strings.ToLower(url), excludeGistID).
+		Count(&count).Error
+	return count > 0, err
+}

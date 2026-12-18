@@ -352,6 +352,22 @@ func TestOIDCLoginPKCE(t *testing.T) {
 		createdUser, err := db.GetUserByUsername("subreg")
 		require.NoError(t, err)
 		require.Equal(t, t.Name()+"-subpath-reg", createdUser.OIDCID)
+
+		// Proxy authentication rejection from allowOauthSignup during callback.
+		config.C.ProxyAuthUserHeader = "X-Auth-Request-User"
+		t.Cleanup(func() { config.C.ProxyAuthUserHeader = "" })
+		m.QueueUser(&oidcUser{MockUser: &mockoidc.MockUser{
+			Subject:           t.Name() + "-subpath-proxy",
+			Email:             "subproxy@example.com",
+			PreferredUsername: "subproxy",
+			EmailVerified:     true,
+		}})
+		lastRedirect = ""
+		resp, err = proxyClient.Get(base + "/oauth/openid-connect")
+		require.NoError(t, err)
+		_ = resp.Body.Close()
+		require.Equal(t, config.C.ExternalUrl+"/-/login", lastRedirect)
+		require.Equal(t, "/-/login", resp.Request.URL.Path)
 	})
 
 	// A user who is still logged in and signs in through the provider again

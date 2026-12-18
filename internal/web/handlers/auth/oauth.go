@@ -25,7 +25,7 @@ func allowOauthSignup(ctx *context.Context) (*db.Invitation, bool, error) {
 	// would take over the account of a proxy user who has not logged in yet
 	if auth.ProxyAuthEnabled() {
 		ctx.AddFlash(ctx.Tr("error.signup-disabled"), "error")
-		return nil, false, ctx.Redirect(302, "/-/login")
+		return nil, false, ctx.RedirectTo("/-/login")
 	}
 
 	invitationID, ok := ctx.GetSession().Values[oauthInvitationSessionKey].(uint)

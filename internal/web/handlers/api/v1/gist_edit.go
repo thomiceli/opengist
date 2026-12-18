@@ -288,19 +288,20 @@ func UpdateGist(ctx *context.Context) error {
 		g.Topics = gistTopics(meta.Topics)
 	}
 
-	// Save the metadata before committing the files, so that a PATCH refused
-	// here, on a custom URL another request took since the check, leaves the
-	// gist as it was. UpdatePreviewAndCount then counts the committed files.
-	if err := g.Update(); err != nil {
-		if db.IsUniqueConstraintViolation(err) {
-			return ctx.ErrorJson(422, urlTakenMessage, nil)
-		}
-		return ctx.ErrorJson(500, "failed to update gist", err)
-	}
 	if len(req.Files) > 0 {
+		g.NbFiles = len(files)
 		if err := g.AddAndCommitFiles(&files); err != nil {
 			return ctx.ErrorJson(500, "failed to commit files", err)
 		}
+	}
+
+	if err := g.Update(); err != nil {
+		// Another request took the custom URL since the check. Without files,
+		// the request changed nothing: answer as for a taken URL
+		if len(req.Files) == 0 && db.IsUniqueConstraintViolation(err) {
+			return ctx.ErrorJson(422, urlTakenMessage, nil)
+		}
+		return ctx.ErrorJson(500, "failed to update gist", err)
 	}
 	g.UpdateLanguages()
 	_ = g.UpdatePreviewAndCount(true)

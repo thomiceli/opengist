@@ -1266,7 +1266,8 @@ func (gist *Gist) ToIndexedGist() (*index.Gist, error) {
 		if !file.MimeType.CanBeEdited() {
 			continue
 		}
-		wholeContent += file.Content
+		// So do invalid bytes in text files, such as Latin-1 or UTF-16 ones
+		wholeContent += strings.ToValidUTF8(file.Content, "\uFFFD")
 		if !strings.HasSuffix(wholeContent, "\n") {
 			wholeContent += "\n"
 		}

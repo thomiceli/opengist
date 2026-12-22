@@ -715,3 +715,25 @@ func TestIndexedGistSkipsBinaryFiles(t *testing.T) {
 	require.Equal(t, "nginx proxy_pass upstream\n", indexed.Content)
 	require.ElementsMatch(t, []string{".png", ".md"}, indexed.Extensions)
 }
+
+func TestIndexedGistReplacesInvalidUTF8(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	s.Register(t, "thomas")
+	s.Login(t, "thomas")
+
+	resp := s.Request(t, "POST", "/", url.Values{
+		"title":   {"Notes"},
+		"name":    {"latin1.txt", "setup.md"},
+		"content": {"Il va \xe0 Paris", "nginx proxy_pass upstream"},
+		"private": {"0"},
+	}, 302)
+	parts := strings.Split(strings.TrimPrefix(resp.Header.Get("Location"), "/"), "/")
+	gist, err := db.GetGist(parts[0], parts[1])
+	require.NoError(t, err)
+
+	indexed, err := gist.ToIndexedGist()
+	require.NoError(t, err)
+	require.Equal(t, "Il va \uFFFD Paris\nnginx proxy_pass upstream\n", indexed.Content)
+}

@@ -2,6 +2,9 @@ package db
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/rs/zerolog/log"
 	"gorm.io/gorm"
@@ -37,6 +40,7 @@ func applyAllMigrations(dbType databaseType) error {
 		{2, []databaseType{SQLite}, v2_lowercaseEmails},
 		{3, nil, v3_normalizedColumns},
 		{4, nil, v4_gistCommentsCount},
+		{5, nil, v5_uniqueGistURLs},
 	}
 
 	for _, m := range migrations {
@@ -137,4 +141,133 @@ func v3_normalizedColumns(tx *gorm.DB) error {
 func v4_gistCommentsCount(tx *gorm.DB) error {
 	return tx.Model(&Gist{}).Where("nb_comments IS NULL").
 		UpdateColumn("nb_comments", 0).Error
+}
+
+// Make the custom URLs unique per user, compared on their lowercased form as
+// GetGist does, and enforce it with gistURLIndex. It can run again: MySQL
+// commits the renames before creating the index.
+func v5_uniqueGistURLs(tx *gorm.DB) error {
+	// url_normalized is NULL without a custom URL instead of empty, and the URL
+	// lowercased by Go otherwise, as BeforeSave and GetGist do
+	if err := tx.Model(&Gist{}).
+		Where("(url = '' OR url IS NULL) AND url_normalized IS NOT NULL").
+		UpdateColumn("url_normalized", nil).Error; err != nil {
+		return err
+	}
+	var withURL []Gist
+	if err := tx.Select("id", "user_id", "url", "url_normalized").
+		Where("url <> '' AND url IS NOT NULL").
+		Order("id").Find(&withURL).Error; err != nil {
+		return err
+	}
+	var tooLong []Gist
+	for _, gist := range withURL {
+		normalized := strings.ToLower(gist.URL)
+		if utf8.RuneCountInString(normalized) > MaxIndexedGistURLLength {
+			tooLong = append(tooLong, gist)
+		}
+		if gist.URLNormalized != nil && *gist.URLNormalized == normalized {
+			continue
+		}
+		if err := tx.Model(&Gist{}).Where("id = ?", gist.ID).
+			UpdateColumn("url_normalized", normalized).Error; err != nil {
+			return err
+		}
+	}
+
+	// A gist created by a push takes the pushed name as its URL, whatever its
+	// length. The index can't hold the longer ones, and creating it would fail,
+	// so they get the first free <url>-<n> too.
+	for _, gist := range tooLong {
+		if err := renameGistURL(tx, gist.ID, gist.UserID, gist.URL); err != nil {
+			return err
+		}
+	}
+
+	// The oldest gist of each set of duplicates keeps its URL, and the others
+	// get the first free <url>-<n>. The database groups them as the index will
+	// compare them (MySQL collations also ignore accents).
+	var duplicates []struct {
+		UserID        uint
+		URLNormalized string
+	}
+	if err := tx.Model(&Gist{}).Select("user_id, url_normalized").
+		Where("url_normalized IS NOT NULL").
+		Group("user_id, url_normalized").Having("COUNT(*) > 1").
+		Order("user_id, url_normalized").
+		Find(&duplicates).Error; err != nil {
+		return err
+	}
+	for _, duplicate := range duplicates {
+		var gists []Gist
+		if err := tx.Select("id", "url").
+			Where("user_id = ? AND url_normalized = ?", duplicate.UserID, duplicate.URLNormalized).
+			Order("id").Find(&gists).Error; err != nil {
+			return err
+		}
+		for i := 1; i < len(gists); i++ {
+			if err := renameGistURL(tx, gists[i].ID, duplicate.UserID, gists[i].URL); err != nil {
+				return err
+			}
+		}
+	}
+
+	return ensureGistURLIndex(tx)
+}
+
+// renameGistURL gives a gist the first free <url>-<n> of its user
+func renameGistURL(tx *gorm.DB, gistID, userID uint, url string) error {
+	free, err := freeGistURL(tx, userID, url)
+	if err != nil {
+		return err
+	}
+	return tx.Model(&Gist{}).Where("id = ?", gistID).
+		UpdateColumns(map[string]interface{}{"url": free, "url_normalized": strings.ToLower(free)}).Error
+}
+
+// freeGistURL returns url followed by the first -<n> that no gist of the user
+// uses, trimming url so that the result fits the 32 characters of a custom URL
+func freeGistURL(tx *gorm.DB, userID uint, url string) (string, error) {
+	for n := 1; ; n++ {
+		suffix := "-" + strconv.Itoa(n)
+		base := []rune(url)
+		candidate := string(base[:min(len(base), 32-len(suffix))]) + suffix
+
+		var count int64
+		if err := tx.Model(&Gist{}).
+			Where("user_id = ? AND url_normalized = ?", userID, strings.ToLower(candidate)).
+			Count(&count).Error; err != nil {
+			return "", err
+		}
+		if count == 0 {
+			return candidate, nil
+		}
+	}
+}
+
+// gistURLIndex makes the custom URLs unique per user. It indexes the
+// lowercased URL, which is NULL for any number of gists without one. It isn't
+// declared in the Gist model, as AutoMigrate would create it on startup before
+// v5_uniqueGistURLs renames the duplicates of an existing instance.
+const gistURLIndex = "idx_gists_user_url_normalized"
+
+// MaxIndexedGistURLLength is the length, in characters, of the longest custom
+// URL gistURLIndex holds on every database: MySQL indexes that prefix of the
+// column, and Postgres refuses index entries over about 2.7 KB. Only a gist
+// created by a push can get a URL longer than the 32 characters the forms and
+// the API accept.
+const MaxIndexedGistURLLength = 191
+
+// ensureGistURLIndex creates gistURLIndex if it's missing
+func ensureGistURLIndex(tx *gorm.DB) error {
+	if tx.Migrator().HasIndex(&Gist{}, gistURLIndex) {
+		return nil
+	}
+	column := "url_normalized"
+	if DatabaseInfo.Type == MySQL {
+		// url_normalized is a longtext column, which MySQL only indexes on a
+		// prefix, sized as GORM sizes the indexed strings
+		column = fmt.Sprintf("url_normalized(%d)", MaxIndexedGistURLLength)
+	}
+	return tx.Exec("CREATE UNIQUE INDEX " + gistURLIndex + " ON gists (user_id, " + column + ")").Error
 }

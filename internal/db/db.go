@@ -174,6 +174,13 @@ func Setup(dbUri string) error {
 		return err
 	}
 
+	// A gists table recreated after v5_uniqueGistURLs lacks its index: dropped by
+	// TruncateDatabase in tests, or by a table rebuild of AutoMigrate on SQLite.
+	// Without it, only the handlers' checks keep the custom URLs unique.
+	if err := ensureGistURLIndex(db); err != nil {
+		log.Error().Err(err).Msg("Cannot create the unique index on the gists custom URLs")
+	}
+
 	// Default admin setting values
 	return initAdminSettings(map[string]string{
 		SettingDisableSignup:          "0",

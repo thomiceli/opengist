@@ -73,7 +73,7 @@ type Gist struct {
 	Uuid            string
 	Title           string
 	URL             string
-	URLNormalized   string
+	URLNormalized   *string // lowercased URL, NULL without one; unique per user (gistURLIndex)
 	Preview         string
 	PreviewFilename string
 	PreviewMimeType string
@@ -106,7 +106,13 @@ type Like struct {
 }
 
 func (gist *Gist) BeforeSave(_ *gorm.DB) error {
-	gist.URLNormalized = strings.ToLower(gist.URL)
+	// NULL without a custom URL, as the unique index on (user_id,
+	// url_normalized) allows any number of NULLs per user
+	gist.URLNormalized = nil
+	if gist.URL != "" {
+		normalized := strings.ToLower(gist.URL)
+		gist.URLNormalized = &normalized
+	}
 	return nil
 }
 
@@ -130,8 +136,9 @@ func GetGist(user string, gistUuid string) (*Gist, error) {
 	gist := new(Gist)
 	gistUuid = strings.ToLower(gistUuid)
 
-	// url_normalized is empty when a gist has no custom URL, and must not match
-	// an empty identifier (or a blank one, as MySQL can ignore trailing spaces)
+	// url_normalized is NULL when a gist has no custom URL (empty before
+	// v5_uniqueGistURLs), and must not match an empty identifier (or a blank
+	// one, as MySQL can ignore trailing spaces)
 	query := "gists.uuid = ? OR (gists.url_normalized <> '' AND gists.url_normalized = ?)"
 	args := []interface{}{gistUuid, gistUuid}
 	// Only hex input reaches LIKE, so it can't carry the % or _ wildcards
@@ -151,7 +158,7 @@ func GetGist(user string, gistUuid string) (*Gist, error) {
 
 func GetGistByUUID(uuid string) (*Gist, error) {
 	gist := new(Gist)
-	err := db.Preload("User").Preload("Forked.User").Where("uuid = ?", uuid).First(gist).Error
+	err := db.Preload("User").Preload("Forked.User").Preload("Topics").Where("uuid = ?", uuid).First(gist).Error
 	return gist, err
 }
 
@@ -640,13 +647,17 @@ func (gist *Gist) CreateForked() error {
 }
 
 func (gist *Gist) Update() error {
-	// reset the topics
-	err := db.Model(&GistTopic{}).Where("gist_id = ?", gist.ID).Delete(&GistTopic{}).Error
-	if err != nil {
-		return err
-	}
+	// In one transaction, so that the topics are kept if the save fails (on a
+	// custom URL already used by another gist of the user)
+	return db.Transaction(func(tx *gorm.DB) error {
+		// reset the topics
+		err := tx.Model(&GistTopic{}).Where("gist_id = ?", gist.ID).Delete(&GistTopic{}).Error
+		if err != nil {
+			return err
+		}
 
-	return db.Omit("forked_id").Save(&gist).Error
+		return tx.Omit("forked_id").Save(&gist).Error
+	})
 }
 
 func (gist *Gist) UpdateNoTimestamps() error {
@@ -1320,4 +1331,18 @@ func (gist *Gist) RemoveFromIndex() {
 			log.Error().Err(err).Msgf("Error remove gist %d from index", gist.ID)
 		}
 	}()
+}
+
+// GistURLTaken reports whether another gist of the user already uses url as
+// its custom URL. Custom URLs are compared case-insensitively, like gist
+// lookups. excludeGistID skips the gist being edited (0 when creating one).
+func GistURLTaken(userID uint, url string, excludeGistID uint) (bool, error) {
+	if url == "" {
+		return false, nil
+	}
+	var count int64
+	err := db.Model(&Gist{}).
+		Where("user_id = ? AND url_normalized = ? AND id <> ?", userID, strings.ToLower(url), excludeGistID).
+		Count(&count).Error
+	return count > 0, err
 }

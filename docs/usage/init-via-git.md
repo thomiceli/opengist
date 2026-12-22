@@ -26,6 +26,7 @@ git push -u origin master
 - The username must match your authenticated username
 - URL format: `http://opengist.url/username/custom-url`
 - The custom URL becomes your gist's identifier and title
+- The custom URL can't be longer than 191 characters
 - `.git` suffix is automatically removed if present
 
 ### Option B: Init endpoint

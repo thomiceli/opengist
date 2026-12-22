@@ -177,3 +177,40 @@ func TestLegacyEditorUpdatesMetadata(t *testing.T) {
 	require.Equal(t, "Updated description", updated.Description)
 	require.ElementsMatch(t, []string{"legacy", "compatibility"}, updated.TopicsSlice())
 }
+
+// TestLegacyEditorURLTaken - the legacy editor can't give a gist the custom URL
+// of another gist of the user, and then saves nothing
+func TestLegacyEditorURLTaken(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	s.Register(t, "thomas")
+	s.Login(t, "thomas")
+	s.Request(t, "POST", "/", url.Values{
+		"name":    {"file.txt"},
+		"content": {"hello world"},
+		"url":     {"first"},
+	}, 302)
+	_, _, username, identifier := s.CreateGist(t, "0")
+
+	s.Login(t, "thomas")
+	s.Request(t, "POST", "/"+username+"/"+identifier+"/edit", url.Values{
+		"_edit_metadata": {"1"},
+		"title":          {"Changed"},
+		"url":            {"FIRST"},
+		"topics":         {"changed"},
+		"name":           {"file.txt"},
+		"content":        {"changed content"},
+	}, 400)
+	flashes, _ := s.ContextData("flashErrors")
+	require.Equal(t, []interface{}{"This URL is already used by another of your gists"}, flashes)
+
+	gist, err := db.GetGist(username, identifier)
+	require.NoError(t, err)
+	require.Empty(t, gist.URL)
+	require.Equal(t, "Test", gist.Title)
+	require.ElementsMatch(t, []string{"hello", "opengist"}, gist.TopicsSlice())
+	file, err := gist.File("HEAD", "file.txt", false)
+	require.NoError(t, err)
+	require.Equal(t, "hello world", file.Content)
+}

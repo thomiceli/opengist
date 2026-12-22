@@ -155,7 +155,7 @@ func searchListsGist(t *testing.T, s *webtest.Server, g *db.Gist) bool {
 // anonymousIndexHasGist reports whether an anonymous query on the search index
 // returns g.
 func anonymousIndexHasGist(g *db.Gist) bool {
-	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Username: g.User.Username}, 0, 1)
+	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Username: g.User.Username}, 0, 1, 10)
 	return err == nil && slices.Contains(ids, g.ID)
 }
 
@@ -950,6 +950,6 @@ func TestUpdateGist_TopicsUpdateSearch(t *testing.T) {
 // indexHasTopic reports whether an anonymous search of the index for topic
 // returns g.
 func indexHasTopic(g *db.Gist, topic string) bool {
-	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Topic: topic}, 0, 1)
+	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Topic: topic}, 0, 1, 10)
 	return err == nil && slices.Contains(ids, g.ID)
 }

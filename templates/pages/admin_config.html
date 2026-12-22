@@ -27,6 +27,7 @@
                     {{ template "admin_config_row" (dict "k" "MeiliSearch Host" "v" .c.MeiliHost) }}
                     {{ template "admin_config_defined" (dict "k" "MeiliSearch API Key" "v" .c.MeiliAPIKey) }}
                     {{ template "admin_config_row" (dict "k" "Git default branch" "v" .c.GitDefaultBranch) }}
+                    {{ template "admin_config_row" (dict "k" "Pagination per page" "v" .c.PaginationPerPage) }}
                 </dl>
 
                 {{ template "admin_config_section" (dict "title" "HTTP") }}

@@ -76,17 +76,17 @@ func TestSearchPaginationWithHiddenGists(t *testing.T) {
 	// Indexing runs in the background.
 	metadata := index.SearchGistMetadata{Username: "thomas"}
 	require.Eventually(t, func() bool {
-		_, nbHits, _, err := index.SearchGists(metadata, 0, 1)
+		_, nbHits, _, err := index.SearchGists(metadata, 0, 1, 10)
 		return err == nil && nbHits == 22
 	}, 10*time.Second, 50*time.Millisecond)
 
 	// Each page from the index ends with the first gist of the next page, if
 	// there is one.
-	page1, _, _, err := index.SearchGists(metadata, 0, 1)
+	page1, _, _, err := index.SearchGists(metadata, 0, 1, 10)
 	require.NoError(t, err)
-	page2, _, _, err := index.SearchGists(metadata, 0, 2)
+	page2, _, _, err := index.SearchGists(metadata, 0, 2, 10)
 	require.NoError(t, err)
-	page3, _, _, err := index.SearchGists(metadata, 0, 3)
+	page3, _, _, err := index.SearchGists(metadata, 0, 3, 10)
 	require.NoError(t, err)
 	require.Len(t, page1, 11)
 	require.Len(t, page2, 11)
@@ -144,6 +144,6 @@ func searchListsGist(t *testing.T, s *webtest.Server, gist *db.Gist) bool {
 // anonymousIndexHasGist reports whether an anonymous query on the search index
 // returns gist.
 func anonymousIndexHasGist(gist *db.Gist) bool {
-	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Username: gist.User.Username}, 0, 1)
+	ids, _, _, err := index.SearchGists(index.SearchGistMetadata{Username: gist.User.Username}, 0, 1, 10)
 	return err == nil && slices.Contains(ids, gist.ID)
 }

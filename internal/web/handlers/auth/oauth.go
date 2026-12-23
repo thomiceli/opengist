@@ -169,6 +169,22 @@ func OauthCallback(ctx *context.Context) error {
 	return ctx.RedirectTo("/")
 }
 
+// lockedOauthEmail returns the email sent by the provider when the new account
+// has to keep it: with disable-change-username-email, another one typed on the
+// registration form would stay for good. It returns an empty string when the
+// user fills in the email, including when the provider sent an invalid one,
+// which would otherwise prevent them from registering.
+func lockedOauthEmail(ctx *context.Context) string {
+	if !config.C.DisableChangeUsernameEmail {
+		return ""
+	}
+	email, _ := ctx.GetSession().Values["oauthEmail"].(string)
+	if err := validator.NewValidator().Var(email, "required,email"); err != nil {
+		return ""
+	}
+	return email
+}
+
 func OauthRegister(ctx *context.Context) error {
 	if _, allowed, err := allowOauthSignup(ctx); err != nil || !allowed {
 		return err
@@ -181,6 +197,7 @@ func OauthRegister(ctx *context.Context) error {
 	ctx.SetData("oauthProvider", config.C.OIDCProviderName)
 	ctx.SetData("oauthNickname", sess.Values["oauthNickname"])
 	ctx.SetData("oauthEmail", sess.Values["oauthEmail"])
+	ctx.SetData("oauthEmailLocked", lockedOauthEmail(ctx) != "")
 	ctx.SetData("oauthAvatarURL", sess.Values["oauthAvatarURL"])
 
 	return ctx.Html("oauth_register.html")
@@ -208,6 +225,7 @@ func ProcessOauthRegister(ctx *context.Context) error {
 			ctx.SetData("oauthNickname", sess.Values["oauthNickname"])
 			ctx.SetData("oauthEmail", sess.Values["oauthEmail"])
 		}
+		ctx.SetData("oauthEmailLocked", lockedOauthEmail(ctx) != "")
 		ctx.SetData("oauthAvatarURL", sess.Values["oauthAvatarURL"])
 	}
 
@@ -215,6 +233,9 @@ func ProcessOauthRegister(ctx *context.Context) error {
 	dto := new(db.OAuthRegisterDTO)
 	if err := ctx.Bind(dto); err != nil {
 		return ctx.ErrorRes(400, ctx.Tr("error.cannot-bind-data"), err)
+	}
+	if email := lockedOauthEmail(ctx); email != "" {
+		dto.Email = email
 	}
 
 	if err := ctx.Validate(dto); err != nil {
@@ -238,7 +259,7 @@ func ProcessOauthRegister(ctx *context.Context) error {
 
 	userDB := &db.User{
 		Username: dto.Username,
-		Email:    dto.Email,
+		Email:    strings.ToLower(dto.Email),
 	}
 	if dto.Email != "" {
 		userDB.MD5Hash = fmt.Sprintf("%x", md5.Sum([]byte(strings.ToLower(strings.TrimSpace(dto.Email)))))

@@ -188,6 +188,7 @@ settings.avatar-help: Upload a custom avatar to override Gravatar
 settings.avatar-remove: Remove avatar
 settings.email: Email
 settings.email-help: Used for commits and Gravatar
+settings.email-set-once: Your email cannot be changed once it is set
 settings.email-set: Set email
 settings.link-accounts: Link accounts
 settings.link-github-account: Link GitHub account
@@ -318,6 +319,7 @@ error.bad-request: Bad request
 error.signup-disabled: Signing up is disabled
 error.signup-disabled-form: Signing up via registration form is disabled
 error.username-change-disabled: Usernames are managed by the authentication proxy
+error.username-email-change-disabled: Changing your username or email is disabled
 error.login-disabled-form: Logging in via login form is disabled
 error.complete-oauth-login: "Cannot complete user auth: %s"
 error.oauth-unsupported: Unsupported OAuth2 provider

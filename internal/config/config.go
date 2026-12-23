@@ -74,6 +74,8 @@ type config struct {
 
 	DisableComments bool `yaml:"disable-comments" env:"OG_DISABLE_COMMENTS"`
 
+	DisableChangeUsernameEmail bool `yaml:"disable-change-username-email" env:"OG_DISABLE_CHANGE_USERNAME_EMAIL"`
+
 	PaginationPerPage int `yaml:"pagination.per-page" env:"OG_PAGINATION_PER_PAGE"`
 
 	UnixSocketPermissions string `yaml:"unix-socket-permissions" env:"OG_UNIX_SOCKET_PERMISSIONS"`

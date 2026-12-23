@@ -234,6 +234,91 @@ func TestOIDCLoginPKCE(t *testing.T) {
 		require.Equal(t, uint(1), updatedInvitation.NbUsed)
 	})
 
+	// With disable-change-username-email, an email typed on the registration
+	// form would stay for good, so the one sent by the provider is kept.
+	t.Run("email sent by the provider", func(t *testing.T) {
+		require.NoError(t, db.UpdateSetting(db.SettingDisableSignup, "0"))
+		emailInput := regexp.MustCompile(`<input id="email"[^>]*>`)
+		csrfInput := regexp.MustCompile(`name="_csrf" value="([^"]+)"`)
+
+		for _, tc := range []struct {
+			name           string
+			username       string
+			changeDisabled bool
+			providerEmail  string
+			locked         bool
+			email          string
+		}{
+			{"can be replaced by default", "dave", false, "Dave@Example.com", false, "typed@example.com"},
+			{"is kept when changing it is disabled", "erin", true, "Erin@Example.com", true, "erin@example.com"},
+			{"can be filled in when missing", "frank", true, "", false, "typed@example.com"},
+			{"can be replaced when invalid", "grace", true, "grace", false, "typed@example.com"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				config.C.DisableChangeUsernameEmail = tc.changeDisabled
+				defer func() { config.C.DisableChangeUsernameEmail = false }()
+
+				// a dot is not allowed in an Opengist username, so it has to be
+				// edited before the account can be created
+				providerUsername := tc.username + ".doe"
+				m.QueueUser(&oidcUser{MockUser: &mockoidc.MockUser{
+					Subject:           tc.username + "-id",
+					Email:             tc.providerEmail,
+					PreferredUsername: providerUsername,
+					EmailVerified:     true,
+				}})
+				jar, err := cookiejar.New(nil)
+				require.NoError(t, err)
+				client := &http.Client{Jar: jar}
+
+				// readForm checks the registration form and returns its CSRF token
+				readForm := func(resp *http.Response) string {
+					t.Helper()
+					body, err := io.ReadAll(resp.Body)
+					require.NoError(t, err)
+					require.NoError(t, resp.Body.Close())
+					require.Equal(t, "/oauth/register", resp.Request.URL.Path)
+					input := emailInput.FindString(string(body))
+					require.NotEmpty(t, input, "could not find the email field in the registration form")
+					require.Equal(t, tc.locked, strings.Contains(input, " disabled "))
+					if tc.locked {
+						require.Contains(t, input, `value="`+tc.providerEmail+`"`)
+					}
+					csrf := csrfInput.FindStringSubmatch(string(body))
+					require.Len(t, csrf, 2, "could not find the CSRF token in the registration form")
+					return csrf[1]
+				}
+
+				resp, err := client.Get(base + "/oauth/openid-connect")
+				require.NoError(t, err)
+				csrf := readForm(resp)
+
+				register := func(username string) *http.Response {
+					t.Helper()
+					resp, err := client.PostForm(base+"/oauth/register", url.Values{
+						"username": {username},
+						"email":    {"Typed@Example.com"},
+						"_csrf":    {csrf},
+					})
+					require.NoError(t, err)
+					return resp
+				}
+
+				// the form shown again after a refused username is the same
+				csrf = readForm(register(providerUsername))
+
+				resp = register(tc.username)
+				require.NoError(t, resp.Body.Close())
+				require.Equal(t, "/", resp.Request.URL.Path, "registration did not complete")
+
+				user, err := db.GetUserByUsername(tc.username)
+				require.NoError(t, err)
+				require.Equal(t, tc.username+"-id", user.OIDCID)
+				require.Equal(t, tc.email, user.Email)
+			})
+		}
+	})
+
 	t.Run("error redirects keep ExternalUrl subpath", func(t *testing.T) {
 		prevExternalURL := config.C.ExternalUrl
 		config.C.ExternalUrl = base + "/subpath"

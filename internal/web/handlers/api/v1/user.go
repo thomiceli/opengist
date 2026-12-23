@@ -11,8 +11,10 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/thomiceli/opengist/internal/auth"
+	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
+	"github.com/thomiceli/opengist/internal/validator"
 	"github.com/thomiceli/opengist/internal/web/context"
 	"github.com/thomiceli/opengist/internal/web/handlers/api/v1/types"
 )
@@ -27,7 +29,7 @@ func GetUser(ctx *context.Context) error {
 // Updates the authenticated caller's username and/or email. Both fields are
 // optional - only fields present in the body are touched. Returns the
 // updated user on success (200), 422 on validation failures, 409 if the
-// requested username is taken.
+// requested username is taken, 403 if the instance does not allow the change.
 func UpdateUser(ctx *context.Context) error {
 	var req types.UpdateUserRequest
 	if err := ctx.Bind(&req); err != nil {
@@ -43,6 +45,9 @@ func UpdateUser(ctx *context.Context) error {
 		// See settings.UsernameProcess.
 		if auth.ProxyAuthEnabled() {
 			return ctx.ErrorJson(403, "username is managed by the authentication proxy", nil)
+		}
+		if config.C.DisableChangeUsernameEmail {
+			return ctx.ErrorJson(403, "changing the username is disabled", nil)
 		}
 
 		// Same validator the web settings page uses (max=24, alphanumdash,
@@ -70,6 +75,15 @@ func UpdateUser(ctx *context.Context) error {
 
 	if req.Email != nil {
 		email := strings.ToLower(strings.TrimSpace(*req.Email))
+		if email != strings.ToLower(user.Email) {
+			if !user.CanChangeEmail() {
+				return ctx.ErrorJson(403, "changing the email is disabled", nil)
+			}
+			// See settings.EmailProcess.
+			if config.C.DisableChangeUsernameEmail && validator.NewValidator().Var(email, "email") != nil {
+				return ctx.ErrorJson(422, "invalid email", nil)
+			}
+		}
 		user.Email = email
 		// Gravatar key: hash of the lowercased email (or a random value when
 		// no email is set, matching EmailProcess).

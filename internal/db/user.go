@@ -382,6 +382,14 @@ func (user *User) HasUploadedAvatar() bool {
 	return user.AvatarURL != "" && !strings.Contains(user.AvatarURL, "://")
 }
 
+// CanChangeEmail reports whether the user may set a new email. When
+// disable-change-username-email is on, only an account without an email can:
+// LDAP and the registration form create accounts without one, and nobody else
+// can fill it in for the user.
+func (user *User) CanChangeEmail() bool {
+	return !config.C.DisableChangeUsernameEmail || user.Email == ""
+}
+
 // -- DTO -- //
 
 type UserDTO struct {

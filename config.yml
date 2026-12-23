@@ -68,6 +68,10 @@ disable-file-upload: false
 # Disable comments on gists and hide existing ones (either `true` or `false`). Default: false
 disable-comments: false
 
+# Prevent users, including admins, from changing their username, and their email once it is set. When signing up with
+# OAuth, the email sent by the provider is kept (either `true` or `false`). Default: false
+disable-change-username-email: false
+
 # Number of items shown per page on paginated lists (gists, search results, users, revisions, forks, admin panel).
 # Must be between 1 and 100. Default: 10
 pagination.per-page: 10

@@ -19,8 +19,11 @@
 
             <div class="space-y-1.5">
                 <label for="email" class="text-sm font-medium">{{ .locale.Tr "settings.email" }}</label>
-                <input id="email" name="email" type="email" value="{{ .oauthEmail }}" class="input w-full" />
+                <input id="email" name="email" type="email" value="{{ .oauthEmail }}" {{ if .oauthEmailLocked }}disabled{{ end }} class="input w-full" />
                 <p class="text-muted-foreground text-xs">{{ .locale.Tr "settings.email-help" }}</p>
+                {{ if .c.DisableChangeUsernameEmail }}
+                <p class="text-muted-foreground text-xs">{{ .locale.Tr "settings.email-set-once" }}</p>
+                {{ end }}
             </div>
 
             <button type="submit" class="btn w-full">

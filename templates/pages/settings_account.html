@@ -58,7 +58,9 @@
         </form>
         {{ end }}
     </section>
+    {{ end }}
 
+    {{ if .userLogged.CanChangeEmail }}
     <!-- Email -->
     <section class="bg-card rounded-lg border">
         <div class="space-y-1 border-b px-4 py-3">
@@ -70,6 +72,9 @@
             <div class="space-y-1.5">
                 <label for="email" class="text-sm font-medium">{{ .locale.Tr "settings.email" }}</label>
                 <input id="email" name="email" type="email" value="{{ .userLogged.Email }}" autocomplete="off" class="input h-9 w-full max-w-sm" />
+                {{ if .c.DisableChangeUsernameEmail }}
+                <p class="text-muted-foreground text-xs">{{ .locale.Tr "settings.email-set-once" }}</p>
+                {{ end }}
             </div>
             <div class="flex">
                 <button type="submit" class="btn-sm">{{ .locale.Tr "settings.email-set" }}</button>

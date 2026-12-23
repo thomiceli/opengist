@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/thomiceli/opengist/internal/auth"
+	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/i18n"
@@ -17,6 +18,11 @@ import (
 
 func EmailProcess(ctx *context.Context) error {
 	user := ctx.User
+	if !user.CanChangeEmail() {
+		ctx.AddFlash(ctx.Tr("error.username-email-change-disabled"), "error")
+		return ctx.RedirectTo("/-/settings")
+	}
+
 	email := ctx.FormValue("email")
 	var hash string
 
@@ -55,6 +61,10 @@ func UsernameProcess(ctx *context.Context) error {
 	// new name at the proxy
 	if auth.ProxyAuthEnabled() {
 		ctx.AddFlash(ctx.Tr("error.username-change-disabled"), "error")
+		return ctx.RedirectTo("/-/settings")
+	}
+	if config.C.DisableChangeUsernameEmail {
+		ctx.AddFlash(ctx.Tr("error.username-email-change-disabled"), "error")
 		return ctx.RedirectTo("/-/settings")
 	}
 

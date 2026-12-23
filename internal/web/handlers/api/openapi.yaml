@@ -745,6 +745,10 @@ paths:
         (max 24 characters, alphanumeric and dashes, not a reserved word), and
         cannot be changed when proxy authentication is enabled (403). The
         email is lowercased server-side and the gravatar hash recomputed.
+
+        Changing either returns `403` when it is disabled on the instance
+        (`disable-change-username-email` configuration option), except to set
+        the email of an account that has none.
       requestBody:
         required: true
         content:

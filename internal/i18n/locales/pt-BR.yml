@@ -3,14 +3,21 @@ gist.unlisted: Não listado
 gist.private: Privado
 
 gist.header.like: Curtir
-gist.header.unlike: Não curtir
+gist.header.unlike: Descurtir
 gist.header.fork: Bifurcar
 gist.header.edit: Editar
+gist.header.edit-files: Editar arquivos
 gist.header.delete: Excluir
+gist.header.archive: Arquivar
+gist.header.unarchive: Desarquivar
+gist.header.archived: Arquivado
+gist.header.archived-help: Este gist está arquivado e agora é somente leitura.
 gist.header.forked-from: Bifurcado de
 gist.header.last-active: Última atividade
+gist.header.expires: Expira
 gist.header.select-tab: Selecionar aba
 gist.header.code: Código
+gist.header.more-actions: Mais ações
 gist.header.revisions: Revisões
 gist.header.revision: Revisão
 gist.header.clone-http: Clonar via %s
@@ -21,9 +28,14 @@ gist.header.download-zip: Baixar ZIP
 
 gist.raw: Bruto
 gist.file-truncated: Este arquivo foi truncado.
+gist.files-truncated: Nem todos os arquivos deste gist são exibidos. Clone ou baixe o gist para ver todos eles.
+gist.file-raw: Este arquivo não pode ser renderizado.
+gist.file-binary-edit: Este arquivo é binário.
 gist.watch-full-file: Ver arquivo completo.
 gist.file-not-valid: Este arquivo não é um arquivo CSV válido.
-gist.no-content: Sem conteúdo
+gist.no-content: Nenhum arquivo encontrado
+gist.preview-non-available: Pré-visualização indisponível
+gist.embed.view-all-files: Ver todos os arquivos
 
 gist.new.new_gist: Novo gist
 gist.new.title: Título
@@ -46,10 +58,36 @@ gist.edit.change-visibility: Alterar visibilidade
 gist.edit.delete: Excluir
 gist.edit.cancel: Cancelar
 gist.edit.save: Salvar
+gist.delete.confirm: Tem certeza de que deseja excluir este gist?
+
+gist.settings.visibility-help: Controle quem pode ver e encontrar este gist.
+gist.settings.archive-help: Os gists arquivados se tornam somente leitura. Você pode desarquivá-los a qualquer momento.
+gist.settings.danger-zone: Zona de perigo
+gist.settings.delete-gist: Excluir este gist
+gist.settings.delete-help: Depois de excluído, este gist e todas as suas revisões serão removidos permanentemente.
+
+gist.comments: Comentários
+gist.comments.comment: Comentar
+gist.comments.commented: comentou
+gist.comments.edited: editado
+gist.comments.owner: Proprietário
+gist.comments.edit: Editar comentário
+gist.comments.delete: Excluir comentário
+gist.comments.delete-confirm: Tem certeza de que deseja excluir este comentário?
+gist.comments.placeholder: Deixe um comentário
+gist.comments.markdown-help: Há suporte a Markdown.
+gist.comments.login: Faça login para deixar um comentário
+gist.comments.archived: Este gist está arquivado e não aceita novos comentários.
+gist.comments.view-more: Ver mais comentários
+gist.comments.no: Ainda não há comentários
+gist.comments.for: Comentários de %s
 
 gist.list.joined: Juntou-se
 gist.list.all: Todos os gists
+gist.list.recently-liked: Curtidos recentemente
+gist.list.recently-forked: Bifurcados recentemente
 gist.list.search-results: Resultados da busca
+gist.list.search-for: Resultados para
 gist.list.sort: Ordenar
 gist.list.sort-by-created: criado
 gist.list.sort-by-updated: atualizado
@@ -57,13 +95,26 @@ gist.list.order-by-asc: Menos recente
 gist.list.order-by-desc: Mais recente
 gist.list.select-tab: Selecionar aba
 gist.list.liked: Curtido
-gist.list.likes: curtidas
+gist.list.likes: Curtidas
 gist.list.forked: Bifurcado
 gist.list.forked-from: Bifurcado de
-gist.list.forks: bifurcações
+gist.list.forks: Bifurcações
+gist.list.comments: Comentários
 gist.list.files: arquivos
 gist.list.last-active: Última atividade
 gist.list.no-gists: Sem gists
+gist.list.topics: Tópicos
+gist.list.users: Usuários
+gist.list.no-topics: Nenhum tópico
+gist.list.topic: Tópico
+gist.list.gists: Gists
+
+explore.users.no-users: Nenhum usuário
+explore.users.search-placeholder: Buscar usuários
+explore.users.sort-username-asc: Nome de usuário (A → Z)
+explore.users.sort-username-desc: Nome de usuário (Z → A)
+explore.users.sort-joined-desc: Mais recentes
+explore.users.sort-joined-asc: Mais antigos
 
 gist.forks: Bifurcações
 gist.forks.view: Ver bifurcação
@@ -78,15 +129,19 @@ gist.revision.go-to-revision: Ir para a revisão
 gist.revision.file-created: arquivo criado
 gist.revision.file-deleted: arquivo excluído
 gist.revision.file-renamed: renomeado para
-gist.revision.diff-truncated: Diferença truncada porque é muito grande para ser exibida.
+gist.revision.diff-truncated: A diferença é muito grande para ser exibida.
 gist.revision.file-renamed-no-changes: Arquivo renomeado sem alterações
 gist.revision.empty-file: Arquivo vazio
+gist.revision.binary-file-changes: Alterações em arquivos binários não são exibidas
 gist.revision.no-changes: Sem alterações
 gist.revision.no-revisions: Não há revisões para mostrar
 
 settings: Configurações
+settings.avatar: Avatar
+settings.avatar-help: Envie um avatar personalizado para substituir o Gravatar
+settings.avatar-remove: Remover avatar
 settings.email: E-mail
-settings.email-help: Usado para confirmações e Gravatar
+settings.email-help: Usado para commits e Gravatar
 settings.email-set: Configurar e-mail
 settings.link-accounts: Vincular contas
 settings.link-github-account: Vincular conta do GitHub
@@ -96,7 +151,7 @@ settings.unlink-gitea-account: Desvincular conta do Gitea
 settings.delete-account: Excluir conta
 settings.delete-account-confirm: Tem certeza de que deseja excluir sua conta?
 settings.add-ssh-key: Adicionar chave SSH
-settings.add-ssh-key-help: Usado apenas para extrair/puxar gists usando Git via SSH
+settings.add-ssh-key-help: Usada apenas para fazer pull/push de gists com Git via SSH
 settings.add-ssh-key-title: Título
 settings.add-ssh-key-content: Chave
 settings.delete-ssh-key: Excluir
@@ -104,6 +159,7 @@ settings.delete-ssh-key-confirm: Confirmar exclusão da chave SSH
 settings.ssh-key-added-at: Adicionado
 settings.ssh-key-never-used: Nunca usado
 settings.ssh-key-last-used: Último uso
+settings.ssh-key-exists: A chave SSH já existe
 
 auth.signup-disabled: O administrador desabilitou o registro
 auth.login: Entrar
@@ -114,12 +170,56 @@ auth.password: Senha
 auth.register-instead: Registrar-se no lugar
 auth.login-instead: Entrar no lugar
 auth.oauth: Continuar com conta do %s
+auth.oauth.no-provider: Provedor de OAuth não encontrado
+auth.oauth.complete-registration: Conclua seu cadastro
+auth.oauth.complete-registration-button: Criar conta
+auth.oauth.signing-in-with: Entrando com %s
+auth.oauth.cancel: Cancelar
+auth.oauth.existing-account: Já tem uma conta?
+auth.oauth.already-have-account: Se você já tem uma conta no Opengist, faça login primeiro e vincule sua conta do %s nas suas configurações.
+auth.mfa: Autenticação multifator
+auth.mfa.passkey: Chave de acesso
+auth.mfa.passkeys: Chaves de acesso
+auth.mfa.use-passkey: Usar chave de acesso
+auth.mfa.bind-passkey: Vincular chave de acesso
+auth.mfa.login-with-passkey: Entrar com chave de acesso
+auth.mfa.waiting-for-passkey-input: Aguardando interação com o navegador...
+auth.mfa.use-passkey-to-finish: Use uma chave de acesso para concluir a autenticação
+auth.mfa.passkeys-help: Adicione uma chave de acesso para entrar na sua conta e usá-la como método de MFA.
+auth.mfa.passkey-name: Nome
+auth.mfa.delete-passkey: Excluir
+auth.mfa.passkey-added-at: Adicionada em
+auth.mfa.passkey-never-used: Nunca usada
+auth.mfa.passkey-last-used: Último uso
+auth.mfa.delete-passkey-confirm: Confirmar exclusão da chave de acesso
+auth.totp: Senha de uso único baseada em tempo (TOTP)
+auth.totp.help: O TOTP é um método de autenticação de dois fatores que usa um segredo compartilhado para gerar uma senha de uso único.
+auth.totp.use: Usar TOTP
+auth.totp.regenerate-recovery-codes: Regenerar códigos de recuperação
+auth.totp.already-enabled: O TOTP já está habilitado
+auth.totp.invalid-secret: Segredo TOTP inválido
+auth.totp.invalid-code: Código TOTP inválido
+auth.totp.code-used: O código de recuperação %s foi usado e agora é inválido. Talvez você queira desabilitar o MFA por enquanto ou regenerar seus códigos.
+auth.totp.disabled: TOTP desabilitado com sucesso
+auth.totp.disable: Desabilitar TOTP
+auth.totp.enter-code: Digite o código do aplicativo autenticador
+auth.totp.enter-recovery-key: ou um código de recuperação se você perdeu seu dispositivo
+auth.totp.code: Código
+auth.totp.submit: Enviar
+auth.totp.proceed: Continuar
+auth.totp.save-recovery-codes: Salve seus códigos de recuperação em um local seguro. Você pode usar esses códigos para recuperar o acesso à sua conta se perder o acesso ao seu aplicativo autenticador.
+auth.totp.scan-qr-code: Escaneie o código QR abaixo com seu aplicativo autenticador para habilitar a autenticação de dois fatores ou digite a sequência a seguir e, em seguida, confirme com o código gerado.
 
 error: Erro
+error.go-home: Voltar para o início
 
 header.menu.all: Todos
 header.menu.new: Novo
+header.menu.topics: Tópicos
+header.menu.users: Usuários
 header.menu.search: Buscar
+header.menu.recently-liked: Curtidos recentemente
+header.menu.recently-forked: Bifurcados recentemente
 header.menu.my-gists: Meus gists
 header.menu.liked: Curtidos
 header.menu.admin: Administrador
@@ -131,6 +231,8 @@ header.menu.light: Claro
 header.menu.dark: Escuro
 header.menu.system: Sistema
 footer.powered-by: Desenvolvido por %s
+ui.feedback-new: Enviar feedback sobre a nova interface
+sidebar.collapse: Recolher
 
 pagination.older: Anterior
 pagination.newer: Próximo
@@ -146,9 +248,15 @@ admin.versions: Versões
 admin.ssh_keys: Chaves SSH
 admin.stats: Estatísticas
 admin.actions: Ações
-admin.actions.sync-fs: Sincronizar gists do sistema de arquivos
-admin.actions.sync-db: Sincronizar gists do banco de dados
+admin.actions.subtitle: Execute tarefas de manutenção manualmente. Algumas tarefas também são executadas automaticamente conforme um agendamento.
+admin.actions.run: Executar
+admin.actions.running: Em execução
+admin.actions.sync-fs: Excluir gists sem repositório no disco
+admin.actions.sync-db: Excluir repositórios sem gist no banco de dados
 admin.actions.git-gc: Coletar lixo nos repositórios Git
+admin.actions.sync-gist-languages: Sincronizar as linguagens de todos os gists
+admin.actions.delete-expired-gists: Excluir gists expirados
+admin.actions.sync-ssh-keys: Regenerar o arquivo authorized_keys
 admin.id: ID
 admin.user: Usuário
 admin.delete: Excluir
@@ -163,8 +271,10 @@ admin.disable-login: Desabilitar formulário de login
 admin.disable-login_help: Proibir o login através do formulário de login para forçar o uso de provedores de OAuth no lugar.
 admin.disable-gravatar: Desabilitar Gravatar
 admin.disable-gravatar_help: Desabilitar o uso do Gravatar como provedor de avatar.
-admin.allow-gists-without-login:
-admin.allow-gists-without-login_help:
+admin.api-enabled: Habilitar API REST em /api
+admin.api-enabled_help: Permitir acesso programático a gists e informações de usuários via tokens de acesso pessoal.
+admin.allow-gists-without-login: Permitir gists individuais sem login
+admin.allow-gists-without-login_help: Permitir que gists individuais sejam visualizados e baixados sem login, exigindo login para descobrir gists.
 admin.users.delete_confirm: Quer excluir este usuário?
 
 admin.gists.title: Título
@@ -172,88 +282,178 @@ admin.gists.private: Privado
 admin.gists.nb-files: Núm. de arquivos
 admin.gists.nb-likes: Núm. de curtidas
 admin.gists.delete_confirm: Quer excluir este gist?
-flash.admin.index-gists: ''
-gist.header.embed: ''
-gist.header.embed-help: ''
-gist.new.url: ''
-gist.list.all-liked-by: ''
-gist.new.preview: ''
-gist.new.create-a-new-gist: ''
-gist.edit.edit-gist: ''
-gist.list.all-forked-by: ''
-gist.list.all-from: ''
-gist.search.found: ''
-gist.search.no-results: ''
-gist.search.help.user: ''
-gist.search.help.title: ''
-gist.search.help.filename: ''
-gist.search.help.extension: ''
-gist.search.help.language: ''
-gist.forks.for: ''
-gist.likes.for: ''
-gist.revision-of: ''
-settings.link-gitlab-account: ''
-settings.unlink-gitlab-account: ''
-settings.change-username: ''
-settings.create-password: ''
-settings.create-password-help: ''
-settings.change-password: ''
-settings.change-password-help: ''
-settings.password-label-title: ''
-error.page-not-found: ''
-error.bad-request: ''
-error.signup-disabled: ''
-error.signup-disabled-form: ''
-error.login-disabled-form: ''
-error.complete-oauth-login: ''
-error.oauth-unsupported: ''
-error.cannot-bind-data: ''
-error.invalid-number: ''
-error.invalid-character-unescaped: ''
-admin.invitations: ''
-admin.invitations.create: ''
-admin.actions.sync-previews: ''
-admin.actions.reset-hooks: ''
-admin.actions.index-gists: ''
-admin.config-link-overriden: ''
-validation.invalid: ''
-admin.invitations.help: ''
-admin.invitations.max_uses: ''
-admin.invitations.expires_at: ''
-admin.invitations.code: ''
-admin.invitations.copy_link: ''
-admin.invitations.uses: ''
-admin.invitations.expired: ''
-flash.admin.user-deleted: ''
-flash.admin.gist-deleted: ''
-flash.admin.invitation-created: ''
-flash.admin.invitation-deleted: ''
-flash.admin.sync-fs: ''
-flash.admin.sync-db: ''
-flash.admin.git-gc: ''
-flash.admin.sync-previews: ''
-flash.admin.reset-hooks: ''
-flash.auth.username-exists: ''
-flash.auth.invalid-credentials: ''
-flash.auth.account-linked-oauth: ''
-flash.auth.account-unlinked-oauth: ''
-flash.auth.user-sshkeys-not-retrievable: ''
-flash.auth.user-sshkeys-not-created: ''
-flash.auth.must-be-logged-in: ''
-flash.gist.visibility-changed: ''
-flash.gist.deleted: ''
-flash.gist.fork-own-gist: ''
-flash.gist.forked: ''
-flash.user.email-updated: ''
-flash.user.invalid-ssh-key: ''
-flash.user.ssh-key-added: ''
-flash.user.ssh-key-deleted: ''
-flash.user.password-updated: ''
-flash.user.username-updated: ''
-validation.is-too-long: ''
-validation.should-not-be-empty: ''
-validation.should-not-include-sub-directory: ''
-validation.should-only-contain-alphanumeric-characters: ''
-validation.should-only-contain-alphanumeric-characters-and-dashes: ''
-validation.not-enough: ''
-html.title.admin-panel: ''
+gist.header.embed: Incorporar
+gist.header.embed-help: Incorporar este gist no seu site.
+gist.new.url: URL
+gist.list.all-liked-by: Todos os gists curtidos por %s
+gist.new.preview: Pré-visualizar
+gist.new.create-a-new-gist: Criar um novo gist
+gist.new.topics: Tópicos (separados por espaços)
+gist.new.drop-files: Solte os arquivos aqui ou clique para enviar
+gist.new.any-file-type: Envie qualquer tipo de arquivo
+gist.new.expire: Expira
+gist.new.expire-never: Nunca
+gist.new.expire-1hour: Após 1 hora
+gist.new.expire-12hours: Após 12 horas
+gist.new.expire-1day: Após 1 dia
+gist.new.expire-7days: Após 7 dias
+gist.new.expire-15days: Após 15 dias
+gist.new.expire-custom: Data personalizada
+gist.edit.edit-gist: Editar %s
+gist.list.all-forked-by: Todos os gists bifurcados por %s
+gist.list.all-from: Todos os gists de %s
+gist.list.topic-results-topic: Todos os gists com o tópico %s
+gist.list.topic-results: Todos os gists com o tópico
+gist.search.found: gists encontrados
+gist.search.no-results: Nenhum gist encontrado
+gist.search.help.user: gists criados pelo usuário
+gist.search.help.title: gists com o título informado
+gist.search.help.description: gists com a descrição informada
+gist.search.help.filename: gists que contêm arquivos com o nome informado
+gist.search.help.extension: gists que contêm arquivos com a extensão informada
+gist.search.help.language: gists que contêm arquivos na linguagem informada
+gist.search.help.topic: gists com o tópico informado
+gist.search.help.all: buscar em todos os campos
+gist.search.placeholder.title: Título
+gist.search.placeholder.visibility: Visibilidade
+gist.search.placeholder.public: Público
+gist.search.placeholder.unlisted: Não listado
+gist.search.placeholder.private: Privado
+gist.search.placeholder.language: Linguagem
+gist.search.placeholder.all: Todos
+gist.search.placeholder.topics: Tópicos
+gist.search.placeholder.search: Buscar
+gist.forks.for: Bifurcações de %s
+gist.likes.for: Curtidas de %s
+gist.revision-of: Revisões de %s
+settings.link-gitlab-account: Vincular conta do GitLab
+settings.unlink-gitlab-account: Desvincular conta do GitLab
+settings.change-username: Alterar nome de usuário
+settings.create-password: Criar senha
+settings.create-password-help: Crie sua senha para entrar no Opengist via HTTP
+settings.change-password: Alterar senha
+settings.change-password-help: Altere sua senha para entrar no Opengist via HTTP
+settings.password-label-title: Senha
+settings.header.account: Conta
+settings.header.mfa: MFA
+settings.header.authentication: Autenticação
+settings.header.ssh: SSH
+settings.header.tokens: Tokens de acesso
+settings.header.style: Estilo
+settings.style.gist-code: Código do gist
+settings.style.no-soft-wrap: Sem quebra suave
+settings.style.soft-wrap: Quebra suave
+settings.style.removed-lines-color: Cor das linhas removidas
+settings.style.added-lines-color: Cor das linhas adicionadas
+settings.style.git-lines-color: Cor das linhas do Git
+settings.style.save-style: Salvar estilo
+settings.style.theme: Tema
+settings.style.theme-light: Claro
+settings.style.theme-dark: Escuro
+settings.style.theme-auto: Automático
+settings.style.default-sort: Ordenação padrão
+settings.style.default-sort-created: Data de criação
+settings.style.default-sort-updated: Data de atualização
+settings.style.default-order: Direção padrão da ordenação
+settings.style.default-order-desc: Mais recentes primeiro
+settings.style.default-order-asc: Mais antigos primeiro
+settings.create-token: Criar token de acesso
+settings.create-token-help: Os tokens de acesso podem ser usados para acessar a API
+settings.token-name: Nome
+settings.token-permissions: Permissões
+settings.token-gist-permission: Gists
+settings.token-user-permission: Usuário
+settings.token-permission-none: Sem acesso
+settings.token-permission-read: Leitura
+settings.token-permission-read-write: Leitura e escrita
+settings.delete-token: Excluir
+settings.delete-token-confirm: Confirmar exclusão do token de acesso
+settings.token-created-at: Criado em
+settings.token-never-used: Nunca usado
+settings.token-last-used: Último uso
+settings.token-expiration: Expiração
+settings.token-expiration-help: Deixe em branco para não expirar
+settings.token-expires-at: Expira em
+settings.token-no-expiration: Sem expiração
+settings.token-expired: expirado
+settings.token-created: Token criado. Copie-o agora, pois você não poderá vê-lo novamente!
+settings.token-deleted: Token de acesso excluído
+settings.api-disabled-warning: A API REST está desabilitada no momento. Os tokens que você criar aqui não poderão ser usados até que um administrador a habilite.
+settings.api-disabled-go-admin: Abrir configuração de administração
+error.page-not-found: Página não encontrada
+error.bad-request: Requisição inválida
+error.signup-disabled: O registro está desabilitado
+error.signup-disabled-form: O registro pelo formulário está desabilitado
+error.username-change-disabled: Os nomes de usuário são gerenciados pelo proxy de autenticação
+error.login-disabled-form: O login pelo formulário está desabilitado
+error.complete-oauth-login: 'Não foi possível concluir a autenticação do usuário: %s'
+error.oauth-unsupported: Provedor de OAuth2 não suportado
+error.cannot-bind-data: Não foi possível processar os dados
+error.invalid-number: Número inválido
+error.invalid-character-unescaped: Caractere inválido não escapado
+error.not-in-mfa-session: O usuário não está em uma sessão de MFA
+error.git-mfa-use-token: A autenticação multifator está habilitada para esta conta. Use um token de acesso em vez da sua senha.
+error.no-file-uploaded: Nenhum arquivo enviado
+error.file-upload-disabled: O envio de arquivos está desabilitado
+error.cannot-open-file: Não foi possível abrir o arquivo enviado
+error.gist-form-too-large: O formulário do gist excede o limite de 10 MB por requisição
+error.comments-disabled: Os comentários estão desabilitados
+admin.invitations: Convites
+admin.invitations.create: Criar convite
+admin.actions.sync-previews: Sincronizar as pré-visualizações de todos os gists
+admin.actions.reset-hooks: Redefinir os hooks do servidor Git de todos os repositórios
+admin.actions.index-gists: Reconstruir o índice de busca
+admin.config-link-overriden: sobrescrita
+validation.invalid: '%s inválido'
+validation.invalid-gist-topics: 'Tópicos do gist inválidos: devem começar com uma letra ou número, ter no máximo 50 caracteres e podem incluir hífens'
+validation.invalid-expiration-date: 'Data de expiração inválida: deve ser uma data válida no futuro'
+admin.invitations.help: Os convites podem ser usados para criar uma conta mesmo que o registro esteja desabilitado.
+admin.invitations.max_uses: Máximo de usos
+admin.invitations.expires_at: Expira em
+admin.invitations.code: Código
+admin.invitations.copy_link: Copiar link
+admin.invitations.uses: Usos
+admin.invitations.expired: Expirado
+admin.invitations.delete_confirm: Quer excluir este convite?
+flash.admin.user-deleted: O usuário foi excluído
+flash.admin.gist-deleted: O gist foi excluído
+flash.admin.invitation-created: O convite foi criado
+flash.admin.invitation-deleted: O convite foi excluído
+flash.auth.username-exists: O nome de usuário já existe
+flash.auth.invalid-credentials: Credenciais inválidas
+flash.auth.account-linked-oauth: Conta vinculada ao %s
+flash.auth.account-unlinked-oauth: Conta desvinculada do %s
+flash.auth.user-sshkeys-not-retrievable: Não foi possível importar as chaves SSH do seu provedor. Sua conta foi criada, mas talvez você precise adicionar suas chaves SSH manualmente.
+flash.auth.user-sshkeys-not-created: Não foi possível criar a chave SSH
+flash.auth.must-be-logged-in: Você precisa fazer login para acessar gists
+flash.auth.passkey-registred: Chave de acesso %s registrada
+flash.auth.passkey-deleted: Chave de acesso excluída
+flash.auth.oauth-session-expired: A sessão OAuth2 expirou. Tente novamente.
+flash.auth.oauth-already-linked: Esta conta do %s já está vinculada a outro usuário
+flash.auth.oauth-unlink-only-login-method: Esta conta não pode ser desvinculada porque é a sua única forma de fazer login
+flash.gist.visibility-changed: A visibilidade do gist foi alterada
+flash.gist.archived: O gist foi arquivado
+flash.gist.unarchived: O gist foi desarquivado
+flash.gist.deleted: O gist foi excluído
+flash.gist.updated: O gist foi atualizado
+flash.gist.fork-own-gist: Não é possível bifurcar seus próprios gists
+flash.gist.forked: O gist foi bifurcado
+flash.gist.comment-deleted: O comentário foi excluído
+flash.user.email-updated: E-mail atualizado
+flash.user.avatar-updated: Avatar atualizado
+flash.user.avatar-deleted: Avatar removido
+flash.user.avatar-invalid: Arquivo de imagem inválido. Os formatos permitidos são PNG, JPEG, GIF e WebP
+flash.user.avatar-too-large: O arquivo de imagem é muito grande. O tamanho máximo é 5 MB
+flash.user.invalid-ssh-key: Chave SSH inválida
+flash.user.ssh-key-added: Chave SSH adicionada
+flash.user.ssh-key-deleted: Chave SSH excluída
+flash.user.password-updated: Senha atualizada
+flash.user.username-updated: Nome de usuário atualizado
+validation.is-too-long: O campo %s é muito longo
+validation.should-not-be-empty: O campo %s não pode estar vazio
+validation.should-not-include-sub-directory: O campo %s não deve incluir um subdiretório
+validation.should-only-contain-alphanumeric-characters: O campo %s deve conter apenas caracteres alfanuméricos
+validation.should-only-contain-alphanumeric-characters-and-dashes: O campo %s deve conter apenas caracteres alfanuméricos e hífens
+validation.should-only-contain-alphanumeric-characters-and-dashes-and-underscores: O campo %s deve conter apenas caracteres alfanuméricos, hífens e sublinhados
+validation.not-enough: Quantidade insuficiente de %s
+html.title.admin-panel: Painel de administração

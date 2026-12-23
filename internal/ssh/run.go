@@ -1,6 +1,9 @@
 package ssh
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/pem"
 	"errors"
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/config"
@@ -10,14 +13,13 @@ import (
 	"io"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
 )
 
 func Start() {
-	if !config.C.SshGit {
+	if !config.C.SshBuiltin() {
 		return
 	}
 
@@ -27,6 +29,7 @@ func Start() {
 			exists, err := db.SSHKeyDoesExists(strKey)
 			if !exists || err != nil {
 				if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+					errorSsh("Failed to check SSH key", err)
 					return nil, err
 				}
 
@@ -35,6 +38,7 @@ func Start() {
 			}
 			return &ssh.Permissions{Extensions: map[string]string{"key": strKey}}, nil
 		},
+		AuthLogCallback: logAuthAttempt,
 	}
 
 	key, err := setupHostKey()
@@ -46,9 +50,28 @@ func Start() {
 	go listen(sshConfig)
 }
 
+// logAuthAttempt warns about the failed authentication attempts that
+// PublicKeyCallback doesn't see, like bots trying passwords, so they show up
+// with the client address (and can be banned by fail2ban).
+func logAuthAttempt(conn ssh.ConnMetadata, method string, err error) {
+	// Clients start with "none" to get the methods the server accepts, and
+	// unknown public keys are already logged by PublicKeyCallback
+	if err == nil || method == "none" || method == "publickey" {
+		return
+	}
+
+	// The method name is chosen by the client, don't log arbitrary values
+	if method != "password" && method != "keyboard-interactive" {
+		method = "other"
+	}
+
+	log.Warn().Str("method", method).Msg("Invalid SSH authentication attempt from " + conn.RemoteAddr().String())
+}
+
 func listen(serverConfig *ssh.ServerConfig) {
-	log.Info().Msg("Starting SSH server on ssh://" + config.C.SshHost + ":" + config.C.SshPort)
-	listener, err := net.Listen("tcp", config.C.SshHost+":"+config.C.SshPort)
+	addr := net.JoinHostPort(config.C.SshHost, config.C.SshPort)
+	log.Info().Msg("Starting SSH server on ssh://" + addr)
+	listener, err := net.Listen("tcp", addr)
 	if err != nil {
 		log.Fatal().Err(err).Msg("SSH: Failed to start SSH server")
 	}
@@ -64,7 +87,12 @@ func listen(serverConfig *ssh.ServerConfig) {
 		go func() {
 			sConn, channels, reqs, err := ssh.NewServerConn(nConn, serverConfig)
 			if err != nil {
-				if err != io.EOF && !errors.Is(err, syscall.ECONNRESET) {
+				var authErr *ssh.ServerAuthError
+				if errors.As(err, &authErr) {
+					// The client failed to log in, which is not a server error.
+					// Its attempts are logged as warnings by the auth callbacks.
+					log.Debug().Err(err).Msg("SSH: Authentication failed from " + nConn.RemoteAddr().String())
+				} else if err != io.EOF && !errors.Is(err, syscall.ECONNRESET) {
 					errorSsh("Failed to handshake", err)
 				}
 				return
@@ -108,7 +136,7 @@ func handleConnexion(channels <-chan ssh.NewChannel, key string, ip string) {
 						payloadCmd = payloadCmd[i:]
 					}
 
-					if err = runGitCommand(ch, payloadCmd, key, ip); err != nil {
+					if err = RunGitCommand(ch, ch, ch, payloadCmd, key, ip); err != nil {
 						_, _ = ch.Stderr().Write([]byte("Opengist: " + err.Error() + "\r\n"))
 					}
 					_, _ = ch.SendRequest("exit-status", false, []byte{0, 0, 0, 0})
@@ -127,16 +155,12 @@ func setupHostKey() (ssh.Signer, error) {
 	}
 
 	keyPath := filepath.Join(dir, "opengist-ed25519")
-	if _, err := os.Stat(keyPath); err != nil && !os.IsExist(err) {
-		cmd := exec.Command(config.C.SshKeygen,
-			"-t", "ssh-ed25519",
-			"-f", keyPath,
-			"-m", "PEM",
-			"-N", "")
-		err = cmd.Run()
-		if err != nil {
+	if _, err := os.Stat(keyPath); errors.Is(err, os.ErrNotExist) {
+		if err = generateHostKey(keyPath); err != nil {
 			return nil, err
 		}
+	} else if err != nil {
+		return nil, err
 	}
 
 	keyData, err := os.ReadFile(keyPath)
@@ -150,6 +174,20 @@ func setupHostKey() (ssh.Signer, error) {
 	}
 
 	return signer, nil
+}
+
+func generateHostKey(keyPath string) error {
+	_, priv, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		return err
+	}
+
+	block, err := ssh.MarshalPrivateKey(priv, "")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(keyPath, pem.EncodeToMemory(block), 0600)
 }
 
 func errorSsh(message string, err error) {

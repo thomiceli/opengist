@@ -2,7 +2,9 @@ package auth
 
 import (
 	"errors"
+
 	"github.com/rs/zerolog/log"
+	"github.com/thomiceli/opengist/internal/auth"
 	passwordpkg "github.com/thomiceli/opengist/internal/auth/password"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/i18n"
@@ -21,7 +23,15 @@ func Register(ctx *context.Context) error {
 			return ctx.ErrorRes(500, "Cannot check for invitation code", err)
 		} else if invitation != nil && invitation.IsUsable() {
 			disableSignup = false
+			sess := ctx.GetSession()
+			sess.Values[oauthInvitationSessionKey] = invitation.ID
+			ctx.SaveSession(sess)
 		}
+	}
+
+	// usernames belong to the authentication proxy, see allowOauthSignup
+	if auth.ProxyAuthEnabled() {
+		disableSignup = true
 	}
 
 	ctx.SetData("title", ctx.TrH("auth.new-account"))
@@ -33,6 +43,11 @@ func Register(ctx *context.Context) error {
 }
 
 func ProcessRegister(ctx *context.Context) error {
+	// usernames belong to the authentication proxy, see allowOauthSignup
+	if auth.ProxyAuthEnabled() {
+		return ctx.ErrorRes(403, ctx.Tr("error.signup-disabled"), nil)
+	}
+
 	disableSignup := ctx.GetData("DisableSignup")
 
 	code := ctx.QueryParam("code")
@@ -96,6 +111,7 @@ func ProcessRegister(ctx *context.Context) error {
 	}
 
 	sess.Values["user"] = user.ID
+	sess.Values["sessionVersion"] = user.SessionVersion
 	ctx.SaveSession(sess)
 
 	return ctx.RedirectTo("/")
@@ -114,6 +130,7 @@ func ProcessLogin(ctx *context.Context) error {
 		return ctx.ErrorRes(403, ctx.Tr("error.login-disabled-form"), nil)
 	}
 
+	var user *db.User
 	var err error
 	sess := ctx.GetSession()
 
@@ -121,26 +138,16 @@ func ProcessLogin(ctx *context.Context) error {
 	if err = ctx.Bind(dto); err != nil {
 		return ctx.ErrorRes(400, ctx.Tr("error.cannot-bind-data"), err)
 	}
-	password := dto.Password
 
-	var user *db.User
-
-	if user, err = db.GetUserByUsername(dto.Username); err != nil {
-		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			return ctx.ErrorRes(500, "Cannot get user", err)
+	user, err = auth.TryAuthentication(dto.Username, dto.Password)
+	if err != nil {
+		var authErr auth.AuthError
+		if errors.As(err, &authErr) {
+			log.Warn().Msg("Invalid HTTP authentication attempt from " + ctx.RealIP())
+			ctx.AddFlash(ctx.Tr("flash.auth.invalid-credentials"), "error")
+			return ctx.RedirectTo("/-/login")
 		}
-		log.Warn().Msg("Invalid HTTP authentication attempt from " + ctx.RealIP())
-		ctx.AddFlash(ctx.Tr("flash.auth.invalid-credentials"), "error")
-		return ctx.RedirectTo("/login")
-	}
-
-	if ok, err := passwordpkg.VerifyPassword(password, user.Password); !ok {
-		if err != nil {
-			return ctx.ErrorRes(500, "Cannot check for password", err)
-		}
-		log.Warn().Msg("Invalid HTTP authentication attempt from " + ctx.RealIP())
-		ctx.AddFlash(ctx.Tr("flash.auth.invalid-credentials"), "error")
-		return ctx.RedirectTo("/login")
+		return ctx.ErrorRes(500, "Authentication system error", nil)
 	}
 
 	// handle MFA
@@ -156,6 +163,7 @@ func ProcessLogin(ctx *context.Context) error {
 	}
 
 	sess.Values["user"] = user.ID
+	sess.Values["sessionVersion"] = user.SessionVersion
 	sess.Options.MaxAge = 60 * 60 * 24 * 365 // 1 year
 	ctx.SaveSession(sess)
 	ctx.DeleteCsrfCookie()
@@ -166,5 +174,5 @@ func ProcessLogin(ctx *context.Context) error {
 func Logout(ctx *context.Context) error {
 	ctx.DeleteSession()
 	ctx.DeleteCsrfCookie()
-	return ctx.RedirectTo("/all")
+	return ctx.RedirectTo("/-/all")
 }

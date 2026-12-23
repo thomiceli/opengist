@@ -1,0 +1,150 @@
+{{ define "content" }}
+<div class="space-y-6">
+    <header class="space-y-1">
+        <h1 class="text-2xl font-bold leading-tight">{{ .locale.Tr "settings" }}</h1>
+        <p class="text-muted-foreground text-sm">{{ .locale.Tr "settings.header.style" }}</p>
+    </header>
+
+    {{/* hx-boost="false": theme + diff colors are applied via the <head> (theme
+         stylesheet, the `dark` class on <html>, and the :root color vars). A boosted
+         submit only swaps the <body>, leaving those stale until a hard refresh, so we
+         let this form do a full navigation — the redirect re-renders the whole head. */}}
+    <form method="post" action="{{ .c.ExternalUrl }}/-/settings/style" class="form space-y-6" hx-boost="false">
+        {{ .csrfHtml }}
+
+        <!-- Theme -->
+        <section class="bg-card rounded-lg border">
+            <div class="border-b px-4 py-3">
+                <h2 class="font-semibold">{{ .locale.Tr "settings.style.theme" }}</h2>
+            </div>
+            <div class="space-y-6 p-4">
+                <fieldset class="field" role="radiogroup">
+                    <div class="flex flex-wrap gap-x-6 gap-y-3">
+                        <label>
+                            <input value="light" name="theme" type="radio" {{ if .currentStyle }}{{ if eq .currentStyle.Theme "light" }}checked{{ end }}{{ end }} />
+                            {{ .locale.Tr "settings.style.theme-light" }}
+                        </label>
+                        <label>
+                            <input value="dark" name="theme" type="radio" {{ if .currentStyle }}{{ if eq .currentStyle.Theme "dark" }}checked{{ end }}{{ end }} />
+                            {{ .locale.Tr "settings.style.theme-dark" }}
+                        </label>
+                        <label>
+                            <input value="auto" name="theme" type="radio" {{ if .currentStyle }}{{ if or (eq .currentStyle.Theme "auto") (not .currentStyle.Theme) }}checked{{ end }}{{ else }}checked{{ end }} />
+                            {{ .locale.Tr "settings.style.theme-auto" }}
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="space-y-1.5">
+                    <fieldset class="field" role="radiogroup">
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            {{ range $c := .themeColors }}
+                            <label class="cursor-pointer" title="{{ $c }}">
+                                <input type="radio" name="themecolor" value="{{ $c }}" class="peer sr-only" {{ if $.currentStyle }}{{ if eq $.currentStyle.ThemeColor $c }}checked{{ end }}{{ end }} />
+                                <span class="ring-ring/50 ring-offset-background block size-6 rounded-full ring-offset-2 peer-checked:ring-2 peer-focus-visible:ring-2" style="background-color: oklch(from var(--color-{{ $c }}-500) calc(l * var(--primary-l)) calc(c * var(--primary-c)) h)"></span>
+                            </label>
+                            {{ end }}
+                        </div>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gist code display -->
+        <section class="bg-card rounded-lg border">
+            <div class="border-b px-4 py-3">
+                <h2 class="font-semibold">{{ .locale.Tr "settings.style.gist-code" }}</h2>
+            </div>
+            <div class="space-y-6 p-4">
+                <div class="overflow-hidden rounded-md border">
+                    <div class="bg-muted flex items-center gap-2 border-b px-4 py-1.5 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="text-muted-foreground size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>
+                        <span class="filename">file.txt</span>
+                        <span class="text-muted-foreground">· 95 B · Text</span>
+                    </div>
+                    <div class="code overflow-auto">
+                        <table class="chroma table-code w-full {{ if .currentStyle }}{{ if .currentStyle.SoftWrap }}whitespace-pre-wrap{{ else }}whitespace-pre{{ end }}{{ else }}whitespace-pre{{ end }}" style="font-size: 0.8em; border-spacing: 0; border-collapse: collapse;">
+                            <tbody>
+                            <tr><td class="line-num select-none px-4">1</td><td class="line-code break-all">This is a string</td></tr>
+                            <tr><td class="line-num select-none px-4">2</td><td class="line-code break-all">This is a really really really really really really really long string</td></tr>
+                            <tr><td class="line-num select-none px-4">3</td><td class="line-code break-all"></td></tr>
+                            <tr class="red-diff"><td class="line-num select-none px-4">4</td><td class="line-code break-all">- code removed</td></tr>
+                            <tr class="red-diff"><td class="line-num select-none px-4">5</td><td class="line-code break-all">- another pretty pretty pretty pretty pretty pretty long code removed</td></tr>
+                            <tr class="green-diff"><td class="line-num select-none px-4">6</td><td class="line-code break-all">+ code added</td></tr>
+                            <tr class="green-diff"><td class="line-num select-none px-4">7</td><td class="line-code break-all">+ added a line which help to demonstrate the difference between enabling and disabling soft wrap</td></tr>
+                            <tr><td class="line-num select-none px-4">8</td><td class="line-code break-all"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <fieldset class="field" role="radiogroup">
+                    <div class="flex flex-wrap gap-x-6 gap-y-3">
+                        <label>
+                            <input value="false" name="softwrap" type="radio" {{ if .currentStyle }}{{ if not .currentStyle.SoftWrap }}checked{{ end }}{{ else }}checked{{ end }} />
+                            {{ .locale.Tr "settings.style.no-soft-wrap" }}
+                        </label>
+                        <label>
+                            <input value="true" name="softwrap" type="radio" {{ if .currentStyle }}{{ if .currentStyle.SoftWrap }}checked{{ end }}{{ end }} />
+                            {{ .locale.Tr "settings.style.soft-wrap" }}
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="flex flex-wrap gap-6">
+                    <div class="space-y-1.5">
+                        <label for="removedlinecolor" class="block text-sm font-medium">{{ .locale.Tr "settings.style.removed-lines-color" }}</label>
+                        <input type="color" value="{{ if .currentStyle }}{{ .currentStyle.RemovedLineColor }}{{ else }}#ff0000{{ end }}" id="removedlinecolor" name="removedlinecolor" class="h-9 w-16 rounded-md border" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="addedlinecolor" class="block text-sm font-medium">{{ .locale.Tr "settings.style.added-lines-color" }}</label>
+                        <input type="color" value="{{ if .currentStyle }}{{ .currentStyle.AddedLineColor }}{{ else }}#00ff80{{ end }}" id="addedlinecolor" name="addedlinecolor" class="h-9 w-16 rounded-md border" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="gitlinecolor" class="block text-sm font-medium">{{ .locale.Tr "settings.style.git-lines-color" }}</label>
+                        <input type="color" value="{{ if .currentStyle }}{{ .currentStyle.GitLineColor }}{{ else }}#8f8f8f{{ end }}" id="gitlinecolor" name="gitlinecolor" class="h-9 w-16 rounded-md border" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sort & order -->
+        <section class="bg-card rounded-lg border">
+            <div class="border-b px-4 py-3">
+                <h2 class="font-semibold">{{ .locale.Tr "settings.style.default-sort" }}</h2>
+            </div>
+            <div class="space-y-4 p-4">
+                <fieldset class="field" role="radiogroup">
+                    <div class="flex flex-wrap gap-x-6 gap-y-3">
+                        <label>
+                            <input value="created" name="defaultsort" type="radio" {{ if .currentStyle }}{{ if or (eq .currentStyle.DefaultSort "created") (eq .currentStyle.DefaultSort "") }}checked{{ end }}{{ else }}checked{{ end }} />
+                            {{ .locale.Tr "settings.style.default-sort-created" }}
+                        </label>
+                        <label>
+                            <input value="updated" name="defaultsort" type="radio" {{ if .currentStyle }}{{ if eq .currentStyle.DefaultSort "updated" }}checked{{ end }}{{ end }} />
+                            {{ .locale.Tr "settings.style.default-sort-updated" }}
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="text-sm font-medium">{{ .locale.Tr "settings.style.default-order" }}</p>
+                <fieldset class="field" role="radiogroup">
+                    <div class="flex flex-wrap gap-x-6 gap-y-3">
+                        <label>
+                            <input value="desc" name="defaultorder" type="radio" {{ if .currentStyle }}{{ if or (eq .currentStyle.DefaultOrder "desc") (eq .currentStyle.DefaultOrder "") }}checked{{ end }}{{ else }}checked{{ end }} />
+                            {{ .locale.Tr "settings.style.default-order-desc" }}
+                        </label>
+                        <label>
+                            <input value="asc" name="defaultorder" type="radio" {{ if .currentStyle }}{{ if eq .currentStyle.DefaultOrder "asc" }}checked{{ end }}{{ end }} />
+                            {{ .locale.Tr "settings.style.default-order-asc" }}
+                        </label>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
+        <div class="flex">
+            <button type="submit" class="btn-sm">{{ .locale.Tr "settings.style.save-style" }}</button>
+        </div>
+    </form>
+</div>
+{{ end }}

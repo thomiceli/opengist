@@ -3,15 +3,17 @@ package db
 import (
 	"errors"
 	"fmt"
-	"github.com/glebarez/sqlite"
-	"gorm.io/driver/mysql"
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm/logger"
+	"net"
 	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/glebarez/sqlite"
+	"gorm.io/driver/mysql"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm/logger"
 
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/config"
@@ -39,12 +41,16 @@ type databaseInfo struct {
 	User     string
 	Password string
 	Database string
+	SSLMode  string
+	Socket   string
 }
 
 var DatabaseInfo *databaseInfo
 
 func parseDBURI(uri string) (*databaseInfo, error) {
 	info := &databaseInfo{}
+
+	info.SSLMode = "disable"
 
 	if uri == ":memory:" {
 		info.Type = SQLite
@@ -83,6 +89,16 @@ func parseDBURI(uri string) (*databaseInfo, error) {
 	if u.User != nil {
 		info.User = u.User.Username()
 		info.Password, _ = u.User.Password()
+	}
+
+	if u.RawQuery != "" {
+		q, _ := url.ParseQuery(u.RawQuery)
+		if sslmode := q.Get("sslmode"); sslmode != "" && info.Type == PostgreSQL {
+			info.SSLMode = sslmode
+		}
+		if socket := q.Get("socket"); socket != "" {
+			info.Socket = socket
+		}
 	}
 
 	switch info.Type {
@@ -144,12 +160,25 @@ func Setup(dbUri string) error {
 		return err
 	}
 
-	if err = db.AutoMigrate(&User{}, &Gist{}, &SSHKey{}, &AdminSetting{}, &Invitation{}, &WebAuthnCredential{}, &TOTP{}, &GistTopic{}, &GistLanguage{}); err != nil {
+	if db.Migrator().HasTable(&GistInitQueue{}) {
+		if err = db.Where("1 = 1").Delete(&GistInitQueue{}).Error; err != nil {
+			return err
+		}
+	}
+
+	if err = db.AutoMigrate(&User{}, &Gist{}, &SSHKey{}, &AdminSetting{}, &Invitation{}, &WebAuthnCredential{}, &TOTP{}, &GistTopic{}, &GistLanguage{}, &GistInitQueue{}, &AccessToken{}, &ActionLock{}, &GistComment{}); err != nil {
 		return err
 	}
 
 	if err = applyMigrations(dbInfo); err != nil {
 		return err
+	}
+
+	// A gists table recreated after v5_uniqueGistURLs lacks its index: dropped by
+	// TruncateDatabase in tests, or by a table rebuild of AutoMigrate on SQLite.
+	// Without it, only the handlers' checks keep the custom URLs unique.
+	if err := ensureGistURLIndex(db); err != nil {
+		log.Error().Err(err).Msg("Cannot create the unique index on the gists custom URLs")
 	}
 
 	// Default admin setting values
@@ -209,6 +238,7 @@ func setupSQLite(dbInfo databaseInfo) error {
 		u.Scheme = "file"
 		q := u.Query()
 		q.Set("_pragma", "foreign_keys(1)")
+		q.Add("_pragma", "busy_timeout(5000)")
 		q.Set("_journal_mode", journalMode)
 		u.RawQuery = q.Encode()
 		dsn = u.String()
@@ -222,7 +252,16 @@ func setupSQLite(dbInfo databaseInfo) error {
 
 func setupPostgres(dbInfo databaseInfo) error {
 	var err error
-	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable", dbInfo.Host, dbInfo.Port, dbInfo.User, dbInfo.Password, dbInfo.Database)
+	var dsn string
+	if dbInfo.Socket != "" {
+		// Unix socket connection: the host parameter points to the socket directory.
+		dsn = fmt.Sprintf("host=%s user=%s password=%s dbname=%s sslmode=%s", dbInfo.Socket, dbInfo.User, dbInfo.Password, dbInfo.Database, dbInfo.SSLMode)
+		if dbInfo.Port != "" {
+			dsn += fmt.Sprintf(" port=%s", dbInfo.Port)
+		}
+	} else {
+		dsn = fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s", dbInfo.Host, dbInfo.Port, dbInfo.User, dbInfo.Password, dbInfo.Database, dbInfo.SSLMode)
+	}
 
 	db, err = gorm.Open(postgres.Open(dsn), &gorm.Config{
 		Logger:         logger.Default.LogMode(logger.Silent),
@@ -234,7 +273,13 @@ func setupPostgres(dbInfo databaseInfo) error {
 
 func setupMySQL(dbInfo databaseInfo) error {
 	var err error
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local", dbInfo.User, dbInfo.Password, dbInfo.Host, dbInfo.Port, dbInfo.Database)
+	var protocol string
+	if dbInfo.Socket != "" {
+		protocol = fmt.Sprintf("unix(%s)", dbInfo.Socket)
+	} else {
+		protocol = fmt.Sprintf("tcp(%s)", net.JoinHostPort(dbInfo.Host, dbInfo.Port))
+	}
+	dsn := fmt.Sprintf("%s:%s@%s/%s?charset=utf8mb4&parseTime=True&loc=Local", dbInfo.User, dbInfo.Password, protocol, dbInfo.Database)
 
 	db, err = gorm.Open(mysql.New(mysql.Config{
 		DSN:                    dsn,
@@ -258,5 +303,5 @@ func DeprecationDBFilename() {
 }
 
 func TruncateDatabase() error {
-	return db.Migrator().DropTable("likes", &User{}, "gists", &SSHKey{}, &AdminSetting{}, &Invitation{}, &WebAuthnCredential{}, &TOTP{}, &GistTopic{}, &GistLanguage{})
+	return db.Migrator().DropTable("likes", &User{}, "gists", &SSHKey{}, &AdminSetting{}, &Invitation{}, &WebAuthnCredential{}, &TOTP{}, &GistTopic{}, &GistLanguage{}, &GistInitQueue{}, &AccessToken{}, &GistComment{})
 }

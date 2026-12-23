@@ -40,7 +40,9 @@
 
 {{/* The comments in .comments, with the controls to edit and delete them. Used by
      the gist page and the comments page. The date links to the comment permalink,
-     which redirects to wherever the comment is shown. */}}
+     which redirects to wherever the comment is shown. The body scrolls on its own
+     (overflow-auto): math can be wider than the card, and can be drawn outside of
+     its box, which must not hide the name of the author. */}}
 {{ define "gist_comment_list" }}
 {{ range $comment := .comments }}
 <article id="comment-{{ $comment.ID }}" class="bg-card overflow-hidden rounded-lg border">
@@ -80,7 +82,7 @@
         {{ end }}
     </header>
 
-    <div id="comment-body-{{ $comment.ID }}" class="markdown markdown-body px-4 py-3">{{ $comment.HTML | safe }}</div>
+    <div id="comment-body-{{ $comment.ID }}" class="markdown markdown-body overflow-auto px-4 py-3">{{ $comment.HTML | safe }}</div>
 
     {{ if and $.userLogged (not $.gist.Archived) ($comment.CanEdit $.userLogged) }}
     <form id="comment-edit-{{ $comment.ID }}" method="post" action="{{ $.c.ExternalUrl }}/{{ $.gist.User.Username }}/{{ $.gist.Identifier }}/comments/{{ $comment.ID }}/edit" hx-boost="false" class="hidden space-y-3 p-4">
@@ -103,5 +105,5 @@
      which stays hidden while empty. */}}
 {{ define "gist_comment_editor" }}
 <textarea name="content" rows="5" required maxlength="3000" aria-label="{{ .locale.Tr "gist.comments.placeholder" }}" placeholder="{{ .locale.Tr "gist.comments.placeholder" }}" class="input font-mono">{{ .content }}</textarea>
-<div class="comment-preview markdown markdown-body rounded-md border px-4 py-3 empty:hidden"></div>
+<div class="comment-preview markdown markdown-body overflow-auto rounded-md border px-4 py-3 empty:hidden"></div>
 {{ end }}

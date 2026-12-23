@@ -220,6 +220,15 @@ textarea.input {
     list-style: revert;
 }
 
+/* Math in Markdown (math.ts): a wide formula scrolls on its own, like a table.
+   The padding, taken from KaTeX's 1em margin, keeps that from cutting the edge of
+   formulas that slightly overflow their box. */
+.math .katex-display {
+    margin: 0.75em 0;
+    padding: 0.25em 0;
+    overflow: auto hidden;
+}
+
 /* Toggled by the gist editor (editor.ts). */
 .hidden-important {
     display: none !important;

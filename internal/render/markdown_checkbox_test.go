@@ -13,6 +13,7 @@ func TestCheckbox(t *testing.T) {
 		"__bold__ and $\\mathbf{x}_{i} + \\mathbf{y}_{j}$\n\n" +
 		"* [ ] first\n    * [x] second\n\n" +
 		"```\n- [ ] not a task\n```\n\n" +
+		"$$\nx\n- [ ] not a task either\n$$\n\n" +
 		"1) [X] third\n\n2) [ ] fourth\n"
 
 	tests := []struct {

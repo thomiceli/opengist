@@ -1,15 +1,13 @@
 package render
 
 import (
-	"bufio"
-	"bytes"
-	"github.com/Kunde21/markdownfmt/v3"
+	"strconv"
+
 	"github.com/rs/zerolog/log"
 	"github.com/yuin/goldmark/ast"
 	astex "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
-	"strconv"
 )
 
 type checkboxTransformer struct{}
@@ -31,21 +29,24 @@ func (t *checkboxTransformer) Transform(node *ast.Document, _ text.Reader, _ par
 	}
 }
 
+// Checkbox toggles a checkbox of a Markdown file and leaves the rest of the file
+// untouched. The file is parsed the same way as to display it, so that
+// checkboxNb is the number checkboxTransformer gave to the checkbox.
 func Checkbox(content string, checkboxNb int) (string, error) {
-	buf := bytes.Buffer{}
-	w := bufio.NewWriter(&buf)
-
 	source := []byte(content)
-	markdown := markdownfmt.NewGoldmark()
-	reader := text.NewReader(source)
-	document := markdown.Parser().Parse(reader)
+	document := newMarkdownWithSvgExtension().Parser().Parse(text.NewReader(source))
 
 	i := 1
 	err := ast.Walk(document, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if entering {
-			if listItem, ok := n.(*astex.TaskCheckBox); ok {
+			if checkbox, ok := n.(*astex.TaskCheckBox); ok {
 				if i == checkboxNb {
-					listItem.IsChecked = !listItem.IsChecked
+					mark := byte('x')
+					if checkbox.IsChecked {
+						mark = ' '
+					}
+					source[checkbox.Pos()+1] = mark // Pos is the opening bracket
+					return ast.WalkStop, nil
 				}
 				i += 1
 			}
@@ -56,10 +57,5 @@ func Checkbox(content string, checkboxNb int) (string, error) {
 		return "", err
 	}
 
-	if err = markdown.Renderer().Render(w, source, document); err != nil {
-		return "", err
-	}
-	_ = w.Flush()
-
-	return buf.String(), nil
+	return string(source), nil
 }

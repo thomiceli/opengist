@@ -1,0 +1,38 @@
+package render
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+)
+
+func TestCheckbox(t *testing.T) {
+	// Written in ways that a Markdown formatter would change.
+	source := "Title\n=====\n\n" +
+		"__bold__ and $\\mathbf{x}_{i} + \\mathbf{y}_{j}$\n\n" +
+		"* [ ] first\n    * [x] second\n\n" +
+		"```\n- [ ] not a task\n```\n\n" +
+		"1) [X] third\n\n2) [ ] fourth\n"
+
+	tests := []struct {
+		name       string
+		checkboxNb int
+		old, new   string
+	}{
+		{"check", 1, "[ ] first", "[x] first"},
+		{"uncheck nested", 2, "[x] second", "[ ] second"},
+		{"uncheck uppercase", 3, "[X] third", "[ ] third"},
+		{"check in loose list", 4, "[ ] fourth", "[x] fourth"},
+		{"unknown", 5, "", ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Contains(t, source, tt.old)
+			result, err := Checkbox(source, tt.checkboxNb)
+			require.NoError(t, err)
+			require.Equal(t, strings.Replace(source, tt.old, tt.new, 1), result)
+		})
+	}
+}

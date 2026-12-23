@@ -748,7 +748,8 @@ paths:
 
         Changing either returns `403` when it is disabled on the instance
         (`disable-change-username-email` configuration option), except to set
-        the email of an account that has none.
+        the email of an account that has none. That email has to be valid
+        (`422`), as it cannot be corrected afterwards.
       requestBody:
         required: true
         content:

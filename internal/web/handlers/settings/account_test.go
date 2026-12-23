@@ -49,6 +49,9 @@ func TestDisableChangeUsernameEmail(t *testing.T) {
 
 		s.Request(t, "POST", "/-/settings/email", url.Values{"email": {"alice@example.com"}}, 302)
 		requireForms(t, true, true)
+		// git accepts such an address, and commits are matched to users by email
+		s.Request(t, "POST", "/-/settings/email", url.Values{"email": {"alice@laptop"}}, 302)
+		require.Equal(t, "alice@laptop", getUser(t, "alice").Email)
 		s.Request(t, "POST", "/-/settings/email", url.Values{"email": {"alice2@example.com"}}, 302)
 		s.Request(t, "PUT", "/-/settings/username", url.Values{"username": {"alice2"}}, 302)
 		require.Equal(t, "alice2@example.com", getUser(t, "alice2").Email)
@@ -94,6 +97,23 @@ func TestDisableChangeUsernameEmail(t *testing.T) {
 		// sending the current email is not a change
 		s.APIRequest(t, "PATCH", "/api/user", token, map[string]string{"email": "Thomas@example.com"}, 200)
 		require.Equal(t, "thomas@example.com", getUser(t, "thomas").Email)
+	})
+
+	t.Run("email that can only be set once has to be valid", func(t *testing.T) {
+		s.Register(t, "carol")
+		token := loginWithToken(t, "carol")
+
+		for _, email := range []string{"carol", "carol@laptop", " "} {
+			s.Request(t, "POST", "/-/settings/email", url.Values{"email": {email}}, 302)
+			require.Empty(t, getUser(t, "carol").Email)
+		}
+		for _, email := range []string{"carol", "carol@laptop"} {
+			s.APIRequest(t, "PATCH", "/api/user", token, map[string]string{"email": email}, 422)
+			require.Empty(t, getUser(t, "carol").Email)
+		}
+
+		s.Request(t, "POST", "/-/settings/email", url.Values{"email": {"Carol@Example.com"}}, 302)
+		require.Equal(t, "carol@example.com", getUser(t, "carol").Email)
 	})
 
 	t.Run("email can only be set once through the API", func(t *testing.T) {

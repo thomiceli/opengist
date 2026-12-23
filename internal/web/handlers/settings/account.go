@@ -24,6 +24,12 @@ func EmailProcess(ctx *context.Context) error {
 	}
 
 	email := ctx.FormValue("email")
+	// the user could not correct it afterwards
+	if config.C.DisableChangeUsernameEmail && validator.NewValidator().Var(email, "omitempty,email") != nil {
+		ctx.AddFlash(ctx.Tr("validation.invalid", ctx.Tr("settings.email")), "error")
+		return ctx.RedirectTo("/-/settings")
+	}
+
 	var hash string
 
 	if email == "" {

@@ -14,6 +14,7 @@ import (
 	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
+	"github.com/thomiceli/opengist/internal/validator"
 	"github.com/thomiceli/opengist/internal/web/context"
 	"github.com/thomiceli/opengist/internal/web/handlers/api/v1/types"
 )
@@ -74,8 +75,14 @@ func UpdateUser(ctx *context.Context) error {
 
 	if req.Email != nil {
 		email := strings.ToLower(strings.TrimSpace(*req.Email))
-		if !user.CanChangeEmail() && email != strings.ToLower(user.Email) {
-			return ctx.ErrorJson(403, "changing the email is disabled", nil)
+		if email != strings.ToLower(user.Email) {
+			if !user.CanChangeEmail() {
+				return ctx.ErrorJson(403, "changing the email is disabled", nil)
+			}
+			// See settings.EmailProcess.
+			if config.C.DisableChangeUsernameEmail && validator.NewValidator().Var(email, "email") != nil {
+				return ctx.ErrorJson(422, "invalid email", nil)
+			}
 		}
 		user.Email = email
 		// Gravatar key: hash of the lowercased email (or a random value when

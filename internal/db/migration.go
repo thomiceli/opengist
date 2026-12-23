@@ -41,6 +41,7 @@ func applyAllMigrations(dbType databaseType) error {
 		{3, nil, v3_normalizedColumns},
 		{4, nil, v4_gistCommentsCount},
 		{5, nil, v5_uniqueGistURLs},
+		{6, nil, v6_lowercaseEmails},
 	}
 
 	for _, m := range migrations {
@@ -270,4 +271,26 @@ func ensureGistURLIndex(tx *gorm.DB) error {
 		column = fmt.Sprintf("url_normalized(%d)", MaxIndexedGistURLLength)
 	}
 	return tx.Exec("CREATE UNIQUE INDEX " + gistURLIndex + " ON gists (user_id, " + column + ")").Error
+}
+
+// Lowercase the emails, as v2 did on SQLite only: accounts created from an OAuth
+// provider were still stored with the email as sent by the provider. Commits are
+// matched to users by lowercase email, so these users were not linked to theirs.
+func v6_lowercaseEmails(tx *gorm.DB) error {
+	var users []User
+	if err := tx.Select("id", "email").Where("email <> ''").Find(&users).Error; err != nil {
+		return err
+	}
+	for _, user := range users {
+		// by Go, as for the commits: LOWER only handles ASCII on SQLite
+		email := strings.ToLower(user.Email)
+		if email == user.Email {
+			continue
+		}
+		if err := tx.Model(&User{}).Where("id = ?", user.ID).
+			UpdateColumn("email", email).Error; err != nil {
+			return err
+		}
+	}
+	return nil
 }

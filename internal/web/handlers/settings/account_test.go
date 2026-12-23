@@ -29,14 +29,20 @@ func TestDisableChangeUsernameEmail(t *testing.T) {
 		return s.CreateAccessToken(t, "settings", db.NoPermission, db.ReadWritePermission)
 	}
 
-	// requireForms checks which forms the settings page shows
-	requireForms := func(t *testing.T, username, email bool) {
+	settingsPage := func(t *testing.T) string {
 		t.Helper()
 		resp := s.Request(t, "GET", "/-/settings", nil, 200)
 		body, err := io.ReadAll(resp.Body)
 		require.NoError(t, err)
-		require.Equal(t, username, strings.Contains(string(body), `action="/-/settings/username"`), "username form")
-		require.Equal(t, email, strings.Contains(string(body), `action="/-/settings/email"`), "email form")
+		return string(body)
+	}
+
+	// requireForms checks which forms the settings page shows
+	requireForms := func(t *testing.T, username, email bool) {
+		t.Helper()
+		page := settingsPage(t)
+		require.Equal(t, username, strings.Contains(page, `action="/-/settings/username"`), "username form")
+		require.Equal(t, email, strings.Contains(page, `action="/-/settings/email"`), "email form")
 	}
 
 	// the first user is an admin: the option applies to them as well
@@ -85,6 +91,7 @@ func TestDisableChangeUsernameEmail(t *testing.T) {
 		user := getUser(t, "thomas")
 		require.Equal(t, "thomas@example.com", user.Email)
 		requireForms(t, false, false)
+		require.Contains(t, settingsPage(t), `value="thomas@example.com" disabled`, "the email must stay visible")
 
 		// the last one has a long s, which Unicode case folding equates to an s
 		for _, email := range []string{"mallory@example.com", "", "thoma\u017f@example.com"} {

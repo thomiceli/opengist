@@ -78,7 +78,7 @@ func TestUniqueGistURLsMigration(t *testing.T) {
 
 	var version MigrationVersion
 	require.NoError(t, db.First(&version).Error)
-	require.EqualValues(t, 5, version.Version)
+	require.EqualValues(t, 6, version.Version)
 	require.True(t, db.Migrator().HasIndex(&Gist{}, gistURLIndex))
 
 	str := func(s string) *string { return &s }
@@ -135,4 +135,36 @@ func TestGistURLIndexRecreated(t *testing.T) {
 	require.NoError(t, (&Gist{Uuid: "uuid1", UserID: thomas.ID, URL: "foo"}).Create())
 	err := (&Gist{Uuid: "uuid2", UserID: thomas.ID, URL: "FOO"}).Create()
 	require.True(t, IsUniqueConstraintViolation(err), err)
+}
+
+// TestLowercaseEmailsMigration - v6 on an instance holding emails stored as an
+// OAuth provider sent them
+func TestLowercaseEmailsMigration(t *testing.T) {
+	require.NoError(t, config.InitConfig("", io.Discard))
+	config.C.OpengistHome = t.TempDir()
+	require.NoError(t, Setup("opengist.db"))
+	t.Cleanup(func() { _ = Close() })
+	setMigrationVersion(t, 5)
+
+	for i, email := range []any{"John.Doe@Example.com", "jane@example.com", "\u00c9LODIE@example.com", "", nil} {
+		name := fmt.Sprintf("user%d", i+1)
+		require.NoError(t, db.Exec(
+			"INSERT INTO users (id, username, username_normalized, email) VALUES (?, ?, ?, ?)", i+1, name, name, email,
+		).Error)
+	}
+
+	require.NoError(t, applyAllMigrations(SQLite))
+
+	var users []User
+	require.NoError(t, db.Order("id").Find(&users).Error)
+	var emails []string
+	for _, user := range users {
+		emails = append(emails, user.Email)
+	}
+	require.Equal(t, []string{"john.doe@example.com", "jane@example.com", "\u00e9lodie@example.com", "", ""}, emails)
+
+	// Found from the lowercased email of a commit
+	found, err := GetUsersFromEmails(map[string]struct{}{"john.doe@example.com": {}})
+	require.NoError(t, err)
+	require.Contains(t, found, "john.doe@example.com")
 }

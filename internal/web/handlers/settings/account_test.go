@@ -83,7 +83,8 @@ func TestDisableChangeUsernameEmail(t *testing.T) {
 		require.Equal(t, "thomas@example.com", user.Email)
 		requireForms(t, false, false)
 
-		for _, email := range []string{"mallory@example.com", ""} {
+		// the last one has a long s, which Unicode case folding equates to an s
+		for _, email := range []string{"mallory@example.com", "", "thoma\u017f@example.com"} {
 			s.Request(t, "POST", "/-/settings/email", url.Values{"email": {email}}, 302)
 			s.APIRequest(t, "PATCH", "/api/user", token, map[string]string{"email": email}, 403)
 			require.Equal(t, "thomas@example.com", getUser(t, "thomas").Email)

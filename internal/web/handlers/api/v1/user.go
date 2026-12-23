@@ -74,7 +74,7 @@ func UpdateUser(ctx *context.Context) error {
 
 	if req.Email != nil {
 		email := strings.ToLower(strings.TrimSpace(*req.Email))
-		if !user.CanChangeEmail() && !strings.EqualFold(email, user.Email) {
+		if !user.CanChangeEmail() && email != strings.ToLower(user.Email) {
 			return ctx.ErrorJson(403, "changing the email is disabled", nil)
 		}
 		user.Email = email

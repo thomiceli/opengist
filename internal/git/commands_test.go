@@ -428,3 +428,44 @@ func TestGitInitBranchNames(t *testing.T) {
 	require.NoError(t, err, "Could not run git command")
 	require.Equal(t, "refs/heads/main", strings.TrimSpace(string(out)), "Repository should have main branch as default")
 }
+
+func TestLogEmptyFiles(t *testing.T) {
+	SetupTest(t)
+	defer TeardownTest(t)
+
+	CommitToBare(t, "thomas", "gist1", map[string]string{
+		"a b.txt": "",
+		"é.txt":   "",
+		"z.txt":   "",
+	})
+	CommitToBare(t, "thomas", "gist1", map[string]string{
+		"other.txt": "content\n",
+	})
+
+	commits, err := GetLog("thomas", "gist1", "HEAD", 0, 11)
+	require.NoError(t, err)
+	require.Len(t, commits, 2)
+
+	require.ElementsMatch(t, []File{
+		{Filename: "a b.txt", IsDeleted: true},
+		{Filename: "é.txt", IsDeleted: true},
+		{Filename: "z.txt", IsDeleted: true},
+		{Filename: "other.txt", IsCreated: true, Content: "@@ -0,0 +1 @@\n+content\n"},
+	}, commits[0].Files)
+
+	require.ElementsMatch(t, []File{
+		{Filename: "a b.txt", IsCreated: true},
+		{Filename: "é.txt", IsCreated: true},
+		{Filename: "z.txt", IsCreated: true},
+	}, commits[1].Files)
+}
+
+func TestParseLogModeChange(t *testing.T) {
+	log := "c abc\na thomas\nm thomas@example.com\nt 0\n 1 file changed, 0 insertions(+), 0 deletions(-)\n\n" +
+		"diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n"
+
+	commits, err := parseLog(strings.NewReader(log), maxFilesPerDiffCommit, diffSize)
+	require.NoError(t, err)
+	require.Len(t, commits, 1)
+	require.Equal(t, []File{{Filename: "run.sh", OldFilename: "run.sh"}}, commits[0].Files)
+}

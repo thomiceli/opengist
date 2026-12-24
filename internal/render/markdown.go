@@ -126,6 +126,7 @@ func newMarkdownWithCodeBlockWrapper(wrapper highlighting.WrapperRenderer, extra
 		emoji.Emoji,
 		&mermaid.Extender{},
 		&alertExtension{},
+		&mathExtension{},
 	}
 
 	extensions = append(extensions, extraExtensions...)

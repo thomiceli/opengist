@@ -11,6 +11,7 @@ import { initGistFilters } from './gist-filter';
 import { initGistLines } from './gist-lines';
 import { initGistCheckboxes } from './gist-checkbox';
 import { initJdenticon } from './jdenticon';
+import { initMath } from './math';
 import { initPdf } from './pdf';
 
 let ipynbModule: Promise<typeof import('./ipynb')> | undefined;
@@ -26,6 +27,7 @@ const init = () => {
     initGistLines();
     initGistCheckboxes();
     initIpynb();
+    initMath();
     initPdf();
     initJdenticon();
 };

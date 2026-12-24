@@ -1,0 +1,169 @@
+package render
+
+import (
+	"bytes"
+	"strings"
+	"unicode"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer"
+	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
+)
+
+// GitHub-style math: $...$ or $`...`$ in a line of text, $$...$$ on its own.
+// See https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/writing-mathematical-expressions
+//
+// The formula is kept as it is written, out of reach of the rest of Markdown, in
+// a <span class="math"> that public/ts/math.ts draws in the browser. Where no
+// script runs, as in embeds, its source is shown. ```math blocks need nothing
+// here, math.ts finds them by their language.
+//
+// What surrounds a dollar sign tells formulas from prices, shell variables and
+// the like. The rules are GitHub's, except that a $$ block can follow a line of
+// text and that a formula never ends where a variable starts.
+
+// -- Math extension -- //
+
+type mathExtension struct{}
+
+func (e *mathExtension) Extend(m goldmark.Markdown) {
+	m.Parser().AddOptions(parser.WithInlineParsers(
+		// before every other inline parser
+		util.Prioritized(&mathParser{}, 50),
+	))
+	m.Renderer().AddOptions(renderer.WithNodeRenderers(
+		util.Prioritized(&mathRenderer{}, 50),
+	))
+}
+
+// -- Math node -- //
+
+type mathNode struct {
+	ast.BaseInline
+	// one segment per line, delimiters included
+	source []text.Segment
+}
+
+var mathNodeKind = ast.NewNodeKind("Math")
+
+func (n *mathNode) Kind() ast.NodeKind { return mathNodeKind }
+
+func (n *mathNode) Dump(source []byte, level int) {
+	ast.DumpHelper(n, source, level, nil, nil)
+}
+
+// -- Math parser -- //
+
+type mathParser struct{}
+
+// mathUnclosed remembers the last block where a $` is never closed. A file full of
+// them would otherwise be searched to the end of the block for each one.
+var mathUnclosed = parser.NewContextKey()
+
+func (p *mathParser) Trigger() []byte { return []byte{'$'} }
+
+func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context) ast.Node {
+	line, _ := block.PeekLine()
+	closing := "$"
+	if bytes.HasPrefix(line, []byte("$`")) {
+		closing = "`$"
+	} else if bytes.HasPrefix(line, []byte("$$")) {
+		closing = "$$"
+	}
+
+	// every opening delimiter is as long as its closing one
+	from := len(closing)
+	spaced := from == len(line) || util.IsSpace(line[from])
+	// don't use block.LineOffset, it reads the line again on each call
+	n, position := block.Position()
+	startsLine := position.Start == parent.Lines().At(n).Start
+	switch {
+	case closing == "`$":
+		if pc.Get(mathUnclosed) == parent {
+			return nil
+		}
+	case !startsLine && !opensMath(parent, block):
+		return nil
+	case spaced && (closing == "$" || !startsLine):
+		return nil // only the $$ of a block can have a space after it
+	}
+
+	node := &mathNode{}
+	for {
+		line, segment := block.PeekLine()
+		if line == nil {
+			if closing == "`$" {
+				pc.Set(mathUnclosed, parent)
+			}
+			return nil
+		}
+		for i := from; i < len(line); i++ {
+			switch {
+			case bytes.HasPrefix(line[i:], []byte(closing)):
+				end := i + len(closing)
+				empty := i == from && from > 0
+				if empty || !closesMath(closing, line[:i], line[end:], spaced) {
+					return nil
+				}
+				node.source = append(node.source, segment.WithStop(segment.Start+end))
+				block.Advance(end)
+				return node
+			case line[i] == '`' && closing != "`$":
+				return nil // a code span, which comes first
+			case line[i] == '\\':
+				i++
+			}
+		}
+		node.source = append(node.source, segment)
+		block.AdvanceLine()
+		from = 0
+	}
+}
+
+// opensMath reports whether a formula can start here, inside a line: after a
+// space, an opening parenthesis or something else than text, like **.
+func opensMath(parent ast.Node, block text.Reader) bool {
+	_, afterText := parent.LastChild().(*ast.Text)
+	before := block.PrecendingCharacter()
+	return !afterText || before == '(' || unicode.IsSpace(before)
+}
+
+// closesMath reports whether a formula can end between before and after, the rest
+// of its line. A $$ block, with a space after its opening $$, also ends its line.
+func closesMath(delimiter string, before, after []byte, isBlock bool) bool {
+	next := byte(' ')
+	if len(after) > 0 {
+		next = after[0]
+	}
+	switch delimiter {
+	case "$":
+		// not the start of another variable: $HOME, $1, $_, ${HOME} or $(pwd)
+		return len(before) > 0 && !util.IsSpace(before[len(before)-1]) &&
+			!util.IsAlphaNumeric(next) && !strings.ContainsRune("_{(", rune(next))
+	case "$$":
+		return !util.IsAlphaNumeric(next) && next != '_' && (!isBlock || util.IsBlank(after))
+	}
+	return true
+}
+
+// -- Math renderer -- //
+
+type mathRenderer struct{}
+
+func (r *mathRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	reg.Register(mathNodeKind, r.render)
+}
+
+func (r *mathRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString(`<span class="math">`)
+		for _, segment := range node.(*mathNode).source {
+			_, _ = w.Write(util.EscapeHTML(segment.Value(source)))
+		}
+		_, _ = w.WriteString("</span>")
+	}
+	return ast.WalkContinue, nil
+}

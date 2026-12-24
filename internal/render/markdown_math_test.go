@@ -1,0 +1,110 @@
+package render
+
+import (
+	"html"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+	"github.com/thomiceli/opengist/internal/db"
+	"github.com/thomiceli/opengist/internal/git"
+)
+
+var mathSpan = regexp.MustCompile(`(?s)<span class="math">(.*?)</span>`)
+
+func TestMarkdownMath(t *testing.T) {
+	tests := map[string]struct {
+		source   string
+		formulas []string
+	}{
+		"Inline":              {"So $E = mc^2$ here.", []string{"$E = mc^2$"}},
+		"MarkdownCharacters":  {"Both $a_1 b_1$ and $c^* + d^*$.", []string{"$a_1 b_1$", "$c^* + d^*$"}},
+		"HTMLCharacters":      {"If $a < b$ & $x > y$.", []string{"$a < b$", "$x > y$"}},
+		"Backslashes":         {`A set $\{a\}$.`, []string{`$\{a\}$`}},
+		"Backticks":           {"So $`a_1 * b_1`$ here.", []string{"$`a_1 * b_1`$"}},
+		"EscapedDollar":       {`So $\sqrt{\$4}$ here.`, []string{`$\sqrt{\$4}$`}},
+		"EscapedInBackticks":  {"So $`\\sqrt{\\$4}`$ here.", []string{"$`\\sqrt{\\$4}`$"}},
+		"TwoLines":            {"So $a\n= b$ here.", []string{"$a\n= b$"}},
+		"Punctuation":         {"($x$), $y$; $z$-axis.", []string{"$x$", "$y$", "$z$"}},
+		"InHeading":           {"# Euler $x$", []string{"$x$"}},
+		"InBold":              {"**$x$** and **a**$y$", []string{"$x$", "$y$"}},
+		"InTable":             {"| a |\n|---|\n| $x$ |", []string{"$x$"}},
+		"InTask":              {"- [ ] do $x$", []string{"$x$"}},
+		"DoubleDollarsInText": {"So $$x^2$$ here.", []string{"$$x^2$$"}},
+		"Block":               {"$$\na \\\\\nb * c * d\n$$", []string{"$$\na \\\\\nb * c * d\n$$"}},
+		"BlockOnOneLine":      {"$$ x^2 $$", []string{"$$ x^2 $$"}},
+		"BlockWindowsNewline": {"$$\r\nx\r\n$$\r\n", []string{"$$\r\nx\r\n$$"}},
+		"BlockBetweenText":    {"With:\n$$\nx\n$$\nwhere", []string{"$$\nx\n$$"}},
+		"BlockInList":         {"- With:\n  $$\n  x\n  $$", []string{"$$\nx\n$$"}},
+		"BlockInQuote":        {"> With:\n> $$\n> x\n> $$", []string{"$$\nx\n$$"}},
+		"BlockInAlert":        {"> [!NOTE]\n> $$\n> x\n> $$", []string{"$$\nx\n$$"}},
+
+		"Prices":              {"It costs $5 today and $10 tomorrow.", nil},
+		"PriceRange":          {"Either $5-$10, $5/$10 or US$5 to US$10.", nil},
+		"QuotedPrices":        {`Write "$49", "30 USD", "$/month".`, nil},
+		"EscapedPrices":       {`Either \$5 or \$10.`, nil},
+		"Variables":           {"Set $HOME and $PATH, or $1 and $_.", nil},
+		"VariablesWithBraces": {"In ${HOME}/${USER} or $HOME/${USER}.", nil},
+		"VariableInPath":      {"PATH=$HOME/bin:$PATH", nil},
+		"Subshells":           {"In $(pwd)/$(id -u).", nil},
+		"JQuery":              {"$('#a').after($('#b'))", nil},
+		"Regexes":             {"Either ^a$ or ^b$.", nil},
+		"PID":                 {"Use $$ for the PID, or $$ again.", nil},
+		"PIDStartingLine":     {"$$ is the PID, and $$ again.", nil},
+		"CodeSpans":           {"Run `echo $HOME and $PATH` now.", nil},
+		"CodeSpanAfterPrice":  {"It costs $5, matched by `^\\d+$`.", nil},
+		"CodeBlock":           {"```\n$x$\n```", nil},
+		"Unclosed":            {"Only $$x here, and $y or $`z there.", nil},
+		"Empty":               {"Nothing in $$$$ or $``$.", nil},
+		"BlankLine":           {"$$\nx\n\ny\n$$", nil},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			output, err := MarkdownString(test.source)
+			require.NoError(t, err)
+
+			var formulas []string
+			for _, match := range mathSpan.FindAllStringSubmatch(output, -1) {
+				formulas = append(formulas, html.UnescapeString(match[1]))
+			}
+			require.Equal(t, test.formulas, formulas, output)
+			require.Equal(t, strings.Count(test.source, "$"), strings.Count(output, "$"), output)
+		})
+	}
+}
+
+func TestMarkdownMathRenderers(t *testing.T) {
+	source := "> [!NOTE]\n> $x < y$ is <b>small</b>"
+	renderers := map[string]func(string) (string, error){
+		"string": MarkdownString,
+		"preview": func(source string) (string, error) {
+			result, err := MarkdownGistPreview(&db.Gist{Preview: source})
+			return result.HTML, err
+		},
+		"file": func(source string) (string, error) {
+			result, err := renderMarkdownFile(&git.File{Content: source})
+			return result.HTML, err
+		},
+		"comment": func(source string) (string, error) {
+			return RenderComments([]*db.GistComment{{Content: source}})[0].HTML, nil
+		},
+	}
+
+	for name, render := range renderers {
+		t.Run(name, func(t *testing.T) {
+			output, err := render(source)
+			require.NoError(t, err)
+			require.Contains(t, output, `<span class="math">$x &lt; y$</span>`)
+			require.Contains(t, output, `markdown-alert-note`)
+		})
+	}
+}
+
+// public/ts/math.ts finds these blocks by their class.
+func TestMarkdownMathCodeBlock(t *testing.T) {
+	output, err := MarkdownString("```math\n\\sqrt{x}\n```")
+	require.NoError(t, err)
+	require.Contains(t, output, "<code class=\"language-math\">\\sqrt{x}\n</code>")
+}

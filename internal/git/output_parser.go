@@ -158,6 +158,8 @@ loopLog:
 
 		// Commit diff
 		default:
+			fileHeader := line
+
 			// Loop files in diff
 		loopCommit:
 			for {
@@ -188,12 +190,17 @@ loopLog:
 						if err != io.EOF {
 							return commits, err
 						}
+
+						// EOF reached, this file has no content
+						setFilenameFromHeader(currentFile, fileHeader)
+						currentCommit.Files = append(currentCommit.Files, *currentFile)
 						headerParsed = false
 						break loopCommit
 					}
 
 					// If the line is a newline character, the commit is finished
 					if line == "\n" {
+						setFilenameFromHeader(currentFile, fileHeader)
 						currentCommit.Files = append(currentCommit.Files, *currentFile)
 						headerParsed = false
 						break loopCommit
@@ -202,6 +209,8 @@ loopLog:
 					// Attempt to parse the file header
 					switch {
 					case strings.HasPrefix(line, "diff --git"):
+						setFilenameFromHeader(currentFile, fileHeader)
+						fileHeader = line
 						currentCommit.Files = append(currentCommit.Files, *currentFile)
 						headerParsed = false
 						break loopFileDiff
@@ -272,6 +281,7 @@ loopLog:
 							break loopCommit
 						}
 
+						fileHeader = string(lineBytes)
 						for isFragment {
 							_, isFragment, err = input.ReadLine()
 							if err != nil {
@@ -288,6 +298,32 @@ loopLog:
 	}
 
 	return commits, nil
+}
+
+// setFilenameFromHeader names a file from its "diff --git a/name b/name" line.
+// Git prints no other line with the name when an empty file is created or
+// deleted, or when only the mode changes. Both names are the same in those cases.
+func setFilenameFromHeader(file *File, header string) {
+	if file.Filename != "" || file.OldFilename != "" {
+		return
+	}
+
+	names := strings.TrimPrefix(strings.TrimRight(header, "\r\n"), "diff --git ")
+	half := len(names) / 2
+	if half < 1 || names[half] != ' ' {
+		return
+	}
+
+	oldName, isOld := strings.CutPrefix(convertOctalToUTF8(names[:half]), "a/")
+	newName, isNew := strings.CutPrefix(convertOctalToUTF8(names[half+1:]), "b/")
+	if !isOld || !isNew || oldName != newName {
+		return
+	}
+
+	file.Filename = newName
+	if !file.IsCreated && !file.IsDeleted {
+		file.OldFilename = oldName
+	}
 }
 
 func parseDiffContent(currentFile *File, maxBytes int, input *bufio.Reader) (lineBytes []byte, isFragment bool, err error) {

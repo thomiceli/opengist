@@ -47,8 +47,10 @@
                             <p class="px-4 py-2 text-sm">{{ $.locale.Tr "gist.revision.diff-truncated" }}</p>
                         {{ else if $file.IsBinary }}
                             <p class="px-4 py-2 text-sm">{{ $.locale.Tr "gist.revision.binary-file-changes" }}</p>
-                        {{ else if and (eq $file.Content "") (ne $file.OldFilename "") }}
+                        {{ else if and (eq $file.Content "") (ne $file.OldFilename $file.Filename) (ne $file.OldFilename "") }}
                             <p class="px-4 py-2 text-sm">{{ $.locale.Tr "gist.revision.file-renamed-no-changes" }}</p>
+                        {{ else if and (eq $file.Content "") (ne $file.OldFilename "") }}
+                            <p class="px-4 py-2 text-sm">{{ $.locale.Tr "gist.revision.no-changes" }}</p>
                         {{ else if eq $file.Content "" }}
                             <p class="px-4 py-2 text-sm">{{ $.locale.Tr "gist.revision.empty-file" }}</p>
                         {{ else }}

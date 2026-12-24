@@ -8,10 +8,12 @@ import (
 	"html/template"
 	"io"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/url"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -173,27 +175,8 @@ func (s *Server) setFuncMap() {
 			}
 			return dict, nil
 		},
-		"addMetadataToSearchQuery": func(input, key, value string) string {
-			metadata := handlers.ParseSearchQueryStr(input)
-			// extract free-text content (stored under "all") and remove it from metadata
-			content := metadata["all"]
-			delete(metadata, "all")
-
-			metadata[key] = value
-
-			var resultBuilder strings.Builder
-			resultBuilder.WriteString(content)
-
-			for k, v := range metadata {
-				resultBuilder.WriteString(" ")
-				resultBuilder.WriteString(k)
-				resultBuilder.WriteString(":")
-				resultBuilder.WriteString(v)
-			}
-
-			return strings.TrimSpace(resultBuilder.String())
-		},
-		"indexEnabled": index.IndexEnabled,
+		"addMetadataToSearchQuery": addMetadataToSearchQuery,
+		"indexEnabled":             index.IndexEnabled,
 		"isUrl": func(s string) bool {
 			_, err := url.ParseRequestURI(s)
 			return err == nil
@@ -283,6 +266,30 @@ func (s *Server) setFuncMap() {
 		pages:       pages,
 		customPages: customPages,
 	}
+}
+
+// addMetadataToSearchQuery sets key to value in a search query, keeping its free
+// text and its other filters.
+func addMetadataToSearchQuery(input, key, value string) string {
+	metadata := handlers.ParseSearchQueryStr(input)
+	// extract free-text content and remove it from metadata
+	content := strings.TrimSpace(metadata["all"] + " " + metadata["default"])
+	delete(metadata, "all")
+	delete(metadata, "default")
+
+	metadata[key] = value
+
+	var resultBuilder strings.Builder
+	resultBuilder.WriteString(content)
+
+	for _, k := range slices.Sorted(maps.Keys(metadata)) {
+		resultBuilder.WriteString(" ")
+		resultBuilder.WriteString(k)
+		resultBuilder.WriteString(":")
+		resultBuilder.WriteString(metadata[k])
+	}
+
+	return strings.TrimSpace(resultBuilder.String())
 }
 
 func (s *Server) parseManifestEntries() {

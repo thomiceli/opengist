@@ -127,7 +127,7 @@ function initEditorPage() {
         };
 
         // check if file ends with .md on pageload
-        if (formfilename!.value.endsWith(".md")) {
+        if (formfilename!.value.toLowerCase().endsWith(".md")) {
             mdpreview!.classList.remove("hidden");
         } else {
             mdpreview!.classList.add("hidden");
@@ -139,7 +139,7 @@ function initEditorPage() {
         // event if the filename ends with .md; trigger event
         formfilename!.onkeyup = (e) => {
             let filename = (e.target as HTMLInputElement).value;
-            if (filename.endsWith(".md")) {
+            if (filename.toLowerCase().endsWith(".md")) {
                 mdpreview!.classList.remove("hidden");
             } else {
                 mdpreview!.classList.add("hidden");

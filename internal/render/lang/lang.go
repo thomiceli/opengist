@@ -5,6 +5,7 @@ package lang
 
 import (
 	"path/filepath"
+	"strings"
 
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"
@@ -18,7 +19,7 @@ func Parse(file *git.File) string {
 	switch {
 	case mt.IsCSV():
 		return "CSV"
-	case mt.IsText() && filepath.Ext(file.Filename) == ".md":
+	case mt.IsText() && strings.EqualFold(filepath.Ext(file.Filename), ".md"):
 		return "Markdown"
 	case mt.IsSVG():
 		return "SVG"

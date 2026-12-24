@@ -108,7 +108,7 @@ func HighlightGistPreview(gist *db.Gist) (RenderedGist, error) {
 
 	style := newStyle()
 	lexer := newLexer(gist.PreviewFilename)
-	if lexer.Config().Name == "markdown" {
+	if lexer.Config().Name == "markdown" || strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".md") {
 		return MarkdownGistPreview(gist)
 	}
 	if strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".mmd") {

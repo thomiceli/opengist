@@ -2,6 +2,7 @@ package render
 
 import (
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/rs/zerolog/log"
@@ -61,13 +62,13 @@ func processFile(file *git.File) RenderedFile {
 			return rendered
 		}
 		return rendered
-	} else if mt.IsText() && filepath.Ext(file.Filename) == ".md" {
+	} else if mt.IsText() && strings.EqualFold(filepath.Ext(file.Filename), ".md") {
 		rendered, err := renderMarkdownFile(file)
 		if err != nil {
 			log.Error().Err(err).Msg("Error rendering markdown file for " + file.Filename)
 		}
 		return rendered
-	} else if mt.IsText() && filepath.Ext(file.Filename) == ".mmd" {
+	} else if mt.IsText() && strings.EqualFold(filepath.Ext(file.Filename), ".mmd") {
 		rendered, err := renderMermaidFile(file)
 		if err != nil {
 			log.Error().Err(err).Msg("Error rendering mermaid file for " + file.Filename)

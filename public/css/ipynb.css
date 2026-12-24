@@ -1,4 +1,13 @@
-@import "katex/dist/katex.min.css";
+/* JupyterLab's stylesheet (loaded by ipynb.ts) reads these variables to style
+   the text outputs. The ones left out fall back to the style of the page. */
+:root {
+    --jp-code-font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --jp-code-font-size: 0.8rem;
+    --jp-code-line-height: 1.45;
+    --jp-rendermime-error-background: var(--red-diff);
+    --jp-ui-inverse-font-color0: var(--background);
+    --jp-inverse-layout-color0: var(--foreground);
+}
 
 .jupyter.notebook {
     padding: 0.5rem;
@@ -8,12 +17,19 @@
     font-size: 0.8em !important;
 }
 
-.jupyter.notebook .jupyter-cell {
+.jupyter.notebook .jupyter-cell,
+.jupyter.notebook .jupyter-output {
     padding: 0.5rem;
+    overflow-x: auto;
 }
 
 .jupyter.notebook .jupyter-cell.code-cell {
     filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.5));
+}
+
+/* Links that JupyterLab adds next to the headings. */
+.jupyter.notebook .jp-InternalAnchorLink {
+    display: none;
 }
 
 /*

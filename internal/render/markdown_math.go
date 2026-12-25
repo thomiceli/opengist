@@ -7,6 +7,7 @@ import (
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
+	astex "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/text"
@@ -44,7 +45,8 @@ func (e *mathExtension) Extend(m goldmark.Markdown) {
 type mathNode struct {
 	ast.BaseInline
 	// one segment per line, delimiters included
-	source []text.Segment
+	source      []text.Segment
+	inTableCell bool
 }
 
 var mathNodeKind = ast.NewNodeKind("Math")
@@ -91,7 +93,7 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 		return nil // only the $$ of a block can have a space after it
 	}
 
-	node := &mathNode{}
+	node := &mathNode{inTableCell: parent.Kind() == astex.KindTableCell}
 	for {
 		line, segment := block.PeekLine()
 		if line == nil {
@@ -159,9 +161,15 @@ func (r *mathRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 
 func (r *mathRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
 	if entering {
+		math := node.(*mathNode)
 		_, _ = w.WriteString(`<span class="math">`)
-		for _, segment := range node.(*mathNode).source {
-			_, _ = w.Write(util.EscapeHTML(segment.Value(source)))
+		for _, segment := range math.source {
+			line := segment.Value(source)
+			if math.inTableCell {
+				// pipes are escaped there, but LaTeX reads \| as a double bar
+				line = bytes.ReplaceAll(line, []byte(`\|`), []byte("|"))
+			}
+			_, _ = w.Write(util.EscapeHTML(line))
 		}
 		_, _ = w.WriteString("</span>")
 	}

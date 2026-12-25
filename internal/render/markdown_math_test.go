@@ -30,6 +30,8 @@ func TestMarkdownMath(t *testing.T) {
 		"InHeading":           {"# Euler $x$", []string{"$x$"}},
 		"InBold":              {"**$x$** and **a**$y$", []string{"$x$", "$y$"}},
 		"InTable":             {"| a |\n|---|\n| $x$ |", []string{"$x$"}},
+		"PipeInTable":         {"| a |\n|---|\n| $P(A\\|B)$ |", []string{"$P(A|B)$"}},
+		"DoubleBar":           {`The norm $\|x\|$.`, []string{`$\|x\|$`}},
 		"InTask":              {"- [ ] do $x$", []string{"$x$"}},
 		"DoubleDollarsInText": {"So $$x^2$$ here.", []string{"$$x^2$$"}},
 		"Block":               {"$$\na \\\\\nb * c * d\n$$", []string{"$$\na \\\\\nb * c * d\n$$"}},

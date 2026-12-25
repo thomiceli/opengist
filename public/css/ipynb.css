@@ -23,6 +23,41 @@
     overflow-x: auto;
 }
 
+/* In [1]: and Out[1]:, above the cell on phones, in a column on its left on
+   larger screens. */
+.jupyter.notebook .jupyter-prompt {
+    padding: 0.5rem 0.5rem 0;
+    font-family: var(--jp-code-font-family);
+    font-size: var(--jp-code-font-size);
+    line-height: var(--jp-code-line-height);
+    color: var(--muted-foreground);
+    white-space: pre;
+    user-select: none;
+}
+
+@media (min-width: 768px) {
+    .jupyter.notebook .jupyter-cell-container {
+        display: grid;
+        grid-template-columns: 5rem minmax(0, 1fr);
+    }
+
+    .jupyter.notebook .jupyter-cell,
+    .jupyter.notebook .jupyter-output {
+        grid-column: 2;
+    }
+
+    .jupyter.notebook .jupyter-prompt {
+        grid-column: 1;
+        padding: 0.5rem 0 0;
+        text-align: right;
+    }
+
+    /* The first line of code is lower, code blocks have a padding. */
+    .jupyter.notebook .jupyter-prompt:has(+ .code-cell) {
+        padding-top: calc(0.5rem + 1em);
+    }
+}
+
 .jupyter.notebook .jupyter-cell.code-cell {
     filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.5));
 }

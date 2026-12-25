@@ -82,10 +82,15 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
   const container = append(notebook, 'jupyter-cell-container');
   const registry = rendermime.clone({ resolver: resolver(cell.attachments) });
 
+  // In [1]: for a code cell and Out[1]: for its result, or In [ ]: if it never
+  // ran. nbformat 3 calls the number prompt_number.
+  const prompt = (name: string) => `${name}[${cell.execution_count ?? cell.prompt_number ?? ' '}]:`;
+
   // Draw the best of the given formats.
-  const draw = (className: string, data: Record<string, string>, metadata = {}) => {
+  const draw = (className: string, data: Record<string, string>, metadata = {}, label = '') => {
     const mimeType = registry.preferredMimeType(data);
     if (!mimeType) return;
+    if (label) append(container, 'jupyter-prompt').textContent = label;
     const renderer = registry.createRenderer(mimeType);
     renderer.node.classList.add(...className.split(' '));
     // Give it the look of Markdown files.
@@ -102,12 +107,15 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
   } else if (cell.cell_type === 'heading') {
     draw('jupyter-cell markdown-cell', { 'text/markdown': `${'#'.repeat(cell.level)} ${source}` });
   } else {
+    if (cell.cell_type === 'code') append(container, 'jupyter-prompt').textContent = prompt('In ');
     const pre = append(append(container, `jupyter-cell ${cell.cell_type}-cell`), 'hljs', 'pre');
     append(pre, 'hljs', 'code').innerHTML = highlight(source, cell.cell_type === 'code' ? language : '');
   }
 
   for (const output of cell.outputs ?? []) {
-    draw('jupyter-output', outputData(output), output.metadata);
+    // What the cell printed or plotted has no number. nbformat 3 calls the result pyout.
+    const isResult = ['execute_result', 'pyout'].includes(output.output_type);
+    draw('jupyter-output', outputData(output), output.metadata, isResult ? prompt('Out') : '');
   }
 }
 

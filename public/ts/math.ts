@@ -16,13 +16,21 @@ export async function initMath() {
         (code.closest('.code-block-wrapper') ?? code.closest('pre') ?? code).replaceWith(formula);
     });
 
-    document.querySelectorAll<HTMLElement>('.math').forEach((formula) => {
-        if (drawn.has(formula)) return;
-        drawn.add(formula);
+    const formulas = [...document.querySelectorAll<HTMLElement>('.math')].filter((formula) => !drawn.has(formula));
+    formulas.forEach((formula) => drawn.add(formula));
+
+    let lastPause = performance.now();
+    for (const formula of formulas) {
+        // Drawing hundreds of formulas takes seconds: let the page respond meanwhile.
+        if (performance.now() - lastPause > 50) {
+            await new Promise((resolve) => setTimeout(resolve));
+            lastPause = performance.now();
+        }
+        if (!formula.isConnected) continue;
         // On back/forward, htmx restores the formula as it was drawn. Keep its source
         // to draw it again. MathJax doesn't know $`...`$, which is GitHub's own.
         formula.dataset.source ??= formula.textContent!.replace(/^\$`(.*)`\$$/s, '$$$1$$');
         formula.textContent = formula.dataset.source;
-        void typesetter.typeset(formula);
-    });
+        await typesetter.typeset(formula);
+    }
 }

@@ -5,18 +5,18 @@ const drawn = new WeakSet<Element>();
 
 // Safe to call again after new content is added to the page.
 export async function initMath() {
-    if (!document.querySelector('.math, code.language-math')) return;
+    if (!document.querySelector('.markdown :is(.math, code.language-math)')) return;
     const { newTypesetter } = await import('./mathjax');
     const typesetter = await newTypesetter();
 
-    document.querySelectorAll('code.language-math').forEach((code) => {
+    document.querySelectorAll('.markdown code.language-math').forEach((code) => {
         const formula = document.createElement('span');
         formula.className = 'math';
         formula.textContent = `$$${code.textContent}$$`;
         (code.closest('.code-block-wrapper') ?? code.closest('pre') ?? code).replaceWith(formula);
     });
 
-    const formulas = [...document.querySelectorAll<HTMLElement>('.math')].filter((formula) => !drawn.has(formula));
+    const formulas = [...document.querySelectorAll<HTMLElement>('.markdown .math')].filter((formula) => !drawn.has(formula));
     formulas.forEach((formula) => drawn.add(formula));
 
     let lastPause = performance.now();

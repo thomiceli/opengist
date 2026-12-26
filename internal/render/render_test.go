@@ -51,4 +51,28 @@ func TestUppercaseExtensions(t *testing.T) {
 		Filename: "README.MD",
 		MimeType: git.DetectMimeType([]byte("# Title"), ".MD"),
 	}))
+
+	table := &git.File{
+		Filename: "DATA.CSV",
+		Content:  "a,b\n1,2\n",
+		MimeType: git.DetectMimeType([]byte("a,b\n1,2\n"), ".CSV"),
+	}
+	require.IsType(t, &CSVFile{}, RenderFiles([]*git.File{table})[0])
+}
+
+func TestLanguage(t *testing.T) {
+	languages := map[string]string{
+		"README.md":   "markdown",
+		"README.MD":   "markdown",
+		"notes.mkd":   "markdown",
+		"main.go":     "Go",
+		"MAIN.GO":     "Go",
+		"notes.txt":   "Text",
+		"NOTES.TXT":   "Text",
+		"unknown.XYZ": "Text",
+		"NOEXTENSION": "Text",
+	}
+	for filename, language := range languages {
+		require.Equal(t, language, lang.Name(lang.Lexer(filename)), filename)
+	}
 }

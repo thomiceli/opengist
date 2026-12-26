@@ -116,7 +116,8 @@ function initEditorPage() {
         let formfilename = dom.querySelector<HTMLInputElement>(".form-filename");
 
         const applyLanguage = (filename: string) => {
-            const desc = LanguageDescription.matchFilename(languages, filename);
+            const desc = LanguageDescription.matchFilename(languages, filename)
+                ?? LanguageDescription.matchFilename(languages, filename.toLowerCase());
             if (desc) {
                 desc.load().then(lang => {
                     editor.dispatch({effects: languageConf.reconfigure(lang)});

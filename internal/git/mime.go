@@ -21,7 +21,7 @@ func (mt MimeType) IsText() bool {
 }
 
 func (mt MimeType) IsCSV() bool {
-	return strings.HasSuffix(mt.extension, ".csv") && mt.IsText()
+	return strings.EqualFold(mt.extension, ".csv") && mt.IsText()
 }
 
 func (mt MimeType) IsImage() bool {

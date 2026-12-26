@@ -52,10 +52,16 @@ func Name(lexer chroma.Lexer) string {
 	return name
 }
 
-// Lexer returns the lexer for a file name, or the fallback one.
+// Lexer returns the lexer for a file name, whatever the case of its extension, or
+// the fallback one.
 func Lexer(filename string) chroma.Lexer {
-	if lexer := lexers.Get(filename); lexer != nil {
-		return lexer
+	lexer := lexers.Get(filename)
+	ext := filepath.Ext(filename)
+	if lower := strings.ToLower(ext); lexer == nil && lower != ext {
+		lexer = lexers.Get(strings.TrimSuffix(filename, ext) + lower)
 	}
-	return lexers.Fallback
+	if lexer == nil {
+		return lexers.Fallback
+	}
+	return lexer
 }

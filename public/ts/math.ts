@@ -7,7 +7,6 @@ const drawn = new WeakSet<Element>();
 export async function initMath() {
     if (!document.querySelector('.markdown :is(.math, code.language-math)')) return;
     const { newTypesetter } = await import('./mathjax');
-    const typesetter = await newTypesetter();
 
     document.querySelectorAll('.markdown code.language-math').forEach((code) => {
         const formula = document.createElement('span');
@@ -16,21 +15,27 @@ export async function initMath() {
         (code.closest('.code-block-wrapper') ?? code.closest('pre') ?? code).replaceWith(formula);
     });
 
-    const formulas = [...document.querySelectorAll<HTMLElement>('.markdown .math')].filter((formula) => !drawn.has(formula));
-    formulas.forEach((formula) => drawn.add(formula));
+    const boxes = [...document.querySelectorAll('.markdown')].map((box) =>
+        [...box.querySelectorAll<HTMLElement>('.math')].filter((formula) => !drawn.has(formula))
+    );
+    boxes.flat().forEach((formula) => drawn.add(formula));
 
     let lastPause = performance.now();
-    for (const formula of formulas) {
-        // Drawing hundreds of formulas takes seconds: let the page respond meanwhile.
-        if (performance.now() - lastPause > 50) {
-            await new Promise((resolve) => setTimeout(resolve));
-            lastPause = performance.now();
+    for (const formulas of boxes.filter((box) => box.length)) {
+        // Files, previews and comments can have different authors: don't share macros.
+        const typesetter = await newTypesetter();
+        for (const formula of formulas) {
+            // Drawing hundreds of formulas takes seconds: let the page respond meanwhile.
+            if (performance.now() - lastPause > 50) {
+                await new Promise((resolve) => setTimeout(resolve));
+                lastPause = performance.now();
+            }
+            if (!formula.isConnected) continue;
+            // On back/forward, htmx restores the formula as it was drawn. Keep its source
+            // to draw it again. MathJax doesn't know $`...`$, which is GitHub's own.
+            formula.dataset.source ??= formula.textContent!.replace(/^\$`(.*)`\$$/s, '$$$1$$');
+            formula.textContent = formula.dataset.source;
+            await typesetter.typeset(formula);
         }
-        if (!formula.isConnected) continue;
-        // On back/forward, htmx restores the formula as it was drawn. Keep its source
-        // to draw it again. MathJax doesn't know $`...`$, which is GitHub's own.
-        formula.dataset.source ??= formula.textContent!.replace(/^\$`(.*)`\$$/s, '$$$1$$');
-        formula.textContent = formula.dataset.source;
-        await typesetter.typeset(formula);
     }
 }

@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 	"github.com/thomiceli/opengist/internal/db"
+	"github.com/thomiceli/opengist/internal/git"
 	webtest "github.com/thomiceli/opengist/internal/web/test"
 )
 
@@ -63,6 +64,38 @@ func TestVisibility(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, db.PublicVisibility, gist.Private)
 	})
+}
+
+func TestCheckbox(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	_, gist, username, identifier := s.CreateGist(t, "0")
+	git.CommitToBare(t, username, gist.Uuid, map[string]string{
+		"todo.md": "- [ ] one\r\n- [x] two\r\n",
+	})
+	commits, err := gist.NbCommits()
+	require.NoError(t, err)
+
+	s.Login(t, "thomas")
+	toggle := func(checkbox string, expectedStatus int) {
+		s.Request(t, "PUT", "/"+username+"/"+identifier+"/checkbox", url.Values{
+			"file":     {"todo.md"},
+			"checkbox": {checkbox},
+		}, expectedStatus)
+	}
+
+	// The file can lose a checkbox after the page is loaded.
+	toggle("0", 400)
+	toggle("3", 400)
+	unchanged, err := gist.NbCommits()
+	require.NoError(t, err)
+	require.Equal(t, commits, unchanged)
+
+	toggle("2", 200)
+	file, err := gist.File("HEAD", "todo.md", false)
+	require.NoError(t, err)
+	require.Equal(t, "- [ ] one\r\n- [ ] two\r\n", file.Content)
 }
 
 func TestArchive(t *testing.T) {

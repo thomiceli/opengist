@@ -8,9 +8,11 @@ import (
 )
 
 func TestCheckbox(t *testing.T) {
-	// Written in ways that a Markdown formatter would change.
+	// Written in ways that a Markdown formatter would change. The page shows the
+	// SVG as an image.
 	source := "Title\n=====\n\n" +
 		"__bold__ and $\\mathbf{x}_{i} + \\mathbf{y}_{j}$\n\n" +
+		"<svg width=\"10\"><g>\n- [ ] not a task\n</g></svg>\n\n" +
 		"* [ ] first\n    * [x] second\n\n" +
 		"```\n- [ ] not a task\n```\n\n" +
 		"1) [X] third\n\n2) [ ] fourth\n"
@@ -24,7 +26,6 @@ func TestCheckbox(t *testing.T) {
 		{"uncheck nested", 2, "[x] second", "[ ] second"},
 		{"uncheck uppercase", 3, "[X] third", "[ ] third"},
 		{"check in loose list", 4, "[ ] fourth", "[x] fourth"},
-		{"unknown", 5, "", ""},
 	}
 
 	for _, tt := range tests {
@@ -34,5 +35,10 @@ func TestCheckbox(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, strings.Replace(source, tt.old, tt.new, 1), result)
 		})
+	}
+
+	for _, checkboxNb := range []int{-1, 0, 5} {
+		_, err := Checkbox(source, checkboxNb)
+		require.Error(t, err, checkboxNb)
 	}
 }

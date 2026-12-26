@@ -15,6 +15,8 @@ const config = {
 // Takes the place of JupyterLab's class, which drops drawings and some colours.
 // vite.config.js replaces it everywhere, because it weighs 235 kB.
 export class Sanitizer {
+  // Gives the headings an id, so that the browser can follow links to them.
+  allowNamedProperties = true;
   sanitize = (html: string): string => DOMPurify.sanitize(html, config);
 }
 

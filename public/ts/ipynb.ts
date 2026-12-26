@@ -27,27 +27,12 @@ const marked = new Marked({
 const rendermime = new RenderMimeRegistry({
   initialFactories: standardRendererFactories,
   latexTypesetter: typesetter,
-  markdownParser: {
-    // Old notebooks name their link targets, JupyterLab only looks for ids.
-    render: async (source) => (marked.parse(source) as string).replace(/<a name=/gi, '<a id='),
-  },
+  markdownParser: { render: async (source) => marked.parse(source) as string },
   sanitizer: new Sanitizer(),
 });
 // JupyterLab keeps SVG for notebooks the user trusts. It draws it as an <img>,
 // where scripts don't run, so show it here as well.
 rendermime.addFactory({ ...svgRendererFactory, safe: true });
-
-// Lets JupyterLab follow links within the notebook, and find the images pasted
-// into a Markdown cell, which the cell stores as "attachment:<name>".
-const resolver = (attachments: any = {}) => ({
-  isLocal: (url: string) => url.startsWith('attachment:'),
-  resolveUrl: async (url: string) => url,
-  getDownloadUrl: async (url: string) => {
-    const image = attachments[decodeURIComponent(url.slice('attachment:'.length))] ?? {};
-    const [type] = Object.keys(image);
-    return type ? `data:${type};base64,${join(image[type])}` : url;
-  },
-});
 
 // nbformat 3 names the formats of an output differently.
 const oldTypes: Record<string, string> = {
@@ -88,31 +73,40 @@ function append(parent: HTMLElement, className: string, tag = 'div'): HTMLElemen
 
 function drawCell(notebook: HTMLElement, cell: any, language: string) {
   const container = append(notebook, 'jupyter-cell-container');
-  const registry = rendermime.clone({ resolver: resolver(cell.attachments) });
 
   // In [1]: for a code cell and Out[1]: for its result, or In [ ]: if it never
   // ran. nbformat 3 calls the number prompt_number.
   const prompt = (name: string) => `${name}[${cell.execution_count ?? cell.prompt_number ?? ' '}]:`;
 
   // Draw the best of the given formats.
-  const draw = (className: string, data: Record<string, string>, metadata = {}, label = '') => {
-    const mimeType = registry.preferredMimeType(data);
+  const draw = async (className: string, data: Record<string, string>, metadata = {}, label = '') => {
+    const mimeType = rendermime.preferredMimeType(data);
     if (!mimeType) return;
     if (label) append(container, 'jupyter-prompt').textContent = label;
-    const renderer = registry.createRenderer(mimeType);
-    renderer.node.classList.add(...className.split(' '));
+    const renderer = rendermime.createRenderer(mimeType);
+    const { node } = renderer;
+    node.classList.add(...className.split(' '));
     // Give it the look of Markdown files.
-    renderer.node.classList.replace('jp-RenderedHTMLCommon', 'markdown-body');
+    node.classList.replace('jp-RenderedHTMLCommon', 'markdown-body');
     Widget.attach(renderer, container);
     // JupyterLab sanitizes what isn't trusted. Never trust HTML or Markdown.
-    void renderer.renderModel(new MimeModel({ data, metadata, trusted: mimeType === 'image/svg+xml' }));
+    await renderer.renderModel(new MimeModel({ data, metadata, trusted: mimeType === 'image/svg+xml' }));
+
+    // JupyterLab opens links in a new tab. Those to a heading stay on the page.
+    node.querySelectorAll('a[href^="#"]').forEach((link) => link.setAttribute('target', '_self'));
+    // The images pasted into a Markdown cell are stored in the cell.
+    node.querySelectorAll<HTMLImageElement>('img[src^="attachment:"]').forEach((img) => {
+      const name = img.getAttribute('src')!.slice('attachment:'.length);
+      const [image] = Object.entries(cell.attachments?.[name] ?? cell.attachments?.[decodeURIComponent(name)] ?? {});
+      if (image) img.src = `data:${image[0]};base64,${join(image[1])}`;
+    });
   };
 
   const source = join(cell.source ?? cell.input);
   if (cell.cell_type === 'markdown') {
-    draw('jupyter-cell markdown-cell', { 'text/markdown': source });
+    void draw('jupyter-cell markdown-cell', { 'text/markdown': source });
   } else if (cell.cell_type === 'heading') {
-    draw('jupyter-cell markdown-cell', { 'text/markdown': `${'#'.repeat(cell.level)} ${source}` });
+    void draw('jupyter-cell markdown-cell', { 'text/markdown': `${'#'.repeat(cell.level)} ${source}` });
   } else {
     if (cell.cell_type === 'code') append(container, 'jupyter-prompt').textContent = prompt('In ');
     const pre = append(append(container, `jupyter-cell ${cell.cell_type}-cell`), 'hljs', 'pre');
@@ -122,7 +116,7 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
   for (const output of cell.outputs ?? []) {
     // What the cell printed or plotted has no number. nbformat 3 calls the result pyout.
     const isResult = ['execute_result', 'pyout'].includes(output.output_type);
-    draw('jupyter-output', outputData(output), output.metadata, isResult ? prompt('Out') : '');
+    void draw('jupyter-output', outputData(output), output.metadata, isResult ? prompt('Out') : '');
   }
 }
 

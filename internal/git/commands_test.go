@@ -428,3 +428,31 @@ func TestGitInitBranchNames(t *testing.T) {
 	require.NoError(t, err, "Could not run git command")
 	require.Equal(t, "refs/heads/main", strings.TrimSpace(string(out)), "Repository should have main branch as default")
 }
+
+// Git ends the "---" and "+++" lines with a tab when the name contains a space.
+func TestLogFilenameWithSpaces(t *testing.T) {
+	SetupTest(t)
+	defer TeardownTest(t)
+
+	for _, content := range []string{"one\n", "two\n"} {
+		CommitToBare(t, "thomas", "gist1", map[string]string{
+			"my file.txt": content,
+			"été 1.txt":   content,
+		})
+	}
+
+	commits, err := GetLog("thomas", "gist1", "HEAD", 0, 11)
+	require.NoError(t, err)
+	require.Len(t, commits, 2)
+
+	for i, commit := range commits {
+		var names []string
+		for _, file := range commit.Files {
+			names = append(names, file.Filename)
+			if i == 0 {
+				require.Equal(t, file.Filename, file.OldFilename)
+			}
+		}
+		require.ElementsMatch(t, []string{"my file.txt", "été 1.txt"}, names)
+	}
+}

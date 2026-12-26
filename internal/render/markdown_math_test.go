@@ -33,6 +33,7 @@ func TestMarkdownMath(t *testing.T) {
 		"PipeInTable":         {"| a |\n|---|\n| $P(A\\|B)$ |", []string{"$P(A|B)$"}},
 		"DoubleBar":           {`The norm $\|x\|$.`, []string{`$\|x\|$`}},
 		"InTask":              {"- [ ] do $x$", []string{"$x$"}},
+		"InImage":             {"![Plot of $x^2$](plot.png) and $y$", []string{"$y$"}},
 		"DoubleDollarsInText": {"So $$x^2$$ here.", []string{"$$x^2$$"}},
 		"Block":               {"$$\na \\\\\nb * c * d\n$$", []string{"$$\na \\\\\nb * c * d\n$$"}},
 		"BlockOnOneLine":      {"$$ x^2 $$", []string{"$$ x^2 $$"}},
@@ -104,6 +105,12 @@ func TestMarkdownMathRenderers(t *testing.T) {
 			require.Contains(t, output, `markdown-alert-note`)
 		})
 	}
+}
+
+func TestMarkdownMathInAltText(t *testing.T) {
+	output, err := MarkdownString("![Plot of $x_1 < y_1$ and $\\{z\\}$](plot.png)")
+	require.NoError(t, err)
+	require.Contains(t, output, `alt="Plot of $x_1 &lt; y_1$ and $\{z\}$"`)
 }
 
 // public/ts/math.ts finds these blocks by their class.

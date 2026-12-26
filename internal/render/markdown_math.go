@@ -42,10 +42,10 @@ func (e *mathExtension) Extend(m goldmark.Markdown) {
 
 // -- Math node -- //
 
+// mathNode holds the lines of a formula, delimiters included, as its children.
+// goldmark also looks there for the alt text of an image.
 type mathNode struct {
 	ast.BaseInline
-	// one segment per line, delimiters included
-	source      []text.Segment
 	inTableCell bool
 }
 
@@ -112,7 +112,7 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 				if empty || !closesMath(closing, line[:i], line[end:], spaced) {
 					return nil
 				}
-				node.source = append(node.source, segment.WithStop(segment.Start+end))
+				node.AppendChild(node, ast.NewRawTextSegment(segment.WithStop(segment.Start+end)))
 				block.Advance(end)
 				return node
 			case line[i] == '`' && closing != "`$":
@@ -121,7 +121,7 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 				i++
 			}
 		}
-		node.source = append(node.source, segment)
+		node.AppendChild(node, ast.NewRawTextSegment(segment))
 		block.AdvanceLine()
 		from = 0
 	}
@@ -162,18 +162,18 @@ func (r *mathRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 }
 
 func (r *mathRenderer) render(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
-	if entering {
-		math := node.(*mathNode)
-		_, _ = w.WriteString(`<span class="math">`)
-		for _, segment := range math.source {
-			line := segment.Value(source)
-			if math.inTableCell {
-				// pipes are escaped there, but LaTeX reads \| as a double bar
-				line = bytes.ReplaceAll(line, []byte(`\|`), []byte("|"))
-			}
-			_, _ = w.Write(util.EscapeHTML(line))
-		}
+	if !entering {
 		_, _ = w.WriteString("</span>")
+		return ast.WalkContinue, nil
 	}
-	return ast.WalkContinue, nil
+	_, _ = w.WriteString(`<span class="math">`)
+	for child := node.FirstChild(); child != nil; child = child.NextSibling() {
+		line := child.(*ast.Text).Value(source)
+		if node.(*mathNode).inTableCell {
+			// pipes are escaped there, but LaTeX reads \| as a double bar
+			line = bytes.ReplaceAll(line, []byte(`\|`), []byte("|"))
+		}
+		_, _ = w.Write(util.EscapeHTML(line))
+	}
+	return ast.WalkSkipChildren, nil
 }

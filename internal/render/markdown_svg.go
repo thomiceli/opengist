@@ -87,10 +87,11 @@ func (b *svgParser) Open(parent ast.Node, reader text.Reader, _ parser.Context) 
 }
 
 func (b *svgParser) Continue(node ast.Node, reader text.Reader, _ parser.Context) parser.State {
-	// The opening line already closed the SVG
+	// The opening line already closed the SVG, unless it ends with the closing tag of a nested one
 	if node.Lines().Len() == 1 {
-		first := node.Lines().At(0)
-		if bytes.HasSuffix(util.TrimRightSpace(first.Value(reader.Source())), []byte("</svg>")) {
+		segment := node.Lines().At(0)
+		first := util.TrimRightSpace(segment.Value(reader.Source()))
+		if bytes.HasSuffix(first, []byte("</svg>")) && bytes.Count(first, []byte("<svg")) <= bytes.Count(first, []byte("</svg>")) {
 			return parser.Close
 		}
 	}

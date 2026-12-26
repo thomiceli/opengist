@@ -65,9 +65,11 @@ function outputData(output: any): Record<string, string> {
     const name = (output.name ?? output.stream) === 'stderr' ? 'stderr' : 'stdout';
     return { [`application/vnd.jupyter.${name}`]: join(output.text) };
   }
-  if (output.ename) {
-    const traceback = output.traceback?.join('\n') || `${output.ename}: ${output.evalue}`;
-    return { 'application/vnd.jupyter.stderr': traceback };
+  // pyerr is nbformat 3.
+  if (['error', 'pyerr'].includes(output.output_type)) {
+    const traceback = [output.traceback ?? []].flat().join('\n');
+    const summary = ['Error', output.ename, output.evalue].filter(Boolean).join(': ');
+    return { 'application/vnd.jupyter.stderr': traceback || summary };
   }
   const data = Object.fromEntries(
     Object.entries(output.data ?? output).map(([type, value]) => [oldTypes[type] ?? type, join(value)])

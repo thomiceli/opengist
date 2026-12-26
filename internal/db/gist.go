@@ -1312,15 +1312,17 @@ func (gist *Gist) AddInIndex() {
 		return
 	}
 
+	// Work on a copy: the caller keeps using gist (Update, Save) while this goroutine reads it.
+	snapshot := *gist
 	go func() {
-		indexedGist, err := gist.ToIndexedGist()
+		indexedGist, err := snapshot.ToIndexedGist()
 		if err != nil {
-			log.Error().Err(err).Msgf("Cannot convert gist %d to indexed gist", gist.ID)
+			log.Error().Err(err).Msgf("Cannot convert gist %d to indexed gist", snapshot.ID)
 			return
 		}
 		err = index.AddInIndex(indexedGist)
 		if err != nil {
-			log.Error().Err(err).Msgf("Error adding gist %d to index", gist.ID)
+			log.Error().Err(err).Msgf("Error adding gist %d to index", snapshot.ID)
 		}
 	}()
 }

@@ -42,6 +42,7 @@ func TestMarkdownMath(t *testing.T) {
 		"BlockInList":         {"- With:\n  $$\n  x\n  $$", []string{"$$\nx\n$$"}},
 		"BlockInQuote":        {"> With:\n> $$\n> x\n> $$", []string{"$$\nx\n$$"}},
 		"BlockInAlert":        {"> [!NOTE]\n> $$\n> x\n> $$", []string{"$$\nx\n$$"}},
+		"QuoteWithoutSpace":   {"> a\n>$x$", []string{"$x$"}},
 
 		"Prices":              {"It costs $5 today and $10 tomorrow.", nil},
 		"PriceRange":          {"Either $5-$10, $5/$10 or US$5 to US$10.", nil},
@@ -50,6 +51,8 @@ func TestMarkdownMath(t *testing.T) {
 		"QuotedPrices":        {`Write "$49", "30 USD", "$/month".`, nil},
 		"EscapedPrices":       {`Either \$5 or \$10.`, nil},
 		"Variables":           {"Set $HOME and $PATH, or $1 and $_.", nil},
+		"VariableAfterDollar": {"Either $a$_b, $$x$$_y or $$x$$y.", nil},
+		"ShellPrompt":         {"$ ls and foo$", nil},
 		"VariablesWithBraces": {"In ${HOME}/${USER} or $HOME/${USER}.", nil},
 		"VariableInPath":      {"PATH=$HOME/bin:$PATH", nil},
 		"Subshells":           {"In $(pwd)/$(id -u).", nil},

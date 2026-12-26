@@ -23,8 +23,9 @@ import (
 // here, math.ts finds them by their language.
 //
 // What surrounds a dollar sign tells formulas from prices, shell variables and
-// the like. The rules are GitHub's, except that a $$ block can follow a line of
-// text and that a formula never ends where a variable starts.
+// the like. The rules are close to GitHub's, but a $$ block can follow a line of
+// text, a formula can follow a [ or a *, and it can't end with a space or where a
+// variable starts.
 
 // -- Math extension -- //
 
@@ -32,7 +33,6 @@ type mathExtension struct{}
 
 func (e *mathExtension) Extend(m goldmark.Markdown) {
 	m.Parser().AddOptions(parser.WithInlineParsers(
-		// before every other inline parser
 		util.Prioritized(&mathParser{}, 50),
 	))
 	m.Renderer().AddOptions(renderer.WithNodeRenderers(

@@ -148,9 +148,11 @@ async function drawNotebook(notebook: HTMLElement) {
     // nbformat 3 keeps the cells in worksheets.
     for (const cell of cells ?? worksheets.flatMap((sheet: any) => sheet.cells)) {
       const container = append(notebook, 'jupyter-cell-container');
-      drawCell(container, cell, language, registry).catch((error) =>
+      const drawing = drawCell(container, cell, language, registry).catch((error) =>
         showSource(container, JSON.stringify(cell, null, 2), error)
       );
+      // The text can define macros for the outputs below it, which would be drawn first.
+      if (cell?.cell_type === 'markdown') await drawing;
     }
   } catch (error) {
     showSource(notebook, source, error);

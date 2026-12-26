@@ -16,20 +16,25 @@ export async function initMath() {
     );
     boxes.flat().forEach((formula) => taken.add(formula));
 
-    let lastPause = performance.now();
     for (const formulas of boxes.filter((box) => box.length)) {
         // Files, previews and comments can have different authors: don't share macros.
         const typesetter = await newTypesetter();
-        for (const el of formulas) {
-            // Drawing hundreds of formulas takes seconds: let the page respond meanwhile.
-            if (performance.now() - lastPause > 50) {
-                await new Promise((resolve) => setTimeout(resolve));
-                lastPause = performance.now();
+        const mathDocument = await typesetter.mathDocument();
+
+        while (formulas.length) {
+            // MathJax measures the formulas it draws together only once, which is much
+            // faster in a long paragraph. Draw a few at a time for the page to respond.
+            const group: HTMLElement[] = [];
+            for (let size = 0; formulas.length && size < 1000; ) {
+                const formula = formulas.shift()!;
+                if (!formula.isConnected) continue;
+                group.push(prepare(formula));
+                size += 20 + group.at(-1)!.textContent!.length;
             }
-            if (!el.isConnected) continue;
-            const formula = prepare(el);
-            await typesetter.typeset(formula);
-            tidy(formula);
+            mathDocument.options.elements = group;
+            await mathDocument.clear().renderPromise();
+            group.forEach(tidy);
+            await new Promise((resolve) => setTimeout(resolve));
         }
     }
 }

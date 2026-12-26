@@ -16,7 +16,7 @@ export default defineConfig({
             { find: /^~(?=@)/, replacement: '' },
             // its renderer only takes the HTML sanitizer from apputils, which
             // otherwise brings JupyterLab's interface along, icons included
-            { find: /^@jupyterlab\/apputils$/, replacement: '@jupyterlab/apputils/lib/sanitizer.js' },
+            { find: /^@jupyterlab\/apputils$/, replacement: resolve(import.meta.dirname, 'ts/sanitizer.ts') },
         ],
     },
     server: {

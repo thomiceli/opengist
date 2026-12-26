@@ -4,6 +4,7 @@ import { Widget } from '@lumino/widgets';
 import hljs from 'highlight.js/lib/common';
 import { Marked } from 'marked';
 import { loadMathJax, typesetter } from './mathjax';
+import { Sanitizer } from './sanitizer';
 
 // JupyterLab's renderer draws the Markdown cells and the outputs of a notebook.
 // This file reads the notebook, colours its code and hands over the rest.
@@ -30,6 +31,7 @@ const rendermime = new RenderMimeRegistry({
     // Old notebooks name their link targets, JupyterLab only looks for ids.
     render: async (source) => (marked.parse(source) as string).replace(/<a name=/gi, '<a id='),
   },
+  sanitizer: new Sanitizer(),
 });
 // JupyterLab keeps SVG for notebooks the user trusts. It draws it as an <img>,
 // where scripts don't run, so show it here as well.
@@ -96,8 +98,7 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
     // Give it the look of Markdown files.
     renderer.node.classList.replace('jp-RenderedHTMLCommon', 'markdown-body');
     Widget.attach(renderer, container);
-    // JupyterLab sanitizes what isn't trusted. Never trust HTML or Markdown:
-    // anyone can write a notebook.
+    // JupyterLab sanitizes what isn't trusted. Never trust HTML or Markdown.
     void renderer.renderModel(new MimeModel({ data, metadata, trusted: mimeType === 'image/svg+xml' }));
   };
 

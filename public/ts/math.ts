@@ -11,7 +11,8 @@ export async function initMath() {
     document.querySelectorAll('.markdown code.language-math').forEach((code) => {
         const formula = document.createElement('span');
         formula.className = 'math';
-        formula.textContent = `$$${code.textContent}$$`;
+        const source = code.textContent!.trim();
+        formula.textContent = source.startsWith('$$') ? source : `$$${source}$$`;
         (code.closest('.code-block-wrapper') ?? code.closest('pre') ?? code).replaceWith(formula);
     });
 

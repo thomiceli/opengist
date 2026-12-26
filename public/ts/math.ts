@@ -37,6 +37,8 @@ export async function initMath() {
             formula.dataset.source ??= formula.textContent!.replace(/^\$`(.*)`\$$/s, '$$$1$$');
             formula.textContent = formula.dataset.source;
             await typesetter.typeset(formula);
+            // The preview of a gist in a list is a link, which can't hold other links.
+            if (formula.closest('a')) formula.querySelectorAll('a').forEach((link) => link.replaceWith(...link.childNodes));
         }
     }
 }

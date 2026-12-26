@@ -148,3 +148,14 @@ func TestMarkdownSvgOnOneLine(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, output, "<p>text</p>")
 }
+
+func TestMarkdownNestedSvg(t *testing.T) {
+	const svg = `<svg width="10" height="10"><svg><rect width="5" height="5"/></svg>
+<circle r="2"/></svg>
+`
+
+	output, err := MarkdownString(svg + "text\n")
+	require.NoError(t, err)
+	require.Contains(t, output, `<img src="data:image/svg+xml;base64,`+base64.StdEncoding.EncodeToString([]byte(svg))+`" />`)
+	require.Contains(t, output, "<p>text</p>")
+}

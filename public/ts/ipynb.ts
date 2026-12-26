@@ -3,7 +3,7 @@ import { MimeModel, RenderMimeRegistry, standardRendererFactories, svgRendererFa
 import { Widget } from '@lumino/widgets';
 import hljs from 'highlight.js/lib/common';
 import { Marked } from 'marked';
-import { loadMathJax, typesetter } from './mathjax';
+import { newTypesetter } from './mathjax';
 import { isBlank, Sanitizer } from './sanitizer';
 
 // JupyterLab's renderer draws the Markdown cells and the outputs of a notebook.
@@ -26,7 +26,6 @@ const marked = new Marked({
 
 const rendermime = new RenderMimeRegistry({
   initialFactories: standardRendererFactories,
-  latexTypesetter: typesetter,
   markdownParser: { render: async (source) => marked.parse(source) as string },
   sanitizer: new Sanitizer(),
 });
@@ -71,17 +70,17 @@ function append(parent: HTMLElement, className: string, tag = 'div'): HTMLElemen
   return parent.appendChild(el);
 }
 
-async function drawCell(container: HTMLElement, cell: any, language: string) {
+async function drawCell(container: HTMLElement, cell: any, language: string, registry: RenderMimeRegistry) {
   // In [1]: for a code cell and Out[1]: for its result, or In [ ]: if it never
   // ran. nbformat 3 calls the number prompt_number.
   const prompt = (name: string) => `${name}[${cell.execution_count ?? cell.prompt_number ?? ' '}]:`;
 
   // Draw the best of the given formats.
   const draw = async (className: string, data: Record<string, string>, metadata = {}, label = '') => {
-    const mimeType = rendermime.preferredMimeType(data);
+    const mimeType = registry.preferredMimeType(data);
     if (!mimeType) return;
     if (label) append(container, 'jupyter-prompt').textContent = label;
-    const renderer = rendermime.createRenderer(mimeType);
+    const renderer = registry.createRenderer(mimeType);
     const { node } = renderer;
     node.classList.add(...className.split(' '));
     // Give it the look of Markdown files.
@@ -137,18 +136,19 @@ async function drawNotebook(notebook: HTMLElement) {
   try {
     const { cells, worksheets, metadata } = JSON.parse(source);
     const language = join(metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python');
-    await Promise.allSettled([
-      loadMathJax(),
+    const [math] = await Promise.allSettled([
+      newTypesetter(),
       // The common languages don't include Julia, Scala or MATLAB.
       hljs.getLanguage(language) ?? import('highlight.js'),
     ]);
     if (!notebook.isConnected) return;
 
+    const registry = rendermime.clone({ latexTypesetter: math.status === 'fulfilled' ? math.value : undefined });
     notebook.replaceChildren();
     // nbformat 3 keeps the cells in worksheets.
     for (const cell of cells ?? worksheets.flatMap((sheet: any) => sheet.cells)) {
       const container = append(notebook, 'jupyter-cell-container');
-      drawCell(container, cell, language).catch((error) =>
+      drawCell(container, cell, language, registry).catch((error) =>
         showSource(container, JSON.stringify(cell, null, 2), error)
       );
     }

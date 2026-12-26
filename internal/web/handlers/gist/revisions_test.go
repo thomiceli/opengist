@@ -1,7 +1,9 @@
 package gist_test
 
 import (
+	"io"
 	"net/url"
+	"os/exec"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -147,6 +149,22 @@ func TestRevisions(t *testing.T) {
 		}, commits[2])
 
 		s.Request(t, "GET", "/"+username+"/"+identifier+"/revisions", nil, 200)
+	})
+
+	t.Run("ModeChange", func(t *testing.T) {
+		gistPath, _, username, identifier := s.CreateGist(t, "0")
+
+		clone := t.TempDir()
+		require.NoError(t, exec.Command("git", "clone", gistPath, clone).Run())
+		require.NoError(t, exec.Command("git", "-C", clone, "update-index", "--chmod=+x", "file.txt").Run())
+		require.NoError(t, exec.Command("git", "-C", clone, "commit", "-m", "make file.txt executable").Run())
+		require.NoError(t, exec.Command("git", "-C", clone, "push", "origin").Run())
+
+		resp := s.Request(t, "GET", "/"+username+"/"+identifier+"/revisions", nil, 200)
+		body, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+		require.Contains(t, string(body), "No changes")
+		require.NotContains(t, string(body), "File renamed without changes")
 	})
 
 	t.Run("NoAuth", func(t *testing.T) {

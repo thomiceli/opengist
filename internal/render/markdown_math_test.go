@@ -44,6 +44,8 @@ func TestMarkdownMath(t *testing.T) {
 
 		"Prices":              {"It costs $5 today and $10 tomorrow.", nil},
 		"PriceRange":          {"Either $5-$10, $5/$10 or US$5 to US$10.", nil},
+		"PriceRatings":        {"From $ cheap, $$ fair and $$$ expensive to $$$$ luxury.", nil},
+		"PriceRatingsOnly":    {"$$$ to $$$\n\nJoe's ($$$), Taco ($$)", nil},
 		"QuotedPrices":        {`Write "$49", "30 USD", "$/month".`, nil},
 		"EscapedPrices":       {`Either \$5 or \$10.`, nil},
 		"Variables":           {"Set $HOME and $PATH, or $1 and $_.", nil},

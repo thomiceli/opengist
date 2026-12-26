@@ -83,6 +83,8 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 	n, position := block.Position()
 	startsLine := position.Start == parent.Lines().At(n).Start
 	switch {
+	case bytes.HasPrefix(line, []byte("$$$")):
+		return nil // a price rating
 	case closing == "`$":
 		if pc.Get(mathUnclosed) == parent {
 			return nil

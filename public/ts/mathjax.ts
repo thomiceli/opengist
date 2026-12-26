@@ -3,6 +3,7 @@ import { MathJaxTypesetter } from '@jupyterlab/mathjax-extension';
 import { TEX_PACKAGES } from '@jupyterlab/mathjax-extension/lib/tex.js';
 import type { MmlNode } from '@mathjax/src/mjs/core/MmlTree/MmlNode.js';
 import { TeX } from '@mathjax/src/mjs/input/tex.js';
+import { FindTeX } from '@mathjax/src/mjs/input/tex/FindTeX.js';
 import { mathjax } from '@mathjax/src/mjs/mathjax.js';
 
 // Draws the LaTeX formulas found in an element, with the same engine as GitHub
@@ -45,16 +46,33 @@ function limitFormulas({ parseOptions, preFilters, postFilters }: TeX<any, any, 
     });
 }
 
+// Not every dollar sign starts a formula. With nothing in between, they are text.
+// In an HTML output they can be prices, so there tell them apart like Pandoc: a
+// formula has no space next to its dollar signs, and no digit after them.
+class FindFormulas extends FindTeX<any, any, any> {
+    inHTML = () => false;
+
+    protected findEnd(...args: Parameters<FindTeX<any, any, any>['findEnd']>) {
+        const formula = super.findEnd(...args);
+        const isPrice = formula?.open === '$' && this.inHTML() &&
+            (/^\s|\s$/.test(formula.math) || /\d/.test(args[0][formula.end.n!] ?? ''));
+        return isPrice || !formula?.math.trim() ? null! : formula;
+    }
+}
+
 // Formulas can define macros and colours for the ones that come after them. Use a
 // typesetter for each author, or one could change the formulas of another.
 export async function newTypesetter(): Promise<MathJaxTypesetter> {
     const typesetter = new MathJaxTypesetter();
     const { outputJax } = await typesetter.mathDocument();
 
-    const tex = new TeX<any, any, any>({ packages: TEX_PACKAGES, inlineMath: [['$', '$'], ['\\(', '\\)']] });
+    const finder = new FindFormulas({ inlineMath: [['$', '$'], ['\\(', '\\)']] });
+    const tex = new TeX<any, any, any>({ packages: TEX_PACKAGES, FindTeX: finder });
     limitFormulas(tex);
 
     // JupyterLab gives the same document, with the same macros, to every typesetter.
-    typesetter['_mathDocument'] = mathjax.document(document, { InputJax: tex, OutputJax: outputJax });
+    const mathDocument = mathjax.document(document, { InputJax: tex, OutputJax: outputJax });
+    finder.inHTML = () => mathDocument.options.elements?.[0].dataset.mimeType === 'text/html';
+    typesetter['_mathDocument'] = mathDocument;
     return typesetter;
 }

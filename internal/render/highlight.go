@@ -106,15 +106,15 @@ func HighlightGistPreview(gist *db.Gist) (RenderedGist, error) {
 		return rendered, nil
 	}
 
-	style := newStyle()
-	lexer := newLexer(gist.PreviewFilename)
-	if lexer.Config().Name == "markdown" || strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".md") {
+	if strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".md") {
 		return MarkdownGistPreview(gist)
 	}
 	if strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".mmd") {
 		return MermaidGistPreview(gist)
 	}
 
+	style := newStyle()
+	lexer := newLexer(gist.PreviewFilename)
 	formatter := html.New(html.WithClasses(true), html.PreventSurroundingPre(true))
 
 	iterator, err := lexer.Tokenise(nil, gist.Preview)

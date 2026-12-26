@@ -10,6 +10,19 @@ import (
 	"github.com/thomiceli/opengist/internal/render/lang"
 )
 
+// The template prints the lines of a preview, unless its extension is .md.
+func TestPreviewOfOtherMarkdownExtensions(t *testing.T) {
+	for _, filename := range []string{"notes.markdown", "notes.mkd", "README.md~"} {
+		t.Run(filename, func(t *testing.T) {
+			preview, err := HighlightGistPreview(&db.Gist{PreviewFilename: filename, Preview: "# Title"})
+			require.NoError(t, err)
+			require.Empty(t, preview.HTML)
+			require.Len(t, preview.Lines, 1)
+			require.Contains(t, preview.Lines[0], "Title")
+		})
+	}
+}
+
 func TestUppercaseExtensions(t *testing.T) {
 	tests := map[string]struct{ content, html, fileType string }{
 		"README.MD": {"# Title", "<h1>Title</h1>", "Markdown"},

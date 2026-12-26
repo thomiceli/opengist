@@ -24,6 +24,7 @@ import (
 	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/index"
+	"github.com/thomiceli/opengist/internal/render/lang"
 	"github.com/thomiceli/opengist/internal/web/context"
 	"github.com/thomiceli/opengist/internal/web/handlers"
 	"github.com/thomiceli/opengist/public"
@@ -78,12 +79,8 @@ func (s *Server) setFuncMap() {
 		"lines": func(i string) []string {
 			return strings.Split(i, "\n")
 		},
-		"isMarkdown": func(i string) bool {
-			return strings.ToLower(filepath.Ext(i)) == ".md"
-		},
-		"isMermaid": func(i string) bool {
-			return strings.ToLower(filepath.Ext(i)) == ".mmd"
-		},
+		"isMarkdown": lang.IsMarkdown,
+		"isMermaid":  lang.IsMermaid,
 		"isJupyter": func(i string) bool {
 			return strings.ToLower(filepath.Ext(i)) == ".ipynb"
 		},

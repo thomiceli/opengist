@@ -1,6 +1,7 @@
 package render
 
 import (
+	"encoding/base64"
 	"strings"
 	"testing"
 
@@ -131,4 +132,19 @@ inline <span data-script="on load log 1" hx-trigger="load">span</span>
 			walk(doc)
 		})
 	}
+}
+
+func TestMarkdownSvgOnOneLine(t *testing.T) {
+	const svg = `<svg width="10" height="10"><rect width="10" height="10"/></svg>`
+	img := `<img src="data:image/svg+xml;base64,` + base64.StdEncoding.EncodeToString([]byte(svg+"\n")) + `" />`
+
+	output, err := MarkdownString(svg + "\n# Title\ntext\n")
+	require.NoError(t, err)
+	require.Contains(t, output, img)
+	require.Contains(t, output, "<p>text</p>")
+	require.Contains(t, output, "Title</h1>")
+
+	output, err = MarkdownString("<svg width=\"10\" height=\"10\">\n<rect width=\"10\" height=\"10\"/>\n</svg>\ntext\n")
+	require.NoError(t, err)
+	require.Contains(t, output, "<p>text</p>")
 }

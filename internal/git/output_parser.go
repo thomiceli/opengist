@@ -249,14 +249,14 @@ loopLog:
 							currentFile.Filename = convertOctalToUTF8(names[2])[2:]
 						}
 					case strings.HasPrefix(line, "--- "):
-						name := convertOctalToUTF8(line[4 : len(line)-1])
+						name := parseDiffFilename(line)
 						if parseRename && currentFile.IsDeleted {
 							currentFile.Filename = name[2:]
 						} else if parseRename && strings.HasPrefix(name, "a/") {
 							currentFile.OldFilename = name[2:]
 						}
 					case strings.HasPrefix(line, "+++ "):
-						name := convertOctalToUTF8(line[4 : len(line)-1])
+						name := parseDiffFilename(line)
 						if parseRename && strings.HasPrefix(name, "b/") {
 							currentFile.Filename = name[2:]
 						}
@@ -324,6 +324,12 @@ func setFilenameFromHeader(file *File, header string) {
 	if !file.IsCreated && !file.IsDeleted {
 		file.OldFilename = oldName
 	}
+}
+
+// parseDiffFilename returns the name in a "--- " or "+++ " line. Git adds a tab
+// after a name that contains a space, which is not part of the name.
+func parseDiffFilename(line string) string {
+	return convertOctalToUTF8(strings.TrimRight(line[4:], "\t\n"))
 }
 
 func parseDiffContent(currentFile *File, maxBytes int, input *bufio.Reader) (lineBytes []byte, isFragment bool, err error) {

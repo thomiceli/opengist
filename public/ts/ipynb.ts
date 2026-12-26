@@ -10,7 +10,7 @@ import { isBlank, Sanitizer } from './sanitizer';
 // This file reads the notebook, colours its code and hands over the rest.
 
 // nbformat stores text either as a string or as a list of lines.
-const join = (text: any): any => (Array.isArray(text) ? text.join('') : text ?? '');
+const join = (text: any): string => (Array.isArray(text) ? text.join('') : String(text ?? ''));
 
 const highlight = (code: string, language = ''): string =>
   hljs.highlight(code, { language: hljs.getLanguage(language) ? language : 'plaintext' }).value;
@@ -71,9 +71,7 @@ function append(parent: HTMLElement, className: string, tag = 'div'): HTMLElemen
   return parent.appendChild(el);
 }
 
-function drawCell(notebook: HTMLElement, cell: any, language: string) {
-  const container = append(notebook, 'jupyter-cell-container');
-
+async function drawCell(container: HTMLElement, cell: any, language: string) {
   // In [1]: for a code cell and Out[1]: for its result, or In [ ]: if it never
   // ran. nbformat 3 calls the number prompt_number.
   const prompt = (name: string) => `${name}[${cell.execution_count ?? cell.prompt_number ?? ' '}]:`;
@@ -102,11 +100,12 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
     });
   };
 
+  const drawing: Promise<void>[] = [];
   const source = join(cell.source ?? cell.input);
   if (cell.cell_type === 'markdown') {
-    void draw('jupyter-cell markdown-cell', { 'text/markdown': source });
+    drawing.push(draw('jupyter-cell markdown-cell', { 'text/markdown': source }));
   } else if (cell.cell_type === 'heading') {
-    void draw('jupyter-cell markdown-cell', { 'text/markdown': `${'#'.repeat(cell.level)} ${source}` });
+    drawing.push(draw('jupyter-cell markdown-cell', { 'text/markdown': `${'#'.repeat(cell.level)} ${source}` }));
   } else {
     if (cell.cell_type === 'code') append(container, 'jupyter-prompt').textContent = prompt('In ');
     const pre = append(append(container, `jupyter-cell ${cell.cell_type}-cell`), 'hljs', 'pre');
@@ -116,8 +115,15 @@ function drawCell(notebook: HTMLElement, cell: any, language: string) {
   for (const output of cell.outputs ?? []) {
     // What the cell printed or plotted has no number. nbformat 3 calls the result pyout.
     const isResult = ['execute_result', 'pyout'].includes(output.output_type);
-    void draw('jupyter-output', outputData(output), output.metadata, isResult ? prompt('Out') : '');
+    drawing.push(draw('jupyter-output', outputData(output), output.metadata, isResult ? prompt('Out') : ''));
   }
+  await Promise.all(drawing);
+}
+
+function showSource(el: HTMLElement, source: string, error: unknown) {
+  console.error('Could not read this part of the notebook, showing its source:', error);
+  el.replaceChildren();
+  append(el, 'jupyter-cell', 'pre').textContent = source;
 }
 
 async function drawNotebook(notebook: HTMLElement) {
@@ -130,7 +136,7 @@ async function drawNotebook(notebook: HTMLElement) {
 
   try {
     const { cells, worksheets, metadata } = JSON.parse(source);
-    const language = metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python';
+    const language = join(metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python');
     await Promise.allSettled([
       loadMathJax(),
       // The common languages don't include Julia, Scala or MATLAB.
@@ -141,12 +147,13 @@ async function drawNotebook(notebook: HTMLElement) {
     notebook.replaceChildren();
     // nbformat 3 keeps the cells in worksheets.
     for (const cell of cells ?? worksheets.flatMap((sheet: any) => sheet.cells)) {
-      drawCell(notebook, cell, language);
+      const container = append(notebook, 'jupyter-cell-container');
+      drawCell(container, cell, language).catch((error) =>
+        showSource(container, JSON.stringify(cell, null, 2), error)
+      );
     }
   } catch (error) {
-    console.error('Could not read the notebook, showing its source:', error);
-    notebook.replaceChildren();
-    append(notebook, '', 'pre').textContent = source;
+    showSource(notebook, source, error);
   }
 }
 

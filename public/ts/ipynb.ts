@@ -4,7 +4,7 @@ import { Widget } from '@lumino/widgets';
 import hljs from 'highlight.js/lib/common';
 import { Marked } from 'marked';
 import { loadMathJax, typesetter } from './mathjax';
-import { Sanitizer } from './sanitizer';
+import { isBlank, Sanitizer } from './sanitizer';
 
 // JupyterLab's renderer draws the Markdown cells and the outputs of a notebook.
 // This file reads the notebook, colours its code and hands over the rest.
@@ -69,9 +69,13 @@ function outputData(output: any): Record<string, string> {
     const traceback = output.traceback?.join('\n') || `${output.ename}: ${output.evalue}`;
     return { 'application/vnd.jupyter.stderr': traceback };
   }
-  return Object.fromEntries(
+  const data = Object.fromEntries(
     Object.entries(output.data ?? output).map(([type, value]) => [oldTypes[type] ?? type, join(value)])
   );
+  // JupyterLab prefers HTML. Without it, it shows the picture or the text that
+  // comes with a video or a chart.
+  if (isBlank(data['text/html'])) delete data['text/html'];
+  return data;
 }
 
 function append(parent: HTMLElement, className: string, tag = 'div'): HTMLElement {

@@ -17,3 +17,9 @@ const config = {
 export class Sanitizer {
   sanitize = (html: string): string => DOMPurify.sanitize(html, config);
 }
+
+// Some HTML is only a script or an <iframe>, and nothing is left of it.
+export function isBlank(html = ''): boolean {
+  const rest = DOMPurify.sanitize(html, { ...config, RETURN_DOM_FRAGMENT: true });
+  return !rest.textContent!.trim() && !rest.querySelector('img, svg, video, audio, hr, input, [style*=background]');
+}

@@ -320,7 +320,30 @@ function initEditorPage() {
         editorsParentdom.append(newEditorDom);
     };
 
-    document.querySelector<HTMLFormElement>("form#create")!.onsubmit = () => {
+    const form = document.querySelector<HTMLFormElement>("form#create")!;
+    const expiry = form.querySelector<HTMLInputElement>("#expire_at");
+    if (expiry) {
+        // A validation error redisplays the submitted UTC timestamp. A datetime-local
+        // input can't display that value until it is converted back to local time.
+        const submitted = expiry.defaultValue;
+        if (!expiry.value && submitted.endsWith("Z")) {
+            const date = new Date(submitted);
+            if (!Number.isNaN(date.getTime())) {
+                expiry.value = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            }
+        }
+
+        // Send the instant without changing the editable wall time.
+        form.addEventListener("formdata", ({formData}) => {
+            if (formData.get("expire") !== "custom" || !expiry.value) return;
+            const date = new Date(expiry.value);
+            if (!Number.isNaN(date.getTime())) {
+                formData.set("expire_at", date.toISOString());
+            }
+        });
+    }
+
+    form.onsubmit = () => {
         let j = 0;
         document.querySelectorAll<HTMLInputElement>(".form-filecontent").forEach((el) => {
             if (j < editorsjs.length) {
@@ -332,8 +355,6 @@ function initEditorPage() {
         if (fileInput) {
             fileInput.remove();
         }
-
-        const form = document.querySelector<HTMLFormElement>("form#create")!;
 
         uploadedFileUUIDs.forEach((fileData) => {
             const uuidInput = document.createElement('input');

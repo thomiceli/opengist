@@ -3,7 +3,8 @@ package gist
 import (
 	"archive/zip"
 	"bytes"
-	"net/url"
+	"mime"
+	"path"
 	"strconv"
 
 	"github.com/thomiceli/opengist/internal/db"
@@ -35,7 +36,8 @@ func RawFile(ctx *context.Context) error {
 		ctx.Response().Header().Set("Content-Type", "application/octet-stream")
 	}
 
-	ctx.Response().Header().Set("Content-Disposition", "inline; filename=\""+url.PathEscape(file.Filename)+"\"")
+	// The route param can still be percent-encoded, the URL path is always decoded.
+	ctx.Response().Header().Set("Content-Disposition", mime.FormatMediaType("inline", map[string]string{"filename": path.Base(ctx.Request().URL.Path)}))
 	ctx.Response().Header().Set("Content-Length", strconv.Itoa(int(file.Size)))
 	ctx.Response().Header().Set("X-Content-Type-Options", "nosniff")
 	return ctx.PlainText(200, file.Content)
@@ -59,7 +61,8 @@ func DownloadFile(ctx *context.Context) error {
 	}
 
 	ctx.Response().Header().Set("Content-Type", file.MimeType.Header())
-	ctx.Response().Header().Set("Content-Disposition", "attachment; filename=\""+url.PathEscape(file.Filename)+"\"")
+	// The route param can still be percent-encoded, the URL path is always decoded.
+	ctx.Response().Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": path.Base(ctx.Request().URL.Path)}))
 	ctx.Response().Header().Set("Content-Length", strconv.Itoa(int(file.Size)))
 	ctx.Response().Header().Set("X-Content-Type-Options", "nosniff")
 	_, err = ctx.Response().Write([]byte(file.Content))

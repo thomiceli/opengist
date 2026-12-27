@@ -1,7 +1,8 @@
 package v1
 
 import (
-	"net/url"
+	"mime"
+	"path"
 
 	"github.com/thomiceli/opengist/internal/web/context"
 )
@@ -60,8 +61,9 @@ func RawFile(ctx *context.Context) error {
 		ctx.Response().Header().Set("Content-Type", "application/octet-stream")
 	}
 
+	// The route param can still be percent-encoded, the URL path is always decoded.
 	ctx.Response().Header().Set("Content-Disposition",
-		"inline; filename=\""+url.PathEscape(file.Filename)+"\"")
+		mime.FormatMediaType("inline", map[string]string{"filename": path.Base(ctx.Request().URL.Path)}))
 	ctx.Response().Header().Set("X-Content-Type-Options", "nosniff")
 	return ctx.PlainText(200, file.Content)
 }

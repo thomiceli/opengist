@@ -19,31 +19,47 @@ const MAX_SIZE = 10000;
 // For all the formulas of a text, per character of their source. Real files need
 // less than 3, but a macro of a few characters can repeat a large formula.
 const MAX_GROWTH = 3;
+// Milliseconds to read the formulas of a text, plus a fifth of one per character.
+// Some commands take time without adding anything to count. Real formulas need 10
+// times less.
+const MAX_TIME = 500;
 
 const depth = (node: MmlNode): number => 1 + Math.max(0, ...(node.childNodes ?? []).map(depth));
 
 function limitFormulas({ parseOptions, preFilters, postFilters }: TeX<any, any, any>) {
     let size = 0;
     let left = MAX_SIZE;
+    let time = MAX_TIME;
+    let last = 0;
     preFilters.add(({ math }: any) => {
         size = 0;
         left += MAX_GROWTH * math.math.length;
+        time += math.math.length / 5;
+        last = performance.now();
     });
-    // Count while MathJax reads the formula, to stop before it takes too long.
-    const { nodeFactory } = parseOptions;
-    for (const kind of ['node', 'text']) {
-        const create = nodeFactory.get(kind) as (...args: any[]) => any;
-        nodeFactory.set(kind, (factory, ...args: any[]) => {
-            const added = kind === 'text' ? args[0]?.length ?? 0 : 1;
-            size += added;
-            left -= added;
-            if (size > MAX_SIZE || left < 0) throw new Error('This formula is too large');
-            return create(factory, ...args);
-        });
+    // Count while MathJax reads the formula, to stop before it takes too long. It has
+    // a second parser for the text inside a formula.
+    const textParser = parseOptions.packageData.get('textmacros') as { parseOptions: typeof parseOptions };
+    for (const { nodeFactory } of [parseOptions, textParser.parseOptions]) {
+        for (const kind of ['node', 'text']) {
+            const create = nodeFactory.get(kind) as (...args: any[]) => any;
+            nodeFactory.set(kind, (factory, ...args: any[]) => {
+                const added = kind === 'text' ? args[0]?.length ?? 0 : 1;
+                const now = performance.now();
+                size += added;
+                left -= added;
+                time -= now - last;
+                last = now;
+                if (size > MAX_SIZE || left < 0 || time < 0) throw new Error('This formula is too large');
+                return create(factory, ...args);
+            });
+        }
     }
+    // After MathJax's own filters (below 0), which remove empty scripts, and before those
+    // for proofs (above 0), which take long on a deep formula.
     postFilters.add(({ data }: any) => {
         if (depth(data.root) > MAX_DEPTH) throw new Error('This formula has too many nested levels');
-    });
+    }, 0);
 }
 
 // Not every dollar sign starts a formula. With nothing in between, they are text.

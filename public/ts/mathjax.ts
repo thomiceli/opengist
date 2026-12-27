@@ -29,7 +29,7 @@ const MAX_TIME = 500;
 // Characters of a text to look for formulas in. MathJax starts its search again at
 // every \begin, which can take minutes in a longer text, before any other limit
 // applies. Real files need less than 2,000.
-const MAX_LENGTH = 10000;
+export const MAX_LENGTH = 10000;
 
 // Commands that KaTeX has and MathJax doesn't. VS Code draws notebooks with KaTeX, so
 // real ones use them. An author's own definition replaces these.

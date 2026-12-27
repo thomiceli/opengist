@@ -13,7 +13,7 @@ const blocks = new WeakMap<Element, Element>();
 // Safe to call again after new content is added to the page.
 export async function initMath() {
     if (!document.querySelector('.markdown :is(.math, code.language-math)')) return;
-    const { newTypesetter } = await import('./mathjax');
+    const { MAX_LENGTH, newTypesetter } = await import('./mathjax');
 
     // Take them all now: this can be called again while they are being drawn.
     const boxes = [...document.querySelectorAll('.markdown')].map((box) =>
@@ -34,7 +34,8 @@ export async function initMath() {
             const group: HTMLElement[] = [];
             for (let size = 0; formulas.length && size < 1000; ) {
                 const formula = formulas.shift()!;
-                if (!formula.isConnected) continue;
+                // MathJax doesn't look at one that is too long. Leave its code block in place.
+                if (!formula.isConnected || sourceOf(formula).length > MAX_LENGTH) continue;
                 group.push(prepare(formula));
                 size += 20 + group.at(-1)!.textContent!.length;
             }

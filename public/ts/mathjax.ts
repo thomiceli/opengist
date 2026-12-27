@@ -31,6 +31,33 @@ const MAX_TIME = 500;
 // applies. Real files need less than 2,000.
 const MAX_LENGTH = 10000;
 
+// Commands that KaTeX has and MathJax doesn't. VS Code draws notebooks with KaTeX, so
+// real ones use them. An author's own definition replaces these.
+const MACROS = {
+    argmax: '\\operatorname*{arg\\,max}',
+    argmin: '\\operatorname*{arg\\,min}',
+    bm: ['\\boldsymbol{#1}', 1],
+    bold: ['\\mathbf{#1}', 1],
+    dag: '\\dagger',
+    real: '\\Re',
+    N: '\\mathbb{N}',
+    R: '\\mathbb{R}',
+    Z: '\\mathbb{Z}',
+    Alpha: '\\mathrm{A}',
+    Beta: '\\mathrm{B}',
+    Chi: '\\mathrm{X}',
+    Epsilon: '\\mathrm{E}',
+    Eta: '\\mathrm{H}',
+    Iota: '\\mathrm{I}',
+    Kappa: '\\mathrm{K}',
+    Mu: '\\mathrm{M}',
+    Nu: '\\mathrm{N}',
+    Omicron: '\\mathrm{O}',
+    Rho: '\\mathrm{P}',
+    Tau: '\\mathrm{T}',
+    Zeta: '\\mathrm{Z}',
+};
+
 const depth = (node: MmlNode): number => 1 + Math.max(0, ...(node.childNodes ?? []).map(depth));
 
 function limitFormulas(
@@ -113,7 +140,7 @@ export async function newTypesetter(): Promise<MathJaxTypesetter> {
     const { outputJax } = await typesetter.mathDocument();
 
     const finder = new FindFormulas({ inlineMath: [['$', '$'], ['\\(', '\\)']] });
-    const tex = new TeX<any, any, any>({ packages: TEX_PACKAGES, FindTeX: finder });
+    const tex = new TeX<any, any, any>({ packages: TEX_PACKAGES, macros: MACROS, FindTeX: finder });
 
     // JupyterLab gives the same document, with the same macros, to every typesetter.
     const mathDocument = mathjax.document(document, { InputJax: tex, OutputJax: outputJax });

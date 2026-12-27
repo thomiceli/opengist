@@ -58,9 +58,12 @@ function outputData(output: any): Record<string, string> {
   const data = Object.fromEntries(
     Object.entries(output.data ?? output).map(([type, value]) => [oldTypes[type] ?? type, join(value)])
   );
-  // JupyterLab prefers HTML. Without it, it shows the picture or the text that
-  // comes with a video or a chart.
-  if (isBlank(data['text/html'])) delete data['text/html'];
+  // JupyterLab prefers HTML, then Markdown and LaTeX. When nothing is left of the
+  // HTML, show the picture or the text that comes with a video or a chart, or with
+  // an empty result of R such as character(0).
+  if ('text/html' in data && isBlank(data['text/html'])) {
+    for (const type of ['text/html', 'text/markdown', 'text/latex']) delete data[type];
+  }
   return data;
 }
 

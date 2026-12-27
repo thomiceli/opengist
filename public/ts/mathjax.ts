@@ -47,15 +47,18 @@ function limitFormulas({ parseOptions, preFilters, postFilters }: TeX<any, any, 
 }
 
 // Not every dollar sign starts a formula. With nothing in between, they are text.
-// In an HTML output they can be prices, so there tell them apart like Pandoc: a
-// formula has no space next to its dollar signs, and no digit after them.
+// In an HTML output they can be prices, so there tell them apart like Pandoc: no
+// space inside $...$, and no digit after the last dollar sign. No letter or other
+// dollar sign either, for $HOME/$USER and price ranges such as $$ - $$$.
 class FindFormulas extends FindTeX<any, any, any> {
     inHTML = () => false;
 
     protected findEnd(...args: Parameters<FindTeX<any, any, any>['findEnd']>) {
         const formula = super.findEnd(...args);
-        const isPrice = formula?.open === '$' && this.inHTML() &&
-            (/^\s|\s$/.test(formula.math) || /\d/.test(args[0][formula.end.n!] ?? ''));
+        const isPrice = this.inHTML() && formula?.open?.startsWith('$') && (
+            /^(\.?\d|[a-z_$])/i.test(args[0].slice(formula.end.n!)) ||
+            (formula.open === '$' && /^\s|\s$/.test(formula.math))
+        );
         return isPrice || !formula?.math.trim() ? null! : formula;
     }
 }

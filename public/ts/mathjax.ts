@@ -5,6 +5,7 @@ import type { MmlNode } from '@mathjax/src/mjs/core/MmlTree/MmlNode.js';
 import { TeX } from '@mathjax/src/mjs/input/tex.js';
 import { FindTeX } from '@mathjax/src/mjs/input/tex/FindTeX.js';
 import { mathjax } from '@mathjax/src/mjs/mathjax.js';
+import DOMPurify from 'dompurify';
 
 // Draws the LaTeX formulas found in an element, with the same engine as GitHub
 // and Jupyter. It weighs a lot, so only import this file where there is math.
@@ -92,6 +93,9 @@ export async function newTypesetter(): Promise<MathJaxTypesetter> {
     // JupyterLab gives the same document, with the same macros, to every typesetter.
     const mathDocument = mathjax.document(document, { InputJax: tex, OutputJax: outputJax });
     finder.inHTML = () => mathDocument.options.elements?.[0].dataset.mimeType === 'text/html';
+    // Check links like those outside of formulas. MathJax's own check isn't strict enough.
+    (mathDocument as any).safe.filterMethods.filterURL = (_safe: unknown, url: string) =>
+        DOMPurify.isValidAttribute('a', 'href', url) ? url : null;
     typesetter['_mathDocument'] = mathDocument;
     return typesetter;
 }

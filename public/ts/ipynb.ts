@@ -91,6 +91,7 @@ async function drawCell(container: HTMLElement, cell: any, language: string, reg
 
     // JupyterLab opens links in a new tab. Those to a heading stay on the page.
     node.querySelectorAll('a[href^="#"]').forEach((link) => link.setAttribute('target', '_self'));
+    node.querySelectorAll<HTMLElement>('[data-jupyter-id]').forEach((heading) => (heading.id ||= heading.dataset.jupyterId!));
     // The images pasted into a Markdown cell are stored in the cell.
     node.querySelectorAll<HTMLImageElement>('img[src^="attachment:"]').forEach((img) => {
       const name = img.getAttribute('src')!.slice('attachment:'.length);

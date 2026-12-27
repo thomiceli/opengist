@@ -1,7 +1,10 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
 	"os/signal"
 	"path"
@@ -178,12 +181,7 @@ func createSymlink(homePath string, configPath string) error {
 	}
 
 	symlinkExePath := path.Join(config.GetHomeDir(), "symlinks", "opengist")
-	if _, err := os.Lstat(symlinkExePath); err == nil {
-		if err := os.Remove(symlinkExePath); err != nil {
-			return err
-		}
-	}
-	if err = os.Symlink(exePath, symlinkExePath); err != nil {
+	if err = linkOrCopy(exePath, symlinkExePath); err != nil {
 		return err
 	}
 
@@ -194,14 +192,57 @@ func createSymlink(homePath string, configPath string) error {
 	configPath, _ = filepath.Abs(configPath)
 	configPath = filepath.Clean(configPath)
 	symlinkConfigPath := path.Join(config.GetHomeDir(), "symlinks", "config.yml")
-	if _, err := os.Lstat(symlinkConfigPath); err == nil {
-		if err := os.Remove(symlinkConfigPath); err != nil {
+	return linkOrCopy(configPath, symlinkConfigPath)
+}
+
+// symlink is a variable so that tests can make it fail.
+var symlink = os.Symlink
+
+// linkOrCopy replaces dst with a symlink to src. If the symlink cannot be
+// created, as on Windows without administrator rights or Developer Mode, dst
+// becomes a copy of src instead. A missing src is not an error: it would only
+// have given a dangling symlink.
+func linkOrCopy(src string, dst string) error {
+	if _, err := os.Lstat(dst); err == nil {
+		if err := os.Remove(dst); err != nil {
 			return err
 		}
 	}
-	if err = os.Symlink(configPath, symlinkConfigPath); err != nil {
+
+	linkErr := symlink(src, dst)
+	if linkErr == nil {
+		return nil
+	}
+
+	if _, err := os.Stat(src); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	log.Warn().Err(linkErr).Msg("Could not create a symlink, copying the file instead")
+	if err := copyFile(src, dst); err != nil {
+		return errors.Join(linkErr, err)
+	}
+	return nil
+}
+
+func copyFile(src string, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	info, err := in.Stat()
+	if err != nil {
 		return err
 	}
 
-	return nil
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, info.Mode().Perm())
+	if err != nil {
+		return err
+	}
+	if _, err = io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
 }

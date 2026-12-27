@@ -1,6 +1,8 @@
 import '@jupyterlab/mathjax-extension/style/base.css';
 import { MathJaxTypesetter } from '@jupyterlab/mathjax-extension';
 import { TEX_PACKAGES } from '@jupyterlab/mathjax-extension/lib/tex.js';
+import type { MathDocument } from '@mathjax/src/mjs/core/MathDocument.js';
+import { STATE } from '@mathjax/src/mjs/core/MathItem.js';
 import type { MmlNode } from '@mathjax/src/mjs/core/MmlTree/MmlNode.js';
 import { TeX } from '@mathjax/src/mjs/input/tex.js';
 import { FindTeX } from '@mathjax/src/mjs/input/tex/FindTeX.js';
@@ -27,7 +29,10 @@ const MAX_TIME = 500;
 
 const depth = (node: MmlNode): number => 1 + Math.max(0, ...(node.childNodes ?? []).map(depth));
 
-function limitFormulas({ parseOptions, preFilters, postFilters }: TeX<any, any, any>) {
+function limitFormulas(
+    { parseOptions, preFilters, postFilters }: TeX<any, any, any>,
+    mathDocument: MathDocument<any, any, any>,
+) {
     let size = 0;
     let left = MAX_SIZE;
     let time = MAX_TIME;
@@ -61,6 +66,19 @@ function limitFormulas({ parseOptions, preFilters, postFilters }: TeX<any, any, 
     postFilters.add(({ data }: any) => {
         if (depth(data.root) > MAX_DEPTH) throw new Error('This formula has too many nested levels');
     }, 0);
+    // MathJax draws a tall bracket with up to 500 copies of a character, at 3 KB of
+    // memory each. Count them before the formula goes in the page. A formula without
+    // any stays, even when nothing is left.
+    mathDocument.addRenderAction('limit', STATE.TYPESET + 1, () => {
+        for (const math of mathDocument.math) {
+            const copies = [...math.typesetRoot.querySelectorAll('mjx-ext')].map((e) => e.textContent).join('').length;
+            if (copies > Math.max(left, 0)) {
+                mathDocument.options.typesetError(mathDocument, math, new Error('This formula is too large'));
+            } else {
+                left -= copies;
+            }
+        }
+    });
 }
 
 // Not every dollar sign starts a formula. With nothing in between, they are text.
@@ -88,10 +106,10 @@ export async function newTypesetter(): Promise<MathJaxTypesetter> {
 
     const finder = new FindFormulas({ inlineMath: [['$', '$'], ['\\(', '\\)']] });
     const tex = new TeX<any, any, any>({ packages: TEX_PACKAGES, FindTeX: finder });
-    limitFormulas(tex);
 
     // JupyterLab gives the same document, with the same macros, to every typesetter.
     const mathDocument = mathjax.document(document, { InputJax: tex, OutputJax: outputJax });
+    limitFormulas(tex, mathDocument);
     finder.inHTML = () => mathDocument.options.elements?.[0].dataset.mimeType === 'text/html';
     // Check links like those outside of formulas. MathJax's own check isn't strict enough.
     (mathDocument as any).safe.filterMethods.filterURL = (_safe: unknown, url: string) =>

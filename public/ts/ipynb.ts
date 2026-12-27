@@ -135,13 +135,17 @@ async function drawNotebook(notebook: HTMLElement) {
 
   try {
     const { cells, worksheets, metadata } = JSON.parse(source);
-    const language = join(metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python');
+    const name = metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python';
+    // .NET notebooks only have the name of their language in kernelspec.
+    const languages = [name, metadata?.kernelspec?.language ?? name].map(join);
+    const isKnown = (language: string) => !!hljs.getLanguage(language);
     const [math] = await Promise.allSettled([
       newTypesetter(),
       // The common languages don't include Julia, Scala or MATLAB.
-      hljs.getLanguage(language) ?? import('highlight.js'),
+      languages.some(isKnown) || import('highlight.js'),
     ]);
     if (!notebook.isConnected) return;
+    const language = languages.find(isKnown) ?? languages[0];
 
     const registry = rendermime.clone({ latexTypesetter: math.status === 'fulfilled' ? math.value : undefined });
     notebook.replaceChildren();

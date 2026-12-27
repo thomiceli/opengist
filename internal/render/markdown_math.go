@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"regexp"
 	"strings"
 	"unicode"
 
@@ -25,7 +26,7 @@ import (
 // What surrounds a dollar sign tells formulas from prices, shell variables and
 // the like. The rules are close to GitHub's, but a $$ block can follow a line of
 // text, a formula can follow a [ or a *, and it can't end with a space or where a
-// variable starts.
+// variable or another price starts.
 
 // -- Math extension -- //
 
@@ -89,7 +90,7 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 		if pc.Get(mathUnclosed) == parent {
 			return nil
 		}
-	case !startsLine && !opensMath(parent, block):
+	case !startsLine && !opensMath(parent, block, line[from:]):
 		return nil
 	case spaced && (closing == "$" || !startsLine):
 		return nil // only the $$ of a block can have a space after it
@@ -127,12 +128,27 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 	}
 }
 
-// opensMath reports whether a formula can start here, inside a line: after a
-// space, an opening parenthesis or something else than text, like **.
-func opensMath(parent ast.Node, block text.Reader) bool {
-	_, afterText := parent.LastChild().(*ast.Text)
+// Prices can be in bold, in a link or in parentheses: **$** or **$$**, [$5](a) or
+// [$/month](b). There, a dollar sign at the end doesn't open a formula, and one at
+// the start doesn't close it.
+var (
+	markupEnd = regexp.MustCompile(`^(</|([*_\])]|~~)+[\s.,;:!?/()<])`)
+	// but not the star of \Sigma^ *
+	markupStart = regexp.MustCompile(`(^|[^^]\s)([*_\[(]|~~)+$`)
+	// what is between the dollar signs of $-$$ or $5/$$
+	priceRange = regexp.MustCompile(`^[^\pL\\]*$`)
+)
+
+// opensMath reports whether a formula can start inside a line, before after, the
+// rest of it: behind a space, an opening parenthesis or something else than text,
+// like **.
+func opensMath(parent ast.Node, block text.Reader, after []byte) bool {
 	before := block.PrecendingCharacter()
-	return !afterText || before == '(' || unicode.IsSpace(before)
+	if unicode.IsSpace(before) {
+		return true
+	}
+	_, afterText := parent.LastChild().(*ast.Text)
+	return (!afterText || before == '(') && !markupEnd.Match(after)
 }
 
 // closesMath reports whether a formula can end between before and after, the rest
@@ -141,6 +157,9 @@ func closesMath(delimiter string, before, after []byte, isBlock bool) bool {
 	next := byte(' ')
 	if len(after) > 0 {
 		next = after[0]
+	}
+	if delimiter != "`$" && (markupStart.Match(before) || next == '$' && priceRange.Match(before)) {
+		return false // the start of another price
 	}
 	switch delimiter {
 	case "$":

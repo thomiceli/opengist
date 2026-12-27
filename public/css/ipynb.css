@@ -4,15 +4,9 @@
     --jp-code-font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
     --jp-code-font-size: 0.8rem;
     --jp-code-line-height: 1.45;
-    --jp-content-link-color: var(--primary);
     --jp-rendermime-error-background: var(--red-diff);
     --jp-ui-inverse-font-color0: var(--background);
     --jp-inverse-layout-color0: var(--foreground);
-}
-
-/* Same as .text-primary, --primary is too dark for text. */
-.dark {
-    --jp-content-link-color: oklch(from var(--theme-color) 0.8 calc(c * 0.5) h);
 }
 
 .jupyter.notebook {

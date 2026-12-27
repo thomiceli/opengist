@@ -17,6 +17,8 @@ const config = {
 export class Sanitizer {
   // Headings get their id in ipynb.ts, this would replace the one they have.
   allowNamedProperties = false;
+  // JupyterLab would add links to printed text, after it was sanitized.
+  getAutolink = () => false;
   sanitize = (html: string): string => DOMPurify.sanitize(html, config);
 }
 

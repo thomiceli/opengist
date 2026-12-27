@@ -5,6 +5,9 @@
 // Milliseconds of drawing after which the rest of the page keeps its source. The
 // largest of 132 real files takes 1,700, or 7,000 on a processor 4 times slower.
 const MAX_TIME = 10000;
+// The same for elements and characters, which need 2 KB of memory each. Ten real files
+// in one gist have up to 187,000 of them.
+const MAX_SIZE = 300000;
 
 const taken = new WeakSet<Element>();
 // The code blocks that formulas took the place of.
@@ -22,12 +25,13 @@ export async function initMath() {
     boxes.flat().forEach((formula) => taken.add(formula));
 
     let spent = 0;
+    let drawn = 0;
     for (const formulas of boxes.filter((box) => box.length)) {
         // Files, previews and comments can have different authors: don't share macros.
         const typesetter = await newTypesetter();
         const mathDocument = await typesetter.mathDocument();
 
-        while (formulas.length && spent < MAX_TIME) {
+        while (formulas.length && spent < MAX_TIME && drawn < MAX_SIZE) {
             const start = performance.now();
             // MathJax measures the formulas it draws together only once, which is much
             // faster in a long paragraph. Draw a few at a time for the page to respond.
@@ -41,6 +45,7 @@ export async function initMath() {
             }
             mathDocument.options.elements = group;
             await mathDocument.clear().renderPromise();
+            for (const formula of group) drawn += formula.querySelectorAll('*').length + formula.textContent!.length;
             group.forEach(tidy);
             spent += performance.now() - start;
             await new Promise((resolve) => setTimeout(resolve));

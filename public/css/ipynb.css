@@ -10,6 +10,11 @@
     --jp-inverse-layout-color0: var(--foreground);
 }
 
+/* Same as .text-primary, --primary is too dark for text. */
+.dark {
+    --jp-content-link-color: oklch(from var(--theme-color) 0.8 calc(c * 0.5) h);
+}
+
 .jupyter.notebook {
     padding: 0.5rem;
     /* The HTML of a notebook brings its own styles. Keep it from covering the page. */

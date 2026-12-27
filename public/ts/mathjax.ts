@@ -26,6 +26,10 @@ const MAX_GROWTH = 3;
 // Some commands take time without adding anything to count. Real formulas need 10
 // times less.
 const MAX_TIME = 500;
+// Characters of a text to look for formulas in. MathJax starts its search again at
+// every \begin, which can take minutes in a longer text, before any other limit
+// applies. Real files need less than 2,000.
+const MAX_LENGTH = 10000;
 
 const depth = (node: MmlNode): number => 1 + Math.max(0, ...(node.childNodes ?? []).map(depth));
 
@@ -87,6 +91,10 @@ function limitFormulas(
 // dollar sign either, for $HOME/$USER and price ranges such as $$ - $$$.
 class FindFormulas extends FindTeX<any, any, any> {
     inHTML = () => false;
+
+    findMath(strings: string[]) {
+        return super.findMath(strings.map((text) => (text.length > MAX_LENGTH ? '' : text)));
+    }
 
     protected findEnd(...args: Parameters<FindTeX<any, any, any>['findEnd']>) {
         const formula = super.findEnd(...args);

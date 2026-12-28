@@ -64,6 +64,22 @@
     filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.5));
 }
 
+/* The colors of printed text are made for a light page. In dark mode, show black as gray
+   and use JupyterLab's lighter colors for bold text, such as the name of an error. */
+.dark .jp-RenderedText pre span:not([class*='-bg'], [style]) {
+    &:is(.ansi-black-fg, .ansi-black-intense-fg) { color: var(--muted-foreground); }
+    &.ansi-red-intense-fg { color: #e75c58; }
+    &.ansi-green-intense-fg { color: #00a250; }
+    &.ansi-blue-intense-fg { color: #208ffb; }
+    &.ansi-magenta-intense-fg { color: #d160c4; }
+}
+
+/* Python shows the code of an error in dark colors, with a yellow mark where it happened. */
+.dark .jp-RenderedText[data-mime-type='application/vnd.jupyter.stderr'] pre {
+    [style]:not([class*='-bg'], [style*='background']) { color: inherit !important; }
+    .ansi-yellow-bg:not([class*='-fg'], [style]) { color: black; }
+}
+
 /* Links that JupyterLab adds next to the headings. */
 .jupyter.notebook .jp-InternalAnchorLink {
     display: none;

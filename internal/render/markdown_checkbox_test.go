@@ -37,6 +37,11 @@ func TestCheckbox(t *testing.T) {
 		})
 	}
 
+	// "[x]: word" would be a link definition, and the item would be gone.
+	result, err := Checkbox("- [ ]: later\n- [ ] two\n", 1)
+	require.NoError(t, err)
+	require.Equal(t, "- [x] : later\n- [ ] two\n", result)
+
 	for _, checkboxNb := range []int{-1, 0, 5} {
 		_, err := Checkbox(source, checkboxNb)
 		require.Error(t, err, checkboxNb)

@@ -2,6 +2,7 @@ package render
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/yuin/goldmark/ast"
@@ -49,5 +50,11 @@ func Checkbox(content string, checkboxNb int) (string, error) {
 		mark = ' '
 	}
 	source[checkbox.Pos()+1] = mark // Pos is the opening bracket
+
+	// "- [x]: word" is a link definition: keep the item with a space before the colon.
+	end := checkbox.Pos() + 3
+	if mark == 'x' && end < len(source) && source[end] == ':' {
+		source = slices.Insert(source, end, ' ')
+	}
 	return string(source), nil
 }

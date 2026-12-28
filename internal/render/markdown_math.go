@@ -25,8 +25,8 @@ import (
 //
 // What surrounds a dollar sign tells formulas from prices, shell variables and
 // the like. The rules are close to GitHub's, but a $$ block can follow a line of
-// text, a formula can follow a [ or a *, and it can't end with a space or where a
-// variable or another price starts.
+// text, a formula can follow a [ or a *, and it can't be ordinary words, or end with
+// a space or where a variable or another price starts.
 
 // -- Math extension -- //
 
@@ -84,7 +84,7 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 	n, position := block.Position()
 	startsLine := position.Start == parent.Lines().At(n).Start
 	switch {
-	case bytes.HasPrefix(line, []byte("$$$")):
+	case bytes.HasPrefix(line, []byte("$$$")), closing == "$$" && markupEnd.Match(line[from:]):
 		return nil // a price rating
 	case closing == "`$":
 		if pc.Get(mathUnclosed) == parent {
@@ -110,7 +110,8 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 			case bytes.HasPrefix(line[i:], []byte(closing)):
 				end := i + len(closing)
 				empty := i == from && from > 0
-				if empty || !closesMath(closing, line[:i], line[end:], spaced) {
+				formula := block.Source()[position.Start+len(closing) : segment.Start+i]
+				if empty || closing != "`$" && isText(formula) || !closesMath(closing, line[:i], line[end:], spaced) {
 					return nil
 				}
 				node.AppendChild(node, ast.NewRawTextSegment(segment.WithStop(segment.Start+end)))
@@ -132,11 +133,13 @@ func (p *mathParser) Parse(parent ast.Node, block text.Reader, pc parser.Context
 // [$/month](b). There, a dollar sign at the end doesn't open a formula, and one at
 // the start doesn't close it.
 var (
-	markupEnd = regexp.MustCompile(`^(</|([*_\])]|~~)+[\s.,;:!?/()<])`)
+	markupEnd = regexp.MustCompile(`^([*_\])"”.,;:!?]|~~)+[\s/()<]`)
 	// but not the star of \Sigma^ *
-	markupStart = regexp.MustCompile(`(^|[^^]\s)([*_\[(]|~~)+$`)
+	markupStart = regexp.MustCompile(`(^|[^^]\s)([*_\[("“]|~~)+$`)
 	// what is between the dollar signs of $-$$ or $5/$$
 	priceRange = regexp.MustCompile(`^[^\pL\\]*$`)
+	// two words in a row, but not AB, CD
+	words = regexp.MustCompile(`\pL{2}[)\]"'”’.,;:!?*~]*\s+[(\["'“‘*~]*\pL[\p{Ll}\p{Lo}]`)
 )
 
 // opensMath reports whether a formula can start inside a line, before after, the
@@ -149,6 +152,13 @@ func opensMath(parent ast.Node, block text.Reader, after []byte) bool {
 	}
 	_, afterText := parent.LastChild().(*ast.Text)
 	return (!afterText || before == '(') && !markupEnd.Match(after)
+}
+
+// isText reports whether a formula would be the text between two prices, as in $5 for
+// lunch and 10$, **8 $** and 5$ or <b>$5</b> and <b>$</b>.
+func isText(formula []byte) bool {
+	isLaTeX := bytes.ContainsAny(formula, `\^_=`)
+	return bytes.Contains(formula, []byte("</")) || !isLaTeX && (markupEnd.Match(formula) || words.Match(formula))
 }
 
 // closesMath reports whether a formula can end between before and after, the rest

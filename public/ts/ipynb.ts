@@ -24,9 +24,28 @@ const marked = new Marked({
   },
 });
 
+// JupyterLab pairs a dollar sign with the next one, even on another line. That turns
+// a list or a table of prices into a formula, so hide the dollar signs from it that
+// aren't part of one of these.
+const NO_PRICES = [
+  /(`+)[^]*?\1/, // code
+  /\\[^]/, // an escaped character
+  /\$\$[^]*?\$\$/,
+  /\$(?!\d[^$\n]*\$\d)(?:\\.|[^$\\\n])+\$/, // a formula on one line, but not $5 or $10
+  /\$(?=[^$]*(?:[\\^]|(?<![A-Za-z]{2})_))(?:\\[^]|(?!\n\s*\n)[^$\\])+\$(?!\w)/, // or on several, with LaTeX in it
+];
+const PRICES = new RegExp(`${NO_PRICES.map((part) => part.source).join('|')}|(?<!\\$)(\\$)(?!\\$)`, 'g');
+const hidePrices = (markdown: string): string => markdown.replace(PRICES, (all, _, price) => (price ? '\uE000' : all));
+// Show them again, set apart like an escaped one, unless they are part of a tag, such
+// as in the address of a link.
+const showPrices = (html: string): string =>
+  html.replace(/<[^<>]*>|\uE000/g, (tag) =>
+    tag === '\uE000' ? '<span>$</span>' : tag.replace(/\uE000|%EE%80%80/g, '$')
+  );
+
 const rendermime = new RenderMimeRegistry({
   initialFactories: standardRendererFactories,
-  markdownParser: { render: async (source) => marked.parse(source) as string },
+  markdownParser: { render: async (source) => showPrices(marked.parse(source) as string) },
   sanitizer: new Sanitizer(),
 });
 // JupyterLab keeps SVG for notebooks the user trusts. It draws it as an <img>,
@@ -82,6 +101,7 @@ async function drawCell(container: HTMLElement, cell: any, language: string, reg
   const draw = async (className: string, data: Record<string, string>, metadata = {}, label = '') => {
     const mimeType = registry.preferredMimeType(data);
     if (!mimeType) return;
+    if (mimeType === 'text/markdown') data[mimeType] = hidePrices(data[mimeType]);
     if (label) append(container, 'jupyter-prompt').textContent = label;
     const renderer = registry.createRenderer(mimeType);
     const { node } = renderer;

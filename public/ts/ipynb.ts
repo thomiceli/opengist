@@ -159,17 +159,18 @@ async function drawNotebook(notebook: HTMLElement) {
 
   try {
     const { cells, worksheets, metadata } = JSON.parse(source);
-    const name = metadata?.language_info?.name ?? metadata?.kernelspec?.language ?? 'python';
-    // .NET notebooks only have the name of their language in kernelspec.
-    const languages = [name, metadata?.kernelspec?.language ?? name].map(join);
+    // Trust the kernel first: .NET notebooks can have "python" in language_info. Those
+    // of Spark leave it empty, with a name there that highlight.js doesn't know.
+    const kernel = join(metadata?.kernelspec?.language);
+    const name = join(metadata?.language_info?.name);
     const isKnown = (language: string) => !!hljs.getLanguage(language);
     const [math] = await Promise.allSettled([
       newTypesetter(),
       // The common languages don't include Julia, Scala or MATLAB.
-      languages.some(isKnown) || import('highlight.js'),
+      isKnown(kernel || name || 'python') || import('highlight.js'),
     ]);
     if (!notebook.isConnected) return;
-    const language = languages.find(isKnown) ?? languages[0];
+    const language = [kernel, name].find(isKnown) ?? (kernel || 'python');
 
     const registry = rendermime.clone({ latexTypesetter: math.status === 'fulfilled' ? math.value : undefined });
     notebook.replaceChildren();

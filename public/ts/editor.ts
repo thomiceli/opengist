@@ -4,6 +4,7 @@ import {defaultKeymap, indentLess, toggleLineComment} from "@codemirror/commands
 import {HighlightStyle, LanguageDescription, syntaxHighlighting} from "@codemirror/language";
 import {languages} from "@codemirror/language-data";
 import {tags} from "@lezer/highlight";
+import {initMath} from "./math";
 
 function initEditorPage() {
     let editorsParentdom = document.getElementById("editors");
@@ -175,6 +176,7 @@ function initEditorPage() {
                     divpreview!.innerHTML = r;
                     divpreview!.classList.remove("hidden");
                     cmeditor!.classList.add("hidden-important");
+                    void initMath();
                 })
             }
         }

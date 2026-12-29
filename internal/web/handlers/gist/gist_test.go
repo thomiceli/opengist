@@ -235,6 +235,27 @@ func TestGistSocialMetaTags(t *testing.T) {
 	})
 }
 
+func TestNotebookPage(t *testing.T) {
+	s := webtest.Setup(t)
+	defer webtest.Teardown(t)
+
+	s.Register(t, "thomas")
+	s.Login(t, "thomas")
+
+	// The page also shows a preview of the last file, in its social tags.
+	resp := s.Request(t, "POST", "/", url.Values{
+		"name":    {"notebook.ipynb", "other.txt"},
+		"content": {`{"cells": [{"cell_type": "markdown", "source": "notebook cell"}]}`, "other content"},
+		"private": {"0"},
+	}, 302)
+
+	resp = s.Request(t, "GET", resp.Header.Get("Location"), nil, 200)
+	body, err := io.ReadAll(resp.Body)
+	require.NoError(t, err)
+	require.Contains(t, string(body), `class="jupyter notebook`)
+	require.Equal(t, 1, strings.Count(string(body), "notebook cell"), "large notebooks shouldn't be sent twice")
+}
+
 func TestPreview(t *testing.T) {
 	s := webtest.Setup(t)
 	defer webtest.Teardown(t)

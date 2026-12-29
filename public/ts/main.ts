@@ -16,7 +16,7 @@ import { initPdf } from './pdf';
 let ipynbModule: Promise<typeof import('./ipynb')> | undefined;
 
 const initIpynb = () => {
-    if (!document.querySelector('.jupyter.notebook pre')) return;
+    if (!document.querySelector('.jupyter.notebook:not([hx-history])')) return;
     ipynbModule ??= import('./ipynb');
     void ipynbModule.then(({ initIpynb: renderNotebooks }) => renderNotebooks());
 };

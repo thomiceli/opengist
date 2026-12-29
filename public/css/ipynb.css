@@ -1,19 +1,95 @@
-@import "katex/dist/katex.min.css";
+/* JupyterLab's stylesheet (loaded by ipynb.ts) reads these variables to style
+   the text outputs. The ones left out fall back to the style of the page. */
+:root {
+    --jp-code-font-family: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+    --jp-code-font-size: 0.8rem;
+    --jp-code-line-height: 1.45;
+    --jp-rendermime-error-background: var(--red-diff);
+    --jp-ui-inverse-font-color0: var(--background);
+    --jp-inverse-layout-color0: var(--foreground);
+}
 
 .jupyter.notebook {
     padding: 0.5rem;
+    /* The HTML of a notebook brings its own styles. Keep it from covering the page. */
+    contain: content;
 }
 
 .jupyter.notebook pre {
     font-size: 0.8em !important;
 }
 
-.jupyter.notebook .jupyter-cell {
+.jupyter.notebook .jupyter-cell,
+.jupyter.notebook .jupyter-output {
     padding: 0.5rem;
+    overflow-x: auto;
+}
+
+/* In [1]: and Out[1]:, above the cell on phones, in a column on its left on
+   larger screens. */
+.jupyter.notebook .jupyter-prompt {
+    padding: 0.5rem 0.5rem 0;
+    font-family: var(--jp-code-font-family);
+    font-size: var(--jp-code-font-size);
+    line-height: var(--jp-code-line-height);
+    color: var(--muted-foreground);
+    white-space: pre;
+    user-select: none;
+}
+
+@media (min-width: 768px) {
+    .jupyter.notebook .jupyter-cell-container {
+        display: grid;
+        grid-template-columns: 5rem minmax(0, 1fr);
+    }
+
+    .jupyter.notebook .jupyter-cell,
+    .jupyter.notebook .jupyter-output {
+        grid-column: 2;
+    }
+
+    .jupyter.notebook .jupyter-prompt {
+        grid-column: 1;
+        padding: 0.5rem 0 0;
+        text-align: right;
+    }
+
+    /* The first line of code is lower, code blocks have a padding. */
+    .jupyter.notebook .jupyter-prompt:has(+ .code-cell) {
+        padding-top: calc(0.5rem + 1em);
+    }
 }
 
 .jupyter.notebook .jupyter-cell.code-cell {
     filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.5));
+}
+
+/* JupyterLab prints text in the same colors in both modes. In light mode, its yellow and
+   cyan are too pale: use the darker ones it has for bold text. */
+html:not(.dark) .jp-RenderedText pre span:not([class*='-bg'], [style]) {
+    &.ansi-yellow-fg { color: #b27d12; }
+    &.ansi-cyan-fg { color: #258f8f; }
+}
+
+/* In dark mode, show black as gray and use the lighter colors for bold text, such as the
+   name of an error. */
+.dark .jp-RenderedText pre span:not([class*='-bg'], [style]) {
+    &:is(.ansi-black-fg, .ansi-black-intense-fg) { color: var(--muted-foreground); }
+    &.ansi-red-intense-fg { color: #e75c58; }
+    &.ansi-green-intense-fg { color: #00a250; }
+    &.ansi-blue-intense-fg { color: #208ffb; }
+    &.ansi-magenta-intense-fg { color: #d160c4; }
+}
+
+/* Python shows the code of an error in dark colors, with a yellow mark where it happened. */
+.dark .jp-RenderedText[data-mime-type='application/vnd.jupyter.stderr'] pre {
+    [style]:not([class*='-bg'], [style*='background']) { color: inherit !important; }
+    .ansi-yellow-bg:not([class*='-fg'], [style]) { color: black; }
+}
+
+/* Links that JupyterLab adds next to the headings. */
+.jupyter.notebook .jp-InternalAnchorLink {
+    display: none;
 }
 
 /*

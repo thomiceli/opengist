@@ -3,6 +3,11 @@ name: Build / Deploy Helm Chart
 on:
   workflow_dispatch:
   workflow_call:
+    secrets:
+      STATIC_REPO:
+        required: true
+      STATIC_REPO_TOKEN:
+        required: true
 
 permissions:
   contents: read

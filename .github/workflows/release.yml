@@ -101,4 +101,6 @@ jobs:
   helm-build-release:
     needs: docker-build-release
     uses: ./.github/workflows/helm.yml
-    secrets: inherit
+    secrets:
+      STATIC_REPO: ${{ secrets.STATIC_REPO }}
+      STATIC_REPO_TOKEN: ${{ secrets.STATIC_REPO_TOKEN }}

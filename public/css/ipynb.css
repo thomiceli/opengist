@@ -64,8 +64,15 @@
     filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.5));
 }
 
-/* The colors of printed text are made for a light page. In dark mode, show black as gray
-   and use JupyterLab's lighter colors for bold text, such as the name of an error. */
+/* JupyterLab prints text in the same colors in both modes. In light mode, its yellow and
+   cyan are too pale: use the darker ones it has for bold text. */
+html:not(.dark) .jp-RenderedText pre span:not([class*='-bg'], [style]) {
+    &.ansi-yellow-fg { color: #b27d12; }
+    &.ansi-cyan-fg { color: #258f8f; }
+}
+
+/* In dark mode, show black as gray and use the lighter colors for bold text, such as the
+   name of an error. */
 .dark .jp-RenderedText pre span:not([class*='-bg'], [style]) {
     &:is(.ansi-black-fg, .ansi-black-intense-fg) { color: var(--muted-foreground); }
     &.ansi-red-intense-fg { color: #e75c58; }

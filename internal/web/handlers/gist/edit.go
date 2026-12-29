@@ -41,7 +41,7 @@ func Checkbox(ctx *context.Context) error {
 
 	markdown, err := render.Checkbox(file.Content, i)
 	if err != nil {
-		return ctx.ErrorRes(500, "Error checking checkbox", err)
+		return ctx.ErrorRes(400, ctx.Tr("error.invalid-number"), err)
 	}
 
 	if err = gist.AddAndCommitFile(&db.FileDTO{

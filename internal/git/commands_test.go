@@ -311,6 +311,16 @@ func TestTruncate(t *testing.T) {
 	require.NoError(t, err, "Could not get content")
 	require.True(t, truncated, "Content should be truncated")
 	require.Equal(t, 2, len(content), "Content size is not correct")
+
+	// A notebook can't be read once it's cut.
+	for _, name := range []string{"notebook.ipynb", "NOTEBOOK.IPYNB"} {
+		CommitToBare(t, "thomas", "gist1", map[string]string{name: str})
+		files, _, err := CatFileBatch("thomas", "gist1", "HEAD", true)
+		require.NoError(t, err)
+		require.Len(t, files, 1)
+		require.False(t, files[0].Truncated)
+		require.Len(t, files[0].Content, len(str))
+	}
 }
 
 func TestLogDiffTruncation(t *testing.T) {

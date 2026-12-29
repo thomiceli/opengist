@@ -7,8 +7,6 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io/fs"
-	"path/filepath"
-	"strings"
 
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/formatters/html"
@@ -16,6 +14,7 @@ import (
 	"github.com/alecthomas/chroma/v2/styles"
 	"github.com/thomiceli/opengist/internal/db"
 	"github.com/thomiceli/opengist/internal/git"
+	"github.com/thomiceli/opengist/internal/render/lang"
 )
 
 //go:embed lexers/*.xml
@@ -57,7 +56,7 @@ func highlightFile(file *git.File) (HighlightedFile, error) {
 		return rendered, nil
 	}
 	style := newStyle()
-	lexer := newLexer(file.Filename)
+	lexer := lang.Lexer(file.Filename)
 
 	formatter := html.New(html.WithClasses(true), html.PreventSurroundingPre(true))
 
@@ -84,7 +83,7 @@ func highlightFile(file *git.File) (HighlightedFile, error) {
 	_ = w.Flush()
 
 	rendered.Lines = lines
-	rendered.Type = parseFileTypeName(*lexer.Config())
+	rendered.Type = lang.Name(lexer)
 
 	return rendered, err
 }
@@ -106,15 +105,15 @@ func HighlightGistPreview(gist *db.Gist) (RenderedGist, error) {
 		return rendered, nil
 	}
 
-	style := newStyle()
-	lexer := newLexer(gist.PreviewFilename)
-	if lexer.Config().Name == "markdown" {
+	if lang.IsMarkdown(gist.PreviewFilename) {
 		return MarkdownGistPreview(gist)
 	}
-	if strings.EqualFold(filepath.Ext(gist.PreviewFilename), ".mmd") {
+	if lang.IsMermaid(gist.PreviewFilename) {
 		return MermaidGistPreview(gist)
 	}
 
+	style := newStyle()
+	lexer := lang.Lexer(gist.PreviewFilename)
 	formatter := html.New(html.WithClasses(true), html.PreventSurroundingPre(true))
 
 	iterator, err := lexer.Tokenise(nil, gist.Preview)
@@ -150,24 +149,6 @@ func renderSvgFile(file *git.File) HighlightedFile {
 		HTML: `<img src="data:image/svg+xml;base64,` + base64.StdEncoding.EncodeToString([]byte(file.Content)) + `" />`,
 		Type: "SVG",
 	}
-}
-
-func parseFileTypeName(config chroma.Config) string {
-	fileType := config.Name
-	if fileType == "fallback" || fileType == "plaintext" {
-		return "Text"
-	}
-
-	return fileType
-}
-
-func newLexer(filename string) chroma.Lexer {
-	var lexer chroma.Lexer
-	if lexer = lexers.Get(filename); lexer == nil {
-		lexer = lexers.Fallback
-	}
-
-	return lexer
 }
 
 func newStyle() *chroma.Style {

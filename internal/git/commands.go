@@ -240,7 +240,7 @@ func CatFileBatch(user string, gist string, revision string, truncate bool) ([]*
 		}
 
 		// Don't truncate Jupyter notebooks
-		if strings.HasSuffix(file.Name, ".ipynb") {
+		if strings.EqualFold(filepath.Ext(file.Name), ".ipynb") {
 			truncate = false
 		}
 

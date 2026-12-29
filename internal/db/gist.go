@@ -9,13 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alecthomas/chroma/v2"
-	"github.com/alecthomas/chroma/v2/lexers"
 	"github.com/dustin/go-humanize"
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/config"
 	"github.com/thomiceli/opengist/internal/git"
 	"github.com/thomiceli/opengist/internal/index"
+	"github.com/thomiceli/opengist/internal/render/lang"
 	"gorm.io/gorm"
 )
 
@@ -1062,17 +1061,7 @@ func (gist *Gist) GetLanguagesFromFiles() ([]string, error) {
 
 	languages := make([]string, 0, len(files))
 	for _, file := range files {
-		var lexer chroma.Lexer
-		if lexer = lexers.Get(file.Filename); lexer == nil {
-			lexer = lexers.Fallback
-		}
-
-		fileType := lexer.Config().Name
-		if lexer.Config().Name == "fallback" || lexer.Config().Name == "plaintext" {
-			fileType = "Text"
-		}
-
-		languages = append(languages, fileType)
+		languages = append(languages, lang.Name(lang.Lexer(file.Filename)))
 	}
 
 	return languages, nil

@@ -1,11 +1,11 @@
 package render
 
 import (
-	"path/filepath"
 	"sync"
 
 	"github.com/rs/zerolog/log"
 	"github.com/thomiceli/opengist/internal/git"
+	"github.com/thomiceli/opengist/internal/render/lang"
 )
 
 type RenderedFile interface {
@@ -61,13 +61,13 @@ func processFile(file *git.File) RenderedFile {
 			return rendered
 		}
 		return rendered
-	} else if mt.IsText() && filepath.Ext(file.Filename) == ".md" {
+	} else if mt.IsText() && lang.IsMarkdown(file.Filename) {
 		rendered, err := renderMarkdownFile(file)
 		if err != nil {
 			log.Error().Err(err).Msg("Error rendering markdown file for " + file.Filename)
 		}
 		return rendered
-	} else if mt.IsText() && filepath.Ext(file.Filename) == ".mmd" {
+	} else if mt.IsText() && lang.IsMermaid(file.Filename) {
 		rendered, err := renderMermaidFile(file)
 		if err != nil {
 			log.Error().Err(err).Msg("Error rendering mermaid file for " + file.Filename)

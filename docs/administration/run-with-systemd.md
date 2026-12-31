@@ -7,8 +7,8 @@ On Unix distributions with systemd, place the Opengist binary like:
 
 ```shell
 sudo cp opengist /usr/local/bin
-sudo mkdir -p /var/lib/opengist
-sudo cp config.yml /etc/opengist
+sudo mkdir -p /var/lib/opengist /etc/opengist
+sudo cp config.yml /etc/opengist/
 ```
 
 Edit the Opengist home directory configuration in `/etc/opengist/config.yml` like:
